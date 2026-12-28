@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>节点总览 · 晓柚ROS</title>
+<style>
+:root{
+  --el-color-primary:#fd9026; --brand:#fd9026; --brand-dark:#fda650; --brand-light:#fff4e9;
+  --brand-line:#fed3a7; --num-orange:var(--brand);
+  --text:#333; --text-2:#666; --text-3:#999;
+  --line:#ebeef5; --line-2:#dcdfe6;
+  --bg:#f5f8fa; --white:#fff;
+  --green:#67c23a; --green-bg:#f0f9eb;
+  --amber:#e6a23c; --amber-bg:#fdf6ec;
+  --shadow:0 0 10px #f0f2f7;
+  --text-primary:#333; --text-regular:#666; --text-tip:#999; --text-placeholder:#c0c4cc;
+  --link-color:#1677ff; --link-danger-color:#f5222d; --danger:#f5222d;
+  --bg-page:#f5f8fa; --bg-subtle:#fafafa; --bg-inset:#f9f9f9; --bg-stripe:#f5f5f5;
+  --color-primary-bg-soft:#fff4ea; --color-primary-bg-hover:#fff3e8;
+  --table-header-bg:#fafafa; --table-header-color:#333; --table-border-color:#ebeef5;
+  --table-row-hover-bg:#f5f7fa; --table-row-current-bg:#fff4e9; --table-striped-bg:#f7f7f7;
+  --pager-hover-bg:#f5f7fa; --empty-color:#999;
+  --el-font-size-extra-large:20px; --el-font-size-large:18px; --el-font-size-medium:16px;
+  --el-font-size-base:14px; --el-font-size-extra-small:12px; --font-size-xs:10px;
+  --lh-compact:16px; --lh-tight:18px; --lh-base:20px; --lh-title:22px; --lh-lg:24px;
+  --lh-xl:28px; --lh-control:32px; --lh-header:40px; --lh-tab:48px;
+  --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-20:20px; --sp-24:24px; --sp-32:32px;
+  --el-border-radius-small:2px; --el-border-radius-base:4px; --el-border-radius-large:8px;
+  --shadow-sm:0 0 10px #f0f2f7; --shadow-md:0 2px 10px rgba(0,0,0,.12);
+  --layout-aside-width:14rem; --layout-header-height:4rem; --layout-min-width:1280px;
+  --nav-item-h:2rem; --aside-menu-item-w:5.25rem; --aside-menu-item-h:1.25rem;
+  --aside-shadow:0 0 4px rgba(0,0,0,.1); --header-nav-opacity:.7; --header-account-opacity:.85;
+  --aside-title-gap-after:22px; --aside-group-margin-top:28px;
+  --table-header-height:48px; --table-cell-padding-x:10px; --table-cell-padding-y:8px;
+  --table-cell-line-height:23px; --table-header-note-line-height:12px; --table-op-min-height:22px;
+  --aside-menu-gap-x:9px;
+  --header-bg:#2c2920; --z-local-sticky:99; --z-fixed-nav:1000; --z-popper:2000;
+  --el-transition-duration-fast:.2s; --el-transition-function-ease-in-out-bezier:cubic-bezier(.645,.045,.355,1);
+  --el-color-primary-light-2:#fda650; --el-color-success:#67c23a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);font-size:13px;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+a{color:inherit;text-decoration:none;}
+
+/* ===== Top bar ===== */
+.topbar{height:44px;background:#2B2F36;display:flex;align-items:center;padding:0 16px 0 14px;gap:6px;position:sticky;top:0;z-index:20;}
+.brand{display:flex;align-items:center;gap:7px;color:#fff;font-size:15px;font-weight:600;padding-right:14px;}
+.brand-logo{display:flex;align-items:center;flex:none;line-height:0;}
+.mainnav{display:flex;align-items:center;gap:2px;flex:1;height:100%;overflow:hidden;}
+.mainnav a{height:100%;display:flex;align-items:center;padding:0 13px;color:#CFD3DA;font-size:13px;}
+.mainnav a:hover{color:#fff;}
+.mainnav a.active{color:#fff;font-weight:600;position:relative;}
+.mainnav a.active::after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;background:var(--brand);border-radius:2px;}
+.topright{display:flex;align-items:center;gap:16px;flex:none;}
+.assist{display:flex;align-items:center;gap:6px;color:#E7E9ED;font-size:13px;}
+.assist .ico{width:20px;height:20px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;}
+.assist .chev{color:#9AA3AF;font-size:9px;}
+.user{display:flex;align-items:center;gap:8px;}
+.user .avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#FFB067,#F0781A);display:flex;align-items:center;justify-content:center;color:#fff;}
+.user .uname{display:flex;align-items:center;gap:8px;font-size:13px;}
+.user .uname b{color:#fff;font-weight:500;}
+.user .uname span{color:#9AA3AF;font-size:12px;}
+
+/* ===== Layout ===== */
+.layout{display:flex;min-height:calc(100vh - 44px);}
+.sidenav{width:212px;flex:none;background:var(--white);border-right:1px solid var(--line-2);padding:4px 0 28px;}
+.nav-group{padding:10px 0 12px;}
+.nav-group + .nav-group{border-top:1px solid #EFF1F4;margin-left:16px;padding-top:12px;}
+.nav-group-title{display:flex;align-items:center;gap:7px;padding:4px 16px 10px;font-size:13px;color:#434B57;font-weight:500;}
+.nav-group-title .gi{width:15px;height:15px;color:#B0B7C1;display:inline-flex;align-items:center;}
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;}
+.nav-item{padding:7px 0 7px 15px;color:#4A525E;font-size:13px;cursor:pointer;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-item:hover{color:var(--brand);}
+.nav-item.active{color:var(--brand);font-weight:600;}
+
+/* ===== Content ===== */
+.content{flex:1;min-width:0;padding:14px 18px 34px;}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--text-3);font-size:13px;margin-bottom:12px;}
+.crumb .sep{color:#CFD5DD;}
+.crumb .now{color:var(--text-2);}
+
+/* canvas info card */
+.info-card{position:relative;background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:16px 18px;margin-bottom:14px;}
+.info-card h1{font-size:15px;font-weight:600;margin-bottom:10px;}
+.info-meta{display:flex;flex-wrap:wrap;gap:22px;color:var(--text-2);font-size:13px;}
+.info-meta b{font-weight:600;color:var(--text);}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.kpi{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;}
+.kpi .lb{color:var(--text-2);font-size:12px;margin-bottom:8px;}
+.kpi .vl{font-size:22px;font-weight:700;letter-spacing:.2px;line-height:1.1;}
+.kpi .dl{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;color:var(--green);}
+.kpi .dl .tx{color:var(--text-3);}
+.kpi.hl{background:#FFF7EF;border-color:var(--brand-line);}
+.kpi.hl .vl{color:var(--brand);}
+
+/* section */
+.section{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:16px 18px;margin-bottom:14px;}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec-head .bar{width:3px;height:15px;background:var(--brand);border-radius:2px;}
+.sec-head h2{font-size:14px;font-weight:600;}
+.sec-head .spacer{flex:1;}
+.tabs{display:flex;align-items:center;gap:6px;}
+.tab{padding:4px 12px;border-radius:4px;font-size:12px;color:var(--text-2);cursor:pointer;}
+.tab:hover{color:var(--brand);}
+.tab.active{background:var(--brand);color:#fff;font-weight:500;}
+
+/* flow chain */
+/* ===== 节点流转链路（重做：每个节点展示进入人数 + 节点效果，分支给出两条出口的人数和占比） ===== */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:8px 2px 6px;}
+.fl-node{width:186px;flex:none;border:1px solid var(--line-2);border-radius:8px;padding:11px 13px 12px;background:var(--white);
+  display:flex;flex-direction:column;gap:8px;position:relative;}
+.fl-node .fl-head{display:flex;align-items:center;gap:6px;}
+.fl-node .fl-tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:3px;font-size:11px;}
+.fl-node .fl-idx{margin-left:auto;width:18px;height:18px;border-radius:50%;background:#F3F4F6;color:#8B93A0;font-size:11px;
+  display:flex;align-items:center;justify-content:center;font-weight:600;}
+.fl-node .fl-nm{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fl-node .fl-num{font-size:19px;font-weight:700;letter-spacing:.2px;line-height:1;color:#1F2430;}
+.fl-node .fl-num small{font-size:11px;font-weight:400;color:var(--text-3);margin-left:3px;}
+.fl-node .fl-bar{height:5px;border-radius:3px;background:#F0F2F5;overflow:hidden;}
+.fl-node .fl-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF8A1F,#FFC53D);}
+.fl-node .fl-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--text-3);}
+.fl-node .fl-meta b{color:#4C5563;font-weight:600;}
+.fl-node .fl-meta .loss{color:#C0392B;}
+.fl-node.start{border-color:#B7E4C8;background:#F8FDFA;}
+.fl-node.start .fl-bar i{background:linear-gradient(90deg,#35B96F,#7ED9A6);}
+.fl-node.goal{border-color:var(--brand);background:#FFF9F3;box-shadow:0 0 0 1px var(--brand) inset;}
+.fl-node.stop{border-color:#F3E0C8;background:#FFFCF6;}
+.fl-node.stop .fl-bar i{background:linear-gradient(90deg,#F5A524,#FFD08A);}
+.fl-node.lose .fl-bar i{background:linear-gradient(90deg,#E5484D,#F58F92);}
+/* 连接区 */
+.fl-conn{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:0 10px;min-width:96px;}
+.fl-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:10px;background:#F7F8FA;color:#6B7480;font-size:11px;white-space:nowrap;}
+.fl-pill b{color:#39414D;font-weight:600;}
+.fl-pill.loss{background:#FDECEC;color:#C0392B;}
+.fl-pill.loss b{color:#C0392B;}
+.fl-conn.branch{align-items:stretch;gap:9px;min-width:210px;position:relative;padding-left:16px;}
+.fl-conn.branch::before{content:"";position:absolute;left:6px;top:50%;width:10px;height:2px;background:#E1E5EA;transform:translateY(-1px);}
+.fl-brrow{display:flex;align-items:center;gap:7px;font-size:11px;}
+.fl-brrow .br{flex:none;padding:2px 7px;border-radius:3px;border:1px solid;font-weight:600;font-size:11px;}
+.br.yes{color:#15803D;border-color:#A7E3C6;background:#EAF9F0;}
+.br.no{color:#C0392B;border-color:#F5B7B1;background:#FDECEC;}
+.br.a{color:#B45309;border-color:#F5D08A;background:#FFF8EC;}
+.br.b{color:#3E5FBF;border-color:#B9C8F5;background:#EFF3FE;}
+.fl-brrow .tx{color:#6B7480;white-space:nowrap;}
+.fl-brrow .tx b{color:#39414D;font-weight:600;}
+.fl-brrow .tx.loss{color:#C0392B;}
+.fl-brrow .tx.loss b{color:#C0392B;}
+.fl-brrow .stop{margin-left:auto;font-size:11px;color:#98A1AE;padding:1px 7px;border:1px dashed #DDE1E7;border-radius:3px;background:#FCFCFD;}
+.fl-brrow .line{flex:1;min-width:16px;height:2px;background:#E9ECF1;border-radius:2px;position:relative;}
+.fl-brrow.line-live .line{background:#FFD6AC;}
+.fl-brrow .line::after{content:"";position:absolute;right:-1px;top:-3px;width:0;height:0;
+  border-left:6px solid #C9CED6;border-top:4px solid transparent;border-bottom:4px solid transparent;}
+.fl-brrow.line-live .line::after{border-left-color:#FFB067;}
+.fl-hint{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px;font-size:12px;color:var(--text-2);}
+.fl-hint i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+
+/* ===== 会员跟进价值分布 ===== */
+.tier-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.tier-card{border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;background:var(--white);cursor:pointer;transition:all .14s ease;}
+.tier-card:hover{border-color:var(--brand-line);box-shadow:0 2px 10px rgba(16,24,40,.06);}
+.tier-card .tc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.tier-card .tc-name{font-size:13.5px;font-weight:600;}
+.tier-card .tc-num{font-size:20px;font-weight:700;}
+.tier-card .tc-pct{font-size:11.5px;color:#98A1AE;margin-bottom:9px;}
+.tier-card .tc-bar{height:6px;border-radius:3px;background:#F0F2F5;overflow:hidden;margin-bottom:9px;}
+.tier-card .tc-bar i{display:block;height:100%;border-radius:3px;}
+.tier-card .tc-desc{font-size:11.5px;color:#98A1AE;line-height:1.55;}
+.tier-card.t1 .tc-name,.tier-card.t1 .tc-num{color:#C2410C;}
+.tier-card.t1 .tc-bar i{background:linear-gradient(90deg,#FF8A1F,#FFB067);}
+.tier-card.t2 .tc-name,.tier-card.t2 .tc-num{color:#2F6BD8;}
+.tier-card.t2 .tc-bar i{background:linear-gradient(90deg,#3E7BFA,#8FB6FF);}
+.tier-card.t3 .tc-name,.tier-card.t3 .tc-num{color:#1F8A62;}
+.tier-card.t3 .tc-bar i{background:linear-gradient(90deg,#16A34A,#7ED9A6);}
+.tier-card.t4 .tc-name,.tier-card.t4 .tc-num{color:#7A828E;}
+.tier-card.t4 .tc-bar i{background:linear-gradient(90deg,#98A1AE,#D5D9DF);}
+.tier-note{margin-top:12px;font-size:12px;color:var(--text-2);}
+.tier-note b{color:var(--brand);}
+
+/* funnel + rank */
+.two-col{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;}
+.funnel-wrap{display:flex;gap:14px;align-items:stretch;}
+.funnel-labels{width:64px;flex:none;display:flex;flex-direction:column;justify-content:space-around;padding:0;}
+.funnel-labels div{font-size:12px;color:var(--text-2);white-space:nowrap;}
+.funnel-defs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:#A6AEBA;}
+.funnel-defs b{color:#5A6472;font-weight:600;}
+.funnel{flex:1;min-width:0;}
+.funnel svg{display:block;width:100%;height:auto;}
+.funnel-note{margin-top:10px;font-size:12px;color:var(--text-2);}
+.funnel-note b{color:var(--brand);}
+.rank-row{margin-bottom:12px;}
+.rank-row .rl{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:6px;}
+.rank-row .rl .pc{color:var(--text);}
+.rank-track{height:10px;border-radius:5px;background:#F1F3F6;overflow:hidden;}
+.rank-fill{display:block;height:100%;border-radius:5px;}
+.insight{margin-top:14px;padding:10px 12px;background:#FFF7EF;border:1px solid var(--brand-line);border-radius:6px;
+  color:#B45309;font-size:12px;line-height:1.6;}
+.insight b{color:#C2410C;}
+
+/* 营销目标达成率（单目标 / 全目标） */
+.goal-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+.gk-card{border:1px solid var(--line-2);border-radius:6px;padding:14px 16px 15px;background:var(--white);}
+.gk-card.hl{border-color:var(--brand-line);background:#FFFBF7;}
+.gk-k{font-size:12.5px;color:var(--text-2);display:flex;align-items:center;gap:7px;}
+.gk-tip{font-size:10.5px;color:#98A1AE;border:1px dashed #DDE1E7;border-radius:8px;padding:0 6px;cursor:help;line-height:15px;}
+.gk-v{font-size:27px;font-weight:700;color:#1F2430;letter-spacing:.2px;margin:7px 0 10px;line-height:1;}
+.gk-v small{font-size:13px;font-weight:500;color:var(--text-3);margin-left:3px;}
+.gk-bar{height:6px;border-radius:3px;background:#F0F2F5;overflow:hidden;margin-bottom:10px;}
+.gk-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF8A1F,#FFC53D);}
+.gk-card.hl .gk-bar i{background:linear-gradient(90deg,#35B96F,#7ED9A6);}
+.gk-f{font-size:12px;color:var(--text-2);line-height:1.75;}
+.gk-f b{color:#1F2430;}
+.goal-detail{border:1px solid var(--line-2);border-radius:6px;overflow:hidden;background:var(--white);}
+.gd-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;}
+.gd-row:last-child{border-bottom:none;}
+.gd-row .gd-n{width:246px;flex:none;color:#39414D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gd-row .gd-b{flex:1;height:8px;border-radius:4px;background:#F1F3F6;overflow:hidden;}
+.gd-row .gd-b i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#FF8A1F,#FFC53D);}
+.gd-row .gd-v{width:170px;flex:none;text-align:right;color:var(--text-2);}
+.gd-row .gd-v b{color:#1F2430;}
+
+/* 链路分支切换 */
+.fl-branch-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;
+  background:#FFFBF7;border:1px solid var(--brand-line);border-radius:6px;font-size:12px;color:#B45309;}
+.fl-branch-bar .fb-chip{display:inline-flex;align-items:center;padding:1px 9px;border-radius:9px;background:#FFF1E3;color:#C2410C;}
+.fl-branch-bar button{margin-left:auto;font-size:12px;color:var(--brand);background:none;border:none;cursor:pointer;}
+.fl-branch-bar button:hover{text-decoration:underline;}
+.fl-node .fl-sub{font-size:11px;color:#98A1AE;margin:-2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fl-brrow{border-radius:4px;padding:2px 5px;cursor:pointer;transition:background .12s;}
+.fl-brrow:hover{background:#F7F8FA;}
+.fl-brrow.on{background:#FFF3E6;box-shadow:0 0 0 1px #FBD8AE inset;}
+.fl-brrow .pick{margin-left:auto;font-size:10.5px;color:#C2410C;white-space:nowrap;}
+.fl-example{margin-top:12px;border:1px solid var(--line-2);border-radius:6px;background:#FCFCFD;padding:11px 14px;}
+.fl-example h4{font-size:12.5px;color:#39414D;font-weight:600;margin-bottom:7px;}
+.fl-example li{font-size:12px;color:var(--text-2);line-height:1.85;margin-left:16px;list-style:disc;}
+.fl-example b{color:#C2410C;font-weight:600;}
+.fl-example .k{display:inline-block;padding:0 6px;border-radius:3px;border:1px solid;font-size:11px;line-height:16px;margin:0 2px;}
+.fl-example .k.yes{color:#15803D;border-color:#A7E3C6;background:#EAF9F0;}
+.fl-example .k.no{color:#C0392B;border-color:#F5B7B1;background:#FDECEC;}
+.fl-example .k.a{color:#B45309;border-color:#F5D08A;background:#FFF8EC;}
+.fl-example .k.b{color:#3E5FBF;border-color:#B9C8F5;background:#EFF3FE;}
+
+/* 跟进价值卡片：分层维度数据 */
+.tier-card .tc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;margin:9px 0 8px;
+  padding:8px 0 0;border-top:1px dashed var(--line);}
+.tier-card .tc-stats .ts{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:11px;color:#98A1AE;}
+.tier-card .tc-stats .ts b{color:#39414D;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;}
+.tier-card .tc-calc{font-size:11px;color:#B4BBC6;line-height:1.6;margin-top:6px;}
+.aud-note{margin-top:10px;font-size:12px;color:var(--text-2);}
+.aud-note b{color:#1F2430;}
+.one-row-note{color:#98A1AE;font-size:12px;}
+
+/* trend chart */
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--text-2);margin-bottom:6px;}
+.chart-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;}
+.chart-legend span{cursor:pointer;user-select:none;transition:opacity .12s;}
+.chart-legend span:hover{color:var(--text);}
+.chart-legend span.off{opacity:.42;}
+.chart-legend span.on i{box-shadow:0 0 0 2px rgba(255,138,31,.16);}
+.trend-tip{margin-top:6px;font-size:11.5px;color:#A6AEBA;}
+
+/* tables */
+table{width:100%;border-collapse:collapse;}
+thead th{background:#FAFBFC;color:#6B7480;font-weight:500;font-size:12px;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;}
+tbody td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;color:#39414D;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#FCFCFD;}
+.ttag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;white-space:nowrap;}
+.rate{display:flex;align-items:center;gap:8px;}
+.rate .mini{width:74px;height:5px;border-radius:3px;background:#F1F3F6;overflow:hidden;flex:none;}
+.rate .mini i{display:block;height:100%;border-radius:3px;}
+/* ===== 通用次级按钮（表头操作） ===== */
+.tb-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:4px;flex:none;white-space:nowrap;
+  border:1px solid var(--line-2);background:var(--white);color:#5A6472;font-size:12.5px;cursor:pointer;transition:all .14s ease;}
+.tb-btn:hover{border-color:var(--brand-line);color:var(--brand);background:#FFFBF7;}
+.tb-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.tb-btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;}
+.sec-head .tb-btn{margin-left:6px;}
+.crumb .sp{flex:1;}
+.crumb-acts{display:flex;align-items:center;gap:8px;}
+/* ===== 节点转化明细：数字单元格与口径脚注 ===== */
+td.amt{font-variant-numeric:tabular-nums;color:#2A3140;}
+td.warn{color:#C0392B;}
+b.roi{color:#B45309;font-weight:700;}
+td.num{font-variant-numeric:tabular-nums;}
+.nd-table{table-layout:fixed;width:100%;}
+.nd-table th .q{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:4px;
+  border-radius:50%;background:#F1F3F6;color:#98A1AE;font-size:9px;font-weight:700;vertical-align:1px;cursor:help;}
+.nd-table th .q:hover{background:var(--brand-light);color:var(--brand);}
+/* 字段口径悬浮卡：计算公式 + 说明 */
+.nd-q{position:fixed;z-index:12000;width:346px;padding:11px 13px;background:#1F2937;color:#fff;border-radius:8px;
+  box-shadow:0 10px 26px rgba(16,24,40,.30);font-size:12px;line-height:1.75;pointer-events:none;
+  opacity:0;transition:opacity .12s;font-weight:400;}
+.nd-q.show{opacity:1;}
+.nd-q::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;width:10px;height:10px;
+  background:#1F2937;transform:rotate(45deg);}
+.nd-q.below::after{bottom:auto;top:-5px;}
+.nd-q .qh{font-size:12.5px;font-weight:700;color:#FDBA74;margin-bottom:7px;}
+.nd-q .qr{display:flex;gap:8px;margin-bottom:6px;}
+.nd-q .qr:last-child{margin-bottom:0;}
+.nd-q .ql{flex:none;width:48px;color:#9CA3AF;font-size:11.5px;}
+.nd-q .qx{flex:1;color:#F3F4F6;}
+.nd-q .qx b{color:#FDBA74;font-weight:600;}
+.nd-foot{margin-top:10px;font-size:11.5px;color:#A6AEBA;line-height:1.9;}
+.nd-foot b{color:#6B7480;font-weight:600;}
+.nd-foot .sep{padding:0 6px;color:#DCE0E6;}
+/* ===== 字段配置弹窗 ===== */
+.cfg-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:10000;}
+.cfg-box{width:780px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;background:var(--white);border-radius:6px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.cfg-hd{display:flex;align-items:center;gap:9px;padding:15px 20px;border-bottom:1px solid var(--line-2);}
+.cfg-hd h3{font-size:15px;font-weight:600;}
+.cfg-hd .cfg-sub{font-size:12px;color:#98A1AE;}
+.cfg-hd .spacer{flex:1;}
+.cfg-x{width:26px;height:26px;border:none;background:none;color:#98A1AE;font-size:19px;line-height:1;cursor:pointer;border-radius:4px;}
+.cfg-x:hover{background:#F3F4F6;color:#4B5563;}
+.cfg-bd{padding:14px 20px 2px;overflow:auto;}
+.cfg-grp{margin-bottom:14px;}
+.cfg-grp>h4{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#1F2937;margin-bottom:7px;}
+.cfg-grp>h4 i{width:3px;height:12px;background:var(--brand);border-radius:2px;font-style:normal;}
+.cfg-grp>h4 span{font-size:11px;font-weight:400;color:#A6AEBA;}
+/* 字段配置：分组标题（跨整行） */
+.cfg-gp{grid-column:1 / -1;display:flex;align-items:center;gap:7px;margin:9px 0 1px;padding-top:8px;
+  border-top:1px solid var(--line);font-size:12px;font-weight:600;color:#4B5563;}
+.cfg-gp:first-child{margin-top:0;padding-top:0;border-top:0;}
+.cfg-gp em{font-style:normal;font-weight:400;font-size:11px;color:#9AA3AF;}
+.cfg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 10px;}
+.cfg-it{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4B5563;padding:5px 7px;border-radius:4px;cursor:pointer;}
+.cfg-it:hover{background:#FAFBFC;}
+.cfg-it input{width:14px;height:14px;accent-color:var(--brand);cursor:pointer;flex:none;}
+.cfg-it.on{color:#1F2937;font-weight:600;}
+.cfg-it.fixed{color:#98A1AE;background:#FAFBFC;cursor:not-allowed;}
+.cfg-it.fixed input{cursor:not-allowed;}
+.cfg-ft{display:flex;align-items:center;gap:10px;padding:13px 20px;border-top:1px solid var(--line-2);background:#FCFCFD;}
+.cfg-ft .links{display:flex;align-items:center;gap:16px;}
+.cfg-ft .lk{font-size:12.5px;color:#2F7FBF;cursor:pointer;}
+.cfg-ft .lk:hover{color:var(--brand);text-decoration:underline;}
+.cfg-ft .spacer{flex:1;}
+.cfg-btn{height:30px;padding:0 16px;border-radius:4px;font-size:12.5px;cursor:pointer;border:1px solid var(--line-2);background:var(--white);color:#5A6472;}
+.cfg-btn:hover{border-color:#CFD5DD;}
+.cfg-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.cfg-btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);}
+.state{display:inline-block;padding:1px 9px;border-radius:3px;font-size:12px;}
+.state.ok{background:#E8F8EE;color:var(--green);}
+.state.run{background:#FFF3E6;color:var(--brand);}
+.link{color:var(--brand);font-size:12px;}
+.cls-tip{color:#98A1AE;font-size:12px;}
+.link:hover{text-decoration:underline;}
+
+/* audience */
+.aud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;}
+.aud h3{font-size:12px;color:var(--text-2);font-weight:500;text-align:center;margin-bottom:12px;}
+.aud-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--text-2);}
+.aud-row .an{width:62px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.aud-row .at{flex:1;height:12px;border-radius:3px;background:#F5F6F8;overflow:hidden;}
+.aud-row .at i{display:block;height:100%;border-radius:3px;}
+.aud-row .av{width:44px;flex:none;text-align:right;color:var(--text);}
+
+/* ===== 会员列表（与执行历史共用表结构） ===== */
+.mtable{width:100%;min-width:1000px;border-collapse:collapse;table-layout:fixed;}
+.tbl-scroll{overflow-x:auto;}
+.mtable tbody tr:hover td{background:#FCFCFD;}
+/* 生命周期阶段标签：颜色与后台「会员旅程」配置保持一致（后台改色后同步 M_STAGE_COLOR 即可） */
+.stage-chip{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;white-space:nowrap;}
+.stage-up{display:inline-block;margin-left:4px;font-size:12px;color:#1F8A62;font-weight:700;cursor:help;}
+/* 最新触达时间 */
+.lt-time{font-size:12.5px;color:#39414D;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.lt-node{font-size:11px;color:#A6AEBA;margin-top:2px;white-space:nowrap;}
+.node-cnt{font-size:14px;font-weight:700;color:#2A3140;}
+.node-cnt small{font-size:11.5px;color:#A6AEBA;font-weight:400;margin-left:2px;}
+.goal-cell{display:flex;align-items:center;gap:10px;}
+.goal-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
+.goal-chip{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;background:#FFF1E3;color:#C2410C;border:1px solid #FBD8AE;white-space:nowrap;}
+.goal-none{font-size:12px;color:#B4BBC6;}
+.goal-ratio{flex:none;font-size:11.5px;color:#98A1AE;}
+.hit{font-size:12.5px;color:#4C5563;white-space:nowrap;}
+.hit.miss{color:#B4BBC6;}
+.hit.hold{color:#B45309;}
+.dlt{font-size:11px;color:#A6AEBA;margin-top:2px;white-space:nowrap;}
+.state.idle{background:#F1F3F6;color:#8A93A0;}
+.state.paused{background:#FDECEC;color:#C0392B;}
+.cost{font-size:13px;color:#39414D;white-space:nowrap;}
+.cost.hold{color:#B45309;font-size:12px;}
+.vt{display:inline-block;padding:1px 9px;border-radius:3px;font-size:12px;white-space:nowrap;cursor:help;}
+.vt.t1{background:#FFF1E3;color:#C2410C;font-weight:600;}
+.vt.t2{background:#EAF1FE;color:#2F6BD8;}
+.vt.t3{background:#E9F7F1;color:#1F8A62;}
+.vt.t4{background:#F1F3F6;color:#7A828E;}
+/* 行内操作 */
+.op-cell{display:flex;align-items:center;gap:8px;}
+.op-link{font-size:12.5px;color:#2F7FBF;white-space:nowrap;}
+.op-link:hover{color:var(--brand);text-decoration:underline;}
+.op-link.pause{color:#C0392B;}
+.op-link.cont{color:#1F8A62;}
+.op-done{color:#C9CED6;font-size:12.5px;}
+/* 二次确认弹窗 */
+.mc-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:10000;}
+.mc-modal{width:432px;max-width:92vw;background:var(--white);border-radius:6px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.mc-head{display:flex;align-items:center;gap:9px;padding:15px 20px 13px;font-size:15px;font-weight:600;border-bottom:1px solid var(--line-2);}
+.mc-head .bar{width:3px;height:15px;background:var(--brand);border-radius:2px;}
+.mc-body{padding:16px 20px;font-size:13px;color:#4C5563;line-height:1.75;}
+.mc-body b{color:#2A3140;}
+.mc-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px 16px;}
+.mc-cancel,.mc-ok{height:32px;padding:0 20px;border-radius:3px;font-size:13px;cursor:pointer;}
+.mc-cancel{background:var(--white);border:1px solid var(--line-2);color:#5A6472;}
+.mc-cancel:hover{color:var(--brand);border-color:var(--brand);}
+.mc-ok{border:none;color:#fff;background:var(--brand);}
+.mc-ok:hover{filter:brightness(.95);}
+.mc-ok.warn{background:#D93B2B;}
+.mc-ok.ok{background:#1F8A62;}
+/* 轻提示 */
+.m-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;
+  padding:9px 18px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:10001;}
+.m-toast.show{opacity:1;}
+
+/* ===== 会员列表筛选栏 ===== */
+.mf-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:#FAFBFC;border:1px solid var(--line-2);border-radius:6px;margin-bottom:14px;}
+.mf-bar .lb{color:#5A6472;font-size:13px;white-space:nowrap;}
+.mf-bar .spacer{flex:1;}
+.mf-text{width:190px;height:32px;border:1px solid var(--line-2);border-radius:3px;padding:0 10px;font-size:13px;background:var(--white);}
+.mf-text::placeholder{color:#B4BBC6;}
+.mf-range{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:3px;background:var(--white);}
+.mf-range input{border:none;background:transparent;font-size:13px;color:#2A3140;}
+.mf-range input[type=date]{width:126px;}
+.mf-range input[type=number]{width:56px;text-align:center;appearance:textfield;-moz-appearance:textfield;}
+.mf-range input[type=number]::-webkit-outer-spin-button,
+.mf-range input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.mf-range input:focus{outline:none;}
+.mf-range .sep{color:#C9CED6;}
+.mf-bar :focus-within{outline:none;}
+.mf-text:focus,.mf-range:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px rgba(255,138,31,.12);}
+.mf-reset{height:32px;padding:0 16px;background:var(--white);border:1px solid var(--line-2);border-radius:3px;color:#5A6472;font-size:13px;cursor:pointer;}
+.mf-reset:hover{color:var(--brand);border-color:var(--brand);}
+
+/* ================= 节点总览（本页专属）：视觉规范对齐营销画布编辑器 ================= */
+.ov-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.ov-sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.ov-kpi{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;}
+.ov-kpi .k{font-size:12px;color:#6B7480;}
+.ov-kpi .v{font-size:21px;font-weight:700;color:#2A3140;margin:7px 0 3px;font-variant-numeric:tabular-nums;}
+.ov-kpi .v small{font-size:12px;font-weight:500;color:#98A1AE;margin-left:2px;}
+.ov-kpi .d{font-size:11.5px;color:#A6AEBA;}
+.ov-kpi.hl{background:#FFF7EF;border-color:var(--brand-line);}
+.ov-kpi.hl .v{color:#C2410C;}
+/* ---- 画布容器：点阵底纹，模拟编辑器画布 ---- */
+/* ===== 节点结论与优化建议 ===== */
+/* 结论区已前置为独立 section（#conclSec），标题与提示复用 .section / .sec-head / .one-row-note */
+.cc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.cc-card{padding:11px 13px;border:1px solid var(--line-2);border-radius:8px;background:#fff;}
+.cc-card .cc-k{font-size:11.5px;color:#98A1AE;margin-bottom:7px;}
+.cc-card .cc-v{font-size:16px;font-weight:700;color:var(--text);line-height:1.35;}
+.cc-card .cc-v small{font-size:11.5px;font-weight:400;color:#8A93A0;margin-left:3px;}
+.cc-card .cc-f{font-size:11.5px;color:#8A93A0;margin-top:6px;line-height:1.6;}
+.cc-card.hl{background:#FFF9F3;border-color:#FBD8AE;}
+.cc-card.hl .cc-v{color:#C2410C;}
+@media (max-width:1180px){.cc-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.ov-canvas{position:relative;padding:24px 26px 30px;border:1px solid var(--line-2);border-radius:8px;
+  background:radial-gradient(circle at 1px 1px,#E6EAF0 1px,transparent 0) 0 0/16px 16px,#FCFCFD;}
+.ov-tier{display:flex;justify-content:center;align-items:stretch;gap:16px;}
+/* 连接线：竖向虚线 + 箭头 + 流转标注 */
+.ov-link{display:flex;flex-direction:column;align-items:center;justify-content:center;height:38px;position:relative;}
+.ov-link .ln{width:1.5px;flex:1;background:repeating-linear-gradient(180deg,#CBD3DD 0 4px,transparent 4px 8px);}
+.ov-link .ar{width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:6px solid #CBD3DD;}
+.ov-link .lb{position:absolute;left:50%;margin-left:16px;white-space:nowrap;font-size:11px;color:#98A1AE;
+  padding:1px 8px;border-radius:10px;background:#FCFCFD;border:1px solid var(--line-2);}
+/* ---- 分支区 ---- */
+.ov-fork{margin:0 auto;}
+.ov-fork .fk-hd{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;}
+.fk-chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border-radius:11px;
+  background:#FFF7ED;border:1px solid #FED7AA;color:#C2410C;font-size:11.5px;font-weight:600;}
+.fk-chip.ab{background:#F5F3FF;border-color:#DDD6FE;color:#7C3AED;}
+.fk-tx{font-size:11.5px;color:#A6AEBA;}
+.ov-arms{display:flex;justify-content:center;align-items:flex-start;gap:26px;}
+.ov-arm{flex:0 1 470px;display:flex;flex-direction:column;align-items:stretch;position:relative;
+  padding-top:26px;}
+.ov-arm .arm-lb{position:absolute;top:0;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;
+  height:22px;padding:0 10px;border-radius:11px;white-space:nowrap;font-size:11.5px;font-weight:600;}
+.ov-arm .arm-lb .rt{font-weight:500;opacity:.85;}
+.arm-lb.yes{background:#E9F7F1;border:1px solid #A9D3B8;color:#1F8A62;}
+.arm-lb.no{background:#F1F3F6;border:1px solid #E0E4EA;color:#7A828E;}
+.arm-lb.a{background:#F5F3FF;border:1px solid #DDD6FE;color:#7C3AED;}
+.arm-lb.b{background:#EAF1FE;border:1px solid #C7E0FA;color:#1D6FD0;}
+.ov-arm .arm-cn{position:absolute;left:50%;top:22px;bottom:0;width:1.5px;margin-left:-0.75px;
+  background:repeating-linear-gradient(180deg,#CBD3DD 0 4px,transparent 4px 8px);z-index:0;}
+.ov-arm .arm-inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;}
+/* 分支配置条（条件判断条件 / AB 分流配置） */
+.arm-cfg{background:#FAFBFC;border:1px dashed var(--line-2);border-radius:6px;padding:8px 11px;font-size:11.5px;color:#6B7480;line-height:1.7;}
+.arm-cfg b{color:#39414D;font-weight:600;}
+.arm-cfg .cf-k{color:#A6AEBA;margin-right:4px;}
+.arm-cfg .cf-row{display:flex;gap:6px;}
+.arm-cfg .cf-row + .cf-row{margin-top:3px;}
+.arm-end{margin-top:2px;font-size:11px;color:#98A1AE;text-align:center;padding:6px 0;border:1px dashed var(--line-2);border-radius:6px;background:#FAFBFC;}
+/* ---- 节点卡片：对齐编辑器 .n ---- */
+.ncard{position:relative;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line-2);
+  border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden;flex:0 1 540px;min-width:460px;
+  transition:box-shadow .15s,border-color .15s;}
+.ncard.wide{flex:0 1 620px;}
+.ncard:hover{box-shadow:0 2px 10px rgba(16,24,40,.08);border-color:var(--brand-line);}
+.ncard .accent{position:absolute;left:0;top:0;bottom:0;width:4px;}
+.ncard .head{display:flex;align-items:center;gap:6px;padding:7px 11px 7px 13px;font-size:10px;font-weight:700;letter-spacing:.3px;}
+.ncard .head .sp{flex:1;}
+.ncard .head .idx{width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.75);display:inline-flex;
+  align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+.ncard .body{padding:9px 12px 10px 13px;}
+.ncard .nm{font-size:13.5px;font-weight:600;color:#2A3140;line-height:1.35;}
+.ncard .cf{font-size:11.5px;color:#98A1AE;margin-top:3px;line-height:1.6;}
+.ncard .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#F4F5F7;border-top:1px solid #F4F5F7;}
+.ncard .st .s{background:#fff;padding:8px 10px;}
+.ncard .st .s span{display:block;font-size:11px;color:#98A1AE;margin-bottom:3px;white-space:nowrap;}
+.ncard .st .s b{font-size:13px;color:#2A3140;font-variant-numeric:tabular-nums;}
+.ncard .ft{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 12px 9px 13px;border-top:1px solid #F4F5F7;}
+.ncard .ft .tx{font-size:11px;color:#A6AEBA;}
+.ncard .ft .sp{flex:1;}
+.ncard .more{font-size:12px;color:var(--brand);font-weight:600;cursor:pointer;white-space:nowrap;}
+.ncard .more:hover{text-decoration:underline;}
+/* 节点类型配色（与编辑器一致） */
+.ncard.t-trigger .head{background:#ECFDF5;color:#10B981;}   .ncard.t-trigger .accent{background:#10B981;}
+.ncard.t-action  .head{background:#EFF6FF;color:#2563EB;}   .ncard.t-action  .accent{background:#3B82F6;}
+.ncard.t-wait    .head{background:#FFFBEB;color:#F59E0B;}   .ncard.t-wait    .accent{background:#F59E0B;}
+.ncard.t-decision .head{background:#FFF7ED;color:#EA580C;}  .ncard.t-decision .accent{background:#EA580C;}
+.ncard.t-ab      .head{background:#F5F3FF;color:#8B5CF6;}   .ncard.t-ab      .accent{background:#8B5CF6;}
+.ncard.t-end     .head{background:#F3F4F6;color:#6B7280;}   .ncard.t-end     .accent{background:#9CA3AF;}
+.ncard.t-end{border-style:dashed;}
+/* 达成目标：单目标 / 全目标 */
+.ov-goal{margin-top:12px;font-size:11.5px;color:#A6AEBA;line-height:1.9;}
+.ov-goal b{color:#6B7480;font-weight:600;}
+/* ===== 明细弹窗 ===== */
+.ovm-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:10000;}
+.ovm-box{width:1280px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;background:var(--white);border-radius:6px;
+  box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.ovm-hd{display:flex;align-items:center;gap:9px;padding:14px 20px;border-bottom:1px solid var(--line-2);}
+.ovm-hd h3{font-size:15px;font-weight:600;}
+.ovm-hd .sub{font-size:12px;color:#98A1AE;}
+.ovm-hd .spacer{flex:1;}
+.ovm-x{width:26px;height:26px;border:none;background:none;color:#98A1AE;font-size:19px;line-height:1;cursor:pointer;border-radius:4px;}
+.ovm-x:hover{background:#F3F4F6;color:#4B5563;}
+.ovm-stats{display:flex;border-bottom:1px solid var(--line-2);background:#FCFCFD;}
+.ovm-stats .s{flex:1;padding:10px 14px;border-right:1px solid var(--line-2);}
+.ovm-stats .s:last-child{border-right:none;}
+.ovm-stats .s span{display:block;font-size:11.5px;color:#98A1AE;margin-bottom:3px;}
+.ovm-stats .s b{font-size:15px;color:#2A3140;font-variant-numeric:tabular-nums;}
+.ovm-stats .s b em{font-style:normal;font-size:11.5px;font-weight:500;color:#98A1AE;margin-left:3px;}
+.ovm-bar{display:flex;align-items:center;gap:10px;padding:9px 20px;border-bottom:1px solid var(--line-2);background:#fff;}
+.ovm-bar .tx{font-size:12px;color:#6B7480;}
+.ovm-bar .tx b{color:#C2410C;}
+.ovm-bar .spacer{flex:1;}
+.tb-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:4px;flex:none;white-space:nowrap;
+  border:1px solid var(--line-2);background:var(--white);color:#5A6472;font-size:12.5px;cursor:pointer;transition:all .14s ease;}
+.tb-btn:hover{border-color:var(--brand-line);color:var(--brand);background:#FFFBF7;}
+.tb-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.tb-btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;}
+.ovm-bd{overflow:auto;flex:1;}
+.ovm-tbl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;}
+.ovm-tbl th{position:sticky;top:0;z-index:3;background:#FAFBFC;color:#6B7480;font-weight:500;font-size:12px;
+  text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;}
+.ovm-tbl td{padding:8px 10px;border-bottom:1px solid #F1F3F6;font-size:12.5px;color:#4B5563;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ovm-tbl tbody tr:hover td{background:#FCFCFD;}
+.ovm-tbl th.fx1,.ovm-tbl td.fx1{position:sticky;left:0;z-index:4;background:#fff;}
+.ovm-tbl th.fx1{background:#FAFBFC;z-index:5;}
+.ovm-tbl th.fx2,.ovm-tbl td.fx2{position:sticky;left:132px;z-index:4;background:#fff;box-shadow:1px 0 0 #EDEFF3;}
+.ovm-tbl th.fx2{background:#FAFBFC;z-index:5;}
+.ovm-tbl tbody tr:hover td.fx1,.ovm-tbl tbody tr:hover td.fx2{background:#FCFCFD;}
+.ovm-tbl td.nm{color:#1F2937;font-weight:600;}
+.ov-tag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:11.5px;white-space:nowrap;}
+.ov-tag.up{background:#EAF1FE;color:#2F6BD8;}
+.ov-tag.none{background:#F1F3F6;color:#8A93A0;}
+.ov-tag.ok{background:#E9F7F1;color:#1F8A62;}
+.ov-pager{display:flex;align-items:center;gap:10px;padding:11px 20px;border-top:1px solid var(--line-2);background:#FCFCFD;font-size:12.5px;color:#6B7480;}
+.ov-pager .pages{display:flex;align-items:center;gap:5px;}
+.ov-pager .pg{min-width:26px;height:26px;padding:0 7px;border:1px solid var(--line-2);border-radius:4px;background:#fff;
+  color:#5A6472;font-size:12px;cursor:pointer;}
+.ov-pager .pg:hover:not(:disabled):not(.active){border-color:var(--brand);color:var(--brand);}
+.ov-pager .pg.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.ov-pager .pg:disabled{color:#C9CED6;cursor:not-allowed;}
+.ov-pager select{height:26px;border:1px solid var(--line-2);border-radius:4px;background:#fff;font-size:12px;color:#5A6472;padding:0 4px;}
+.ov-pager .spacer{flex:1;}
+.ovm-note{padding:9px 20px 14px;font-size:11.5px;color:#A6AEBA;line-height:1.85;}
+.ovm-note b{color:#6B7480;}
+/* 字段配置弹窗（复用分析页风格） */
+.cfg-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:12000;}
+.cfg-box{width:720px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;background:var(--white);border-radius:6px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.cfg-hd{display:flex;align-items:center;gap:9px;padding:15px 20px;border-bottom:1px solid var(--line-2);}
+.cfg-hd h3{font-size:15px;font-weight:600;}
+.cfg-hd .cfg-sub{font-size:12px;color:#98A1AE;}
+.cfg-hd .spacer{flex:1;}
+.cfg-x{width:26px;height:26px;border:none;background:none;color:#98A1AE;font-size:19px;line-height:1;cursor:pointer;border-radius:4px;}
+.cfg-x:hover{background:#F3F4F6;color:#4B5563;}
+.cfg-bd{padding:14px 20px 2px;overflow:auto;}
+.cfg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;}
+.cfg-it{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4B5563;padding:6px 8px;border-radius:4px;cursor:pointer;}
+.cfg-it:hover{background:#FAFBFC;}
+.cfg-it input{width:14px;height:14px;accent-color:var(--brand);cursor:pointer;flex:none;}
+.cfg-it.on{color:#1F2937;font-weight:600;}
+.cfg-it.fixed{color:#98A1AE;background:#FAFBFC;cursor:not-allowed;}
+.cfg-ft{display:flex;align-items:center;gap:10px;padding:13px 20px;border-top:1px solid var(--line-2);background:#FCFCFD;}
+.cfg-ft .links{display:flex;align-items:center;gap:16px;}
+.cfg-ft .lk{font-size:12.5px;color:#2F7FBF;cursor:pointer;}
+.cfg-ft .lk:hover{color:var(--brand);text-decoration:underline;}
+.cfg-ft .spacer{flex:1;}
+.cfg-btn{height:30px;padding:0 16px;border-radius:4px;font-size:12.5px;cursor:pointer;border:1px solid var(--line-2);background:var(--white);color:#5A6472;}
+.cfg-btn:hover{border-color:#CFD5DD;}
+.cfg-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.cfg-btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);}
+.crumb .sp{flex:1;}
+.crumb-acts{display:flex;align-items:center;gap:8px;}
+@media (max-width:1240px){.sp-two{grid-template-columns:1fr;}}
+
+/* ==========================================================================
+   交付规范 · 后台公共导航壳（规范 §2 后台公共导航 + §4 标题、文字与数据）
+   适用：营销画布模块内的后台页面（列表 / 新建 / 单画布分析 / 模板 / 节点总览 /
+        投产分析 / 会员列表 / 会员详情 / 数据分析汇总）。
+   说明：本层只统一「顶部导航 + 左侧菜单 + 面包屑 + 页面底色 + 基础文字」，
+        不改各页自己的内容容器、栅格与业务样式。
+   —— 由「晓柚 ROS 营销画布样式交付包-20260924」的规范提取
+   ========================================================================== */
+html,body{min-width:var(--layout-min-width);}
+body{background:var(--bg-page);color:var(--text-primary);font-size:var(--el-font-size-base);line-height:var(--lh-base);}
+.topbar{height:var(--layout-header-height);background:var(--header-bg);padding:0 var(--sp-16);gap:0;z-index:var(--z-fixed-nav);}
+.brand{width:12.5rem;height:var(--layout-header-height);flex:none;gap:var(--sp-8);padding:0;color:#fff;font-size:var(--el-font-size-base);font-weight:600;}
+.mainnav{gap:0;}
+.mainnav a{height:var(--nav-item-h);padding:0 var(--sp-20);color:#fff;opacity:var(--header-nav-opacity);font-size:var(--el-font-size-base);line-height:var(--nav-item-h);white-space:nowrap;}
+.mainnav a:hover,.mainnav a.active{color:#fff;opacity:1;}
+.mainnav a.active::after{left:var(--sp-20);right:var(--sp-20);height:2px;border-radius:0;background:var(--el-color-primary);}
+.topright{gap:var(--sp-16);}
+.assist{color:#fff;font-size:var(--el-font-size-base);}
+.assist .ico,.user .avatar{background:var(--el-color-primary);}
+.user .uname{font-size:var(--el-font-size-base);}
+.user .uname b{color:#fff;}
+.user .uname span{color:#fff;opacity:var(--header-account-opacity);font-size:var(--el-font-size-extra-small);}
+.layout{height:calc(100dvh - var(--layout-header-height));}
+.sidenav{position:relative;width:var(--layout-aside-width);flex:none;overflow-y:auto;padding:0 0 var(--sp-24);background:var(--white);border-right:0;box-shadow:var(--aside-shadow);z-index:var(--z-local-sticky);}
+.sidenav::-webkit-scrollbar{width:0;height:0;}
+.nav-group{padding:var(--aside-group-margin-top) var(--sp-16) 0;}
+.nav-group + .nav-group{margin:0;padding:var(--aside-group-margin-top) var(--sp-16) 0;border-top:0;}
+.nav-group-title{height:var(--aside-menu-item-h);margin:0 0 var(--aside-title-gap-after);padding:0;gap:var(--sp-8);color:var(--text-tip);font-size:var(--el-font-size-base);font-weight:500;line-height:var(--aside-menu-item-h);}
+.nav-group-title .gi{width:16px;height:16px;color:var(--text-tip);}
+.nav-grid{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:var(--aside-menu-gap-x);row-gap:var(--sp-16);}
+.nav-item{display:inline-flex;width:var(--aside-menu-item-w);min-width:var(--aside-menu-item-w);height:var(--aside-menu-item-h);min-height:var(--aside-menu-item-h);align-items:center;gap:var(--sp-4);margin:0;padding:0;color:var(--text-primary);font-size:var(--el-font-size-base);font-weight:400;line-height:var(--aside-menu-item-h);}
+.nav-item:hover,.nav-item.active{background:none;color:var(--el-color-primary);}
+.nav-item.active{font-weight:500;}
+.content{min-width:0;overflow:auto;padding:0;background:var(--bg-page);}
+/* 面包屑：48px 白底。列表页用 .breadcrumb，其余后台页用 .crumb —— 统一成一套规则 */
+.breadcrumb,.crumb{height:3rem;display:flex;align-items:center;gap:var(--sp-8);padding:0 var(--sp-16);background:var(--white);box-shadow:inset 0 -1px 0 rgba(0,0,0,.1);font-size:var(--el-font-size-base);line-height:var(--lh-base);white-space:nowrap;color:rgba(0,0,0,.65);}
+.breadcrumb .crumb-link,.crumb .lk{color:rgba(0,0,0,.65);text-decoration:none;}
+.breadcrumb .crumb-link:hover,.crumb .lk:hover{color:var(--link-color);}
+.breadcrumb .crumb-sep,.crumb .sep{color:var(--text-tip);}
+.breadcrumb .crumb-current,.crumb .now{color:rgba(0,0,0,.45);}
+.crumb-acts{gap:8px;}
+.crumb-acts .tb-btn,.crumb-acts .btn{height:32px;padding:0 15px;border-radius:var(--el-border-radius-base);font-size:var(--el-font-size-base);line-height:32px;}
+/* 规范 6：所有可操作元素保留可见的键盘焦点 */
+:where(button,a,input,select,[tabindex]):focus-visible{outline:2px solid var(--el-color-primary);outline-offset:2px;}
+
+
+  /* ===== AI 分析区（点击生成，消耗 token） ===== */
+  .ai-card { border: 1px dashed #FBD8AE; background: #FFFBF6; border-radius: 8px; }
+  .ai-card.on { border-style: solid; border-color: #F2E7DA; background: #fff; }
+  .ai-hd { display: flex; align-items: center; gap: 8px; padding: 12px 15px; flex-wrap: wrap; }
+  .ai-card.on .ai-hd { background: #FFFBF6; border-bottom: 1px solid #F4EAE0; border-radius: 7px 7px 0 0;
+    padding-bottom: 11px; }
+  .ai-hd .ai-ic { width: 24px; height: 24px; border-radius: 7px; background: #FFF1E3; color: #C2410C;
+    flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .ai-hd .ai-tt { font-size: 13.5px; font-weight: 600; color: #2A3140; }
+  .ai-hd .sp { flex: 1; }
+  .ai-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px;
+    border-radius: 11px; background: #FFF1E3; color: #C2410C; font-size: 11px; font-weight: 600; }
+  .ai-time { font-size: 11.5px; color: #A6AEBA; }
+  .ai-note { font-size: 11.5px; color: #C3C8D0; }
+  .ai-bd { padding: 3px 15px 14px; }
+  .ai-desc { margin: 0; padding: 0 15px 13px 47px; font-size: 12.5px; color: #8A93A0; line-height: 1.7; }
+  .ai-desc em { color: #C2410C; font-style: normal; font-weight: 600; }
+  .ai-btn { height: 30px; padding: 0 14px; border-radius: 6px; border: 1px solid #FFD9AE; background: #fff;
+    color: #C2410C; font-size: 12.5px; font-weight: 600; cursor: pointer; flex: none;
+    display: inline-flex; align-items: center; gap: 5px; transition: .15s; font-family: inherit; }
+  .ai-btn:hover { border-color: #FD9026; color: #B45309; background: #FFF7EF; }
+  .ai-again { font-size: 11.5px; color: #8A93A0; background: none; border: 1px solid #EDEFF3;
+    cursor: pointer; padding: 3px 9px; border-radius: 6px; font-family: inherit; flex: none; }
+  .ai-again:hover { color: #C2410C; border-color: #FFD9AE; background: #FFF7EF; }
+  .ai-load { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 18px;
+    font-size: 13px; color: #B45309; }
+  .ai-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #FFD9AE;
+    border-top-color: #FD9026; animation: aiSpin .7s linear infinite; flex: none; }
+  @keyframes aiSpin { to { transform: rotate(360deg); } }
+  /* 生成结果与卡片共用一张壳：抹掉内容自带的橙色描边盒，避免"卡中卡" */
+  .ai-bd .advice { margin-top: 0; background: transparent; border: none; border-radius: 0; padding: 0; }
+  .ai-bd .adv-hd { margin-bottom: 6px; }
+  .ai-bd .insight-banner { margin: 0; background: transparent; border: none; padding: 0; }
+  .ai-bd .insight-banner .insight-icon { width: 26px; height: 26px; font-size: 14px; }
+</style>
+<script>
+/* ===== AI 分析：点击生成（消耗 token），状态本地记忆 ===== */
+(function(){
+  var KEY = 'xros_ai_generated_v1';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ return {}; } }
+  function save(m){ try{ localStorage.setItem(KEY, JSON.stringify(m)); }catch(e){} }
+  function stamp(id){ var m = load(); m[id] = Date.now(); save(m); }
+  function tsOf(id){ return load()[id] || 0; }
+  function fmt(t){ var d = new Date(t), p = function(n){ return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var REG = {};
+  window.aiReg = function(id, label, tokens, build){ REG[id] = { label: label, tokens: tokens, build: build }; };
+  var REG = {}, WEEK_MS = 7 * 24 * 3600 * 1000;
+  window.aiReg = function(id, label, tokens, build, opts){
+    REG[id] = { label: label, tokens: tokens, build: build, noTitle: !!(opts && opts.noTitle) };
+  };
+  /* 卡片头：闸门与生成结果共用，标题/按钮位置一致，切换时不跳动 */
+  function headHTML(id, done, t){
+    var c = REG[id];
+    var h = '<div class="ai-hd"><span class="ai-ic">\u2726</span>';
+    if(!c.noTitle) h += '<span class="ai-tt">' + esc(c.label) + '</span>';
+    if(done){
+      h += '<span class="ai-badge">晓柚大模型计算结果</span><span class="ai-time">' + fmt(t) + '</span>'
+        + '<span class="ai-note">内容由晓柚大模型计算生成，仅供参考</span>';
+    } else if(c.noTitle){
+      h += '<span class="ai-tt">AI 分析</span>';
+    }
+    h += '<span class="sp"></span>';
+    h += done
+      ? '<button type="button" class="ai-again" data-ai="' + id + '" data-ai-again="1">重新生成</button>'
+      : '<button type="button" class="ai-btn" data-ai="' + id + '">AI 分析</button>';
+    return h + '</div>';
+  }
+  function gateHTML(id, expiredT){
+    var d = expiredT
+      ? '上次生成于 <em>' + fmt(expiredT) + '</em>，距今已超过 <em>7 天</em>，内容已自动失效；'
+        + '请重新分析以获取最新结论与优化建议。'
+      : '点击「AI 分析」，由 AI 结合本页数据生成该区块的结论与优化建议（<em>将消耗 token</em>）。';
+    return '<div class="ai-card">' + headHTML(id, false, 0) + '<p class="ai-desc">' + d + '</p></div>';
+  }
+  window.aiMount = function(id){
+    var c = REG[id]; if(!c) return;
+    var el = document.getElementById(id); if(!el) return;
+    if(el.getAttribute('data-ai-ready') === '1') return;
+    /* 2.0 迭代：AI 分析接入展示 —— 本机没有生成记录时，也按「已生成」直接渲染结论，
+       时间戳取当前时间前 3 小时，始终落在 7 天有效期内；用户仍可点「重新生成」重跑。 */
+    var t = tsOf(id) || (Date.now() - 3 * 3600 * 1000);
+    if(t && (Date.now() - t) <= WEEK_MS){
+      el.innerHTML = '<div class="ai-card on">' + headHTML(id, true, t)
+        + '<div class="ai-bd">' + c.build() + '</div></div>';
+    } else {
+      /* 未生成 / 已超 7 天：都回到闸门（超期时保留时间戳用于提示，直到重新生成） */
+      el.innerHTML = gateHTML(id, t || 0);
+    }
+  };
+  /* 惰性解析：本文件在 <head> 执行时，页面自身的 toast 函数还没定义 */
+  window.aiToast = function(msg){
+    var f = (typeof toast === 'function') ? toast
+          : (typeof mToast === 'function') ? mToast
+          : (typeof toastLike === 'function') ? toastLike
+          : (typeof showHint === 'function') ? showHint : null;
+    if(f) f(msg);
+  };
+  window.aiReset = function(id){ var m = load(); delete m[id]; save(m); };
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-ai]') : null;
+    if(!b) return;
+    e.preventDefault();
+    var id = b.getAttribute('data-ai'), c = REG[id];
+    if(!c) return;
+    var el = document.getElementById(id); if(!el) return;
+    if(b.getAttribute('data-ai-again') === '1') window.aiReset(id);
+    el.setAttribute('data-ai-ready', '1');
+    el.innerHTML = '<div class="ai-card on"><div class="ai-hd"><span class="ai-ic">\u2726</span>'
+      + (c.noTitle ? '' : '<span class="ai-tt">' + esc(c.label) + '</span>')
+      + '<span class="sp"></span><span class="ai-time">AI 正在分析…</span></div>'
+      + '<div class="ai-load"><span class="ai-spin"></span>正在结合本页数据生成结论与优化建议</div></div>';
+    setTimeout(function(){
+      el.removeAttribute('data-ai-ready');
+      stamp(id);
+      window.aiMount(id);
+      window.aiToast('\u2713 AI 分析完成');
+    }, 1100);
+  });
+})();
+</script>
+
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-logo"><svg width="22" height="22" viewBox="0 0 32 32"><defs><linearGradient id="xrosLogG" x1="7" y1="5" x2="25" y2="27" gradientUnits="userSpaceOnUse"><stop offset=".06" stop-color="#F7CE22"/><stop offset=".5" stop-color="#F79A20"/><stop offset="1" stop-color="#EE6A1C"/></linearGradient></defs><path d="M26.1 15.8A11.2 11.2 0 1 1 19.9 6.9" fill="none" stroke="url(#xrosLogG)" stroke-width="4.2" stroke-linecap="round"/><path d="M19.8 7.2C20 4.4 21.9 2.6 24.7 2.7C24.7 5.6 22.8 7.4 19.8 7.2Z" fill="#3E9E45"/></svg></span>晓柚ROS</div>
+  <nav class="mainnav">
+    <a href="javascript:;">首页</a>    <a href="marketing-canvas-list.html" class="active">营销</a>
+    <a href="goods-edit.html">商城</a><a href="order-detail.html">订单</a>
+    <a href="member-lifecycle-ops.html">会员</a><a href="sales-lead.html">导购</a>    <a href="javascript:;">数据</a><a href="javascript:;">分账</a><a href="javascript:;">财务</a><a href="javascript:;">设置</a>
+  </nav>
+  <div class="topright">
+    <div class="assist">
+      <span class="ico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg></span>
+      帮助中心
+    </div>
+    <div class="user">
+      <span class="avatar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4S18.1 16.4 19.5 20"/></svg></span>
+      <span class="uname"><b>超级管理员</b><span>，捷釉信息</span><span style="font-size:9px">▾</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18M3 12h18M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg></span>营销活动</div>
+      <div class="nav-grid">
+        <div class="nav-item">会员营销</div><div class="nav-item">商城营销</div>
+        <div class="nav-item">游戏营销</div><div class="nav-item">活动查询</div>
+        <div class="nav-item active" data-href="marketing-canvas-list.html" title="营销画布管理">营销画布</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M2.5 10h19"/></svg></span>卡券管理</div>
+      <div class="nav-grid">
+        <div class="nav-item">卡券管理</div><div class="nav-item">卡券领取记录</div>
+        <div class="nav-item">微信代金券</div><div class="nav-item">领取核销记录</div>
+        <div class="nav-item">卡券转赠记录</div><div class="nav-item">电商券制作</div>
+        <div class="nav-item">电商券发放</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2l8-4.4z"/><path d="M12 12l8-4.4M12 12v9.2M12 12L4 7.6"/></svg></span>电商自动化营销</div>
+      <div class="nav-grid">
+        <div class="nav-item">营销活动</div><div class="nav-item">活动模板</div>
+        <div class="nav-item">短信记录查询</div><div class="nav-item">外呼打卡记录</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.5 11.6c0 3.9-3.9 7-8.6 7-1 0-2-.1-2.9-.4L4.4 20l1.1-3.3a6.7 6.7 0 0 1-2-4.6c0-3.9 3.9-7 8.6-7s8.4 3.1 8.4 6.5z"/></svg></span>企业微信</div>
+      <div class="nav-grid">
+        <div class="nav-item">群发消息</div><div class="nav-item">群发朋友圈</div>
+        <div class="nav-item">群发客户群</div><div class="nav-item">企微客户</div>
+        <div class="nav-item">企微成员</div><div class="nav-item">欢迎语</div>
+        <div class="nav-item">基础设置</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l7.8 4.5v9.4L12 21.2 4.2 16.7V7.3L12 2.8z"/><circle cx="12" cy="12" r="3"/></svg></span>全渠道推广</div>
+      <div class="nav-grid">
+        <div class="nav-item">推广活动</div><div class="nav-item">渠道管理</div>
+        <div class="nav-item">腾讯广告</div><div class="nav-item">抖音广告</div>
+        <div class="nav-item">活码</div><div class="nav-item">公众号</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7" cy="7.5" r="2.6"/><circle cx="17" cy="7.5" r="2.6"/><circle cx="12" cy="16.5" r="2.6"/><path d="M9 9.2l2 5M15 9.2l-2 5"/></svg></span>开放平台</div>
+      <div class="nav-grid"><div class="nav-item">第三方应用</div></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumb">
+      <span>数据</span><span class="sep">/</span>
+      <span>数据分析</span><span class="sep">/</span>
+      <a class="lk" href="javascript:;" id="backAna">单画布分析</a><span class="sep">/</span>
+      <span class="now">节点总览</span>
+      <span class="sp"></span>
+      <span class="crumb-acts">
+        <button type="button" class="tb-btn" id="btnBack" title="返回该画布的单画布分析">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+          返回单画布分析
+        </button>
+        <button type="button" class="tb-btn primary" id="btnOvExport" title="按节点分 sheet 导出全部节点与会员行为数据">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
+          导出（按节点分 sheet）
+        </button>
+      </span>
+    </div>
+
+    <div class="info-card">
+      <h1 id="cvName">新会员首单激励画布</h1>
+      <div class="info-meta">
+        <span>统计周期：<b>2026-07-18 ~ 2026-08-13（26 天）</b></span>
+        <span>节点数：<b id="ovNodeN">10</b></span>
+        <span>触达会员：<b id="ovReach">3,842</b> 人</span>
+      </div>
+    </div>
+
+    <div class="ov-sum" id="ovSum"></div>
+
+    <!-- 结论区前置：先结论、后画布细节 -->
+    <section class="section" id="conclSec">
+      <div class="sec-head">
+        <span class="bar"></span><h2>节点结论与优化建议</h2>
+        <span class="spacer"></span>
+        <span class="one-row-note" title="结论由各节点的触达人数、归因消费与投资回报实时计算；具体数据见下方「画布节点总览」">基于各节点的触达、产出与投资回报自动生成，可直接作为下一轮画布调优依据</span>
+      </div>
+      <div class="cc-grid" id="conclGrid"></div>
+      <div class="rlist" id="conclList"></div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <span class="bar"></span><h2>画布节点总览</h2>
+        <span class="spacer"></span>
+        <span class="one-row-note" title="与营销画布编辑器同一套节点与分支结构；条件判断展示「是 / 否」两个分支，A/B 测试展示各分组的配置与效果">与编辑器同一套节点与分支结构</span>
+      </div>
+      <div class="ov-canvas" id="ovCanvas"></div>
+      <div class="ov-goal" id="ovGoalNote"></div>
+      <div class="rnote" style="margin-top:10px;font-size:11.5px;color:#A6AEBA;line-height:1.9;">
+        <b style="color:#6B7480;font-weight:600;">口径说明</b>：触达会员数 = 经过该节点并继续流转的会员去重人数；
+        消费类指标为<b style="color:#6B7480;font-weight:600;">节点归因口径</b>（会员进入该节点后产生的消费即计入，<b>不再设 90 天窗口</b>，归因持续到会员结束流转（到达结束节点）或画布结束为止；2.0 双口径定案：本页（单画布/节点总览）采用「单画布独立归因」（同日多画布不互斥，各画布可独立计入，多画布间可能重叠不可直接相加）；跨画布数据分析与成本投产汇总统一按「全局末次触达」严格去重；另有「首触归因金额」辅助口径，见单画布分析顶部对照，仅用于评估先触达贡献）；
+        <b style="color:#6B7480;font-weight:600;">单目标达成</b> = 该节点触达会员中至少达成 1 个营销目标的人数；
+        <b style="color:#6B7480;font-weight:600;">全目标达成</b> = 达成全部 3 个营销目标的人数。
+        点击任意节点的「查看该节点会员明细」可查看该节点下<b style="color:#6B7480;font-weight:600;">全部会员</b>（非抽样），并支持字段配置与单独导出。
+      </div>
+
+  </main>
+</div>
+
+<script>
+const QS = new URLSearchParams(location.search);
+const dec = v => { try{ return decodeURIComponent(v || ''); }catch(_){ return v || ''; } };
+const canvasName = dec(QS.get('name')) || '新会员首单激励画布';
+document.getElementById('cvName').textContent = canvasName;
+document.title = canvasName + ' · 节点总览 · 晓柚ROS';
+const goAna = () => { location.href = 'marketing-canvas-analytics.html?name=' + encodeURIComponent(canvasName); };
+document.getElementById('backAna').addEventListener('click', goAna);
+document.getElementById('btnBack').addEventListener('click', goAna);
+
+/* ================= 工具 ================= */
+const ndNum = n => Number(n || 0).toLocaleString('en-US');
+const money = n => '¥' + ndNum(Math.round(n));
+const pct1 = v => v.toFixed(1) + '%';
+const pad2 = n => String(n).padStart(2, '0');
+const fmtDT = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' '
+  + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+function mToast(msg){
+  let el = document.getElementById('mToast');
+  if(!el){ el = document.createElement('div'); el.id = 'mToast'; el.className = 'm-toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ================= 画布节点（含条件判断 / A/B 测试分支） ================= */
+/* reach=触达会员数  buyers=消费人数  orders/amount=归因消费  upgrade=会员升级  depUsers/deposit=储值
+   goalAny=单目标达成  goalAll=全目标达成 */
+const M_GOALS = ['完成注册', '单笔消费超 3000 元', '转化为高价值会员'];
+const NODES = [
+  { id:'N1', i:1, name:'注册成功', type:'trigger', tn:'触发事件', reach:3842, buyers:1286, orders:1412, amount:486300, upgrade:186, depUsers:286, deposit:52400, goalAny:3205, goalAll:487,
+    conf:'触发事件：注册成功（实时写入）' },
+  { id:'N2', i:2, name:'是否首单用户', type:'decision', tn:'条件判断', reach:3842, buyers:1204, orders:1326, amount:452800, upgrade:172, depUsers:268, deposit:48900, goalAny:3104, goalAll:462,
+    conf:'条件：首单消费 ≥ 100 元（AND）' },
+  { id:'N3', i:3, name:'等待30分钟', type:'wait', tn:'等待', reach:3716, buyers:1168, orders:1285, amount:438500, upgrade:165, depUsers:254, deposit:47200, goalAny:2986, goalAll:448,
+    conf:'等待时长：30 分钟' },
+  { id:'N4', i:4, name:'发放首单优惠券', type:'action', tn:'发布', reach:3716, buyers:962, orders:1058, amount:358700, upgrade:138, depUsers:212, deposit:38600, goalAny:1986, goalAll:392,
+    conf:'优惠券：首单立减 20 元 · 立即发放' },
+  { id:'N5', i:5, name:'微信模板消息', type:'action', tn:'消息推送', reach:3716, buyers:487, orders:536, amount:186400, upgrade:72, depUsers:96, deposit:19800, goalAny:1486, goalAll:214,
+    conf:'微信模板消息 · 立即推送' },
+  { id:'N6', i:6, name:'A/B 文案分流', type:'ab', tn:'A/B 测试', reach:1204, buyers:487, orders:536, amount:186400, upgrade:72, depUsers:96, deposit:19800, goalAny:604, goalAll:214,
+    conf:'分流比例 50% / 50% · 同时开始投放' },
+  { id:'N7', i:7, name:'首单7天下单 · A 组', type:'decision', tn:'条件判断', reach:602, buyers:246, orders:271, amount:94200, upgrade:36, depUsers:48, deposit:9900, goalAny:268, goalAll:108,
+    conf:'条件：7 天内完成首单（A 组）' },
+  { id:'N8', i:8, name:'首单7天下单 · B 组', type:'decision', tn:'条件判断', reach:602, buyers:241, orders:265, amount:92200, upgrade:36, depUsers:48, deposit:9900, goalAny:262, goalAll:106,
+    conf:'条件：7 天内完成首单（B 组）' },
+  { id:'N9', i:9, name:'完成首单转化', type:'end', tn:'目标', reach:487, buyers:487, orders:536, amount:186400, upgrade:72, depUsers:96, deposit:19800, goalAny:487, goalAll:214,
+    conf:'目标：完成首单转化' },
+  { id:'N10', i:10, name:'未首单 · 回流池', type:'end', tn:'结束 · 超时', reach:126, buyers:0, orders:0, amount:0, upgrade:0, depUsers:0, deposit:0, goalAny:18, goalAll:0,
+    conf:'未满足条件 · 进入下一轮触达' },
+];
+const nodeOf = id => NODES.find(n => n.id === id);
+
+/* ================= 成本与投产口径（与「成本投产分析」页一致） =================
+   节点的成本只有权益（券面额）与付费渠道费用两类；本画布仅「发放首单优惠券」产生权益成本，
+   消息类走微信模板消息（免费）、系统节点（事件 / 判断 / 等待 / 分流）无成本。
+   costAll = 该节点及其上游所有节点的成本之和（下游继承上游投入，用于算累计投产比）。 */
+const M_ENTER = NODES[0].reach;                       // 画布触达人数 = 凡是进入该画布的会员数（触发节点进入人数）
+const NODE_COST = { N4: 74320 };                       // 3,716 张 × ¥20
+const NODE_COST_ALL = { N1:0, N2:0, N3:0, N4:74320, N5:74320, N6:74320, N7:74320, N8:74320, N9:74320, N10:0 };
+const nodeCostOf    = id => NODE_COST[id] || 0;
+const costAllOf     = id => NODE_COST_ALL[id] || 0;
+const nodeRoiOf     = nd => { const c = nodeCostOf(nd.id); return c > 0 ? nd.amount / c : null; };
+const roiAllOf      = nd => { const c = costAllOf(nd.id); return c > 0 ? nd.amount / c : null; };
+
+/* ================= 节点触达动作 / 渠道 / 分支（明细字段口径，与画布配置一一对应） ================= */
+const NODE_ACT = {
+  N1:  { act:'写入画布受众 · 开始执行', ch:'—（系统事件）' },
+  N2:  { act:'判断「首单消费 ≥ 100 元」', ch:'—（系统判断）' },
+  N3:  { act:'等待 30 分钟', ch:'—（系统等待）' },
+  N4:  { act:'发放优惠券 · 首单立减 20 元', ch:'卡券 · 微信服务号' },
+  N5:  { act:'推送微信模板消息', ch:'微信模板消息' },
+  N6:  { act:'按 50% 比例分流至 A / B 组', ch:'微信模板消息' },
+  N7:  { act:'判断「7 天内完成首单」（A 组）', ch:'—（系统判断）' },
+  N8:  { act:'判断「7 天内完成首单」（B 组）', ch:'—（系统判断）' },
+  N9:  { act:'标记目标达成 · 结束流程', ch:'—（流程结束）' },
+  N10: { act:'转入回流池 · 结束流程', ch:'—（流程结束）' },
+};
+/* 分支文案：多项用 | 分隔，第一项的占比见 BRANCH_P0 */
+const BRANCH_TEXT  = { N1:'—', N2:'是（满足条件）|否（不满足条件）', N3:'是（满足条件）', N4:'是（满足条件）',
+  N5:'是（满足条件）', N6:'A 组|B 组', N7:'A 组', N8:'B 组', N9:'A / B 汇合', N10:'否（不满足条件）' };
+const BRANCH_P0    = { N2:0.967, N6:0.5 };
+/* 触达状态：仅真实外发节点（券 / 消息）有送达状态 */
+const REAL_TOUCH   = { N4:1, N5:1, N6:1 };
+const TOUCH_STATES = ['已送达', '已读', '已点击', '未送达'];
+const TOUCH_P      = [0.34, 0.30, 0.30, 0.06];
+
+/* ================= 全量会员明细（不抽样：条数 = 该节点触达会员数，且汇总与给定口径完全一致） ================= */
+const LEVELS = ['普通会员','银卡会员','金卡会员','白金会员','钻石会员'];
+const STAGES = ['潜客','新注册会员','首消会员','活跃会员','复购会员','忠诚会员','高价值会员'];
+const PRE = ['138','139','186','188','135','159','176','199','133','187'];
+const mName  = i => '会员' + String(i).padStart(4, '0');
+const mPhone = i => PRE[i % PRE.length] + String((i * 7919 + 104729) % 100000000).padStart(8, '0');
+/* 定种子 LCG：同一节点每次刷新结果一致 */
+function lcg(seed){ let x = seed % 2147483647; if(x <= 0) x += 2147483646; return () => (x = x * 16807 % 2147483647) / 2147483647; }
+/* 从 0..total-1 里确定性地取 count 个不重复下标 */
+function pickIdx(rnd, total, count){
+  const pool = new Array(total);
+  for(let i = 0; i < total; i++) pool[i] = i;
+  const n = Math.min(count, total);
+  for(let i = 0; i < n; i++){
+    const j = i + Math.floor(rnd() * (total - i));
+    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  return pool.slice(0, n);
+}
+/* 把目标总额按权重精确分摊到若干项上（余数补给权重最大的一项，保证 Σ 完全相等） */
+function splitExact(target, weights){
+  const wsum = weights.reduce((a, b) => a + b, 0) || 1;
+  const out = weights.map(w => Math.floor(target * w / wsum));
+  const diff = target - out.reduce((a, b) => a + b, 0);
+  let mi = 0;
+  weights.forEach((w, i) => { if(w > weights[mi]) mi = i; });
+  if(out.length) out[mi] += diff;
+  return out;
+}
+const START = new Date(2026, 6, 18, 14, 0, 0);
+function buildMembers(nd, k){
+  const rnd = lcg(nd.i * 7919 + 31);
+  const n = nd.reach;
+  const rows = new Array(n);
+  for(let i = 0; i < n; i++){
+    rows[i] = { name: mName(i + 1), phone: mPhone(i + 1 + k * 137), touchAt: '', orders: 0, amount: 0,
+      up: false, upFrom: '', upTo: '', deposit: 0, goalCount: 0, level: '', stage: '', memberDays: 0, isNew: false };
+  }
+  /* 消费人数 + 订单数 */
+  const buyers = pickIdx(rnd, n, nd.buyers);
+  buyers.forEach(i => { rows[i].orders = 1; });
+  let extra = nd.orders - nd.buyers;
+  while(extra > 0){
+    const i = buyers[Math.floor(rnd() * buyers.length)];
+    if(rows[i].orders < 4){ rows[i].orders++; extra--; } else if(extra > buyers.length * 3){ extra--; }
+  }
+  /* 消费金额：按订单数加权分摊，Σ 精确等于目标 */
+  if(buyers.length){
+    const w = buyers.map(i => rows[i].orders * (0.7 + rnd() * 0.6));
+    const amts = splitExact(nd.amount, w);
+    buyers.forEach((i, j) => { rows[i].amount = amts[j]; });
+  }
+  /* 会员升级 */
+  pickIdx(rnd, n, nd.upgrade).forEach(i => {
+    const lv = 1 + Math.floor(rnd() * (LEVELS.length - 1));
+    rows[i].up = true; rows[i].upFrom = LEVELS[Math.max(0, lv - 1)]; rows[i].upTo = LEVELS[lv];
+  });
+  /* 储值：人数 + 金额都精确 */
+  const dep = pickIdx(rnd, n, nd.depUsers);
+  if(dep.length){
+    const w = dep.map(() => 0.4 + rnd() * 2.6);
+    const ds = splitExact(nd.deposit, w);
+    dep.forEach((i, j) => { rows[i].deposit = Math.max(1, ds[j]); });
+  }
+  /* 目标达成：单目标（≥1 个）与全目标（3 个）都精确 */
+  const anyI = pickIdx(rnd, n, nd.goalAny);
+  const allSet = new Set(pickIdx(rnd, anyI.length, nd.goalAll).map(j => anyI[j]));
+  anyI.forEach(i => { rows[i].goalCount = allSet.has(i) ? 3 : (1 + Math.floor(rnd() * 2)); });
+  /* 其余属性 */
+  for(let i = 0; i < n; i++){
+    const r = rows[i];
+    const t = new Date(START.getTime() + (nd.i - 1) * 36e5 * 3 + Math.floor(rnd() * 36e5 * 6));
+    r.touchAt = fmtDT(t);
+    r.memberDays = 30 + Math.floor(rnd() * 760);
+    r.isNew = rnd() > 0.22;
+    r.level = r.up ? r.upTo : LEVELS[Math.floor(rnd() * 2)];
+    r.stage = r.goalCount >= 3 ? STAGES[5] : (r.goalCount >= 1 ? STAGES[2 + Math.floor(rnd() * 2)] : STAGES[Math.floor(rnd() * 2)]);
+    r.goalNames = M_GOALS.slice(0, r.goalCount);
+    /* ===== 本节点触达动作 / 渠道（与画布配置一致，全节点相同） ===== */
+    const meta = NODE_ACT[nd.id] || { act:'—', ch:'—' };
+    r.act = meta.act; r.channel = meta.ch;
+    /* ===== 触达状态：真实外发节点按权重给状态，系统节点不适用 ===== */
+    if(REAL_TOUCH[nd.id]){
+      let acc = rnd(), k = 0;
+      for(; k < TOUCH_P.length - 1; k++){ acc -= TOUCH_P[k]; if(acc <= 0) break; }
+      r.touchStatus = TOUCH_STATES[k];
+    } else {
+      r.touchStatus = '—（系统节点）';
+    }
+    /* ===== 所走分支 ===== */
+    const bts = (BRANCH_TEXT[nd.id] || '—').split('|');
+    if(bts.length > 1){
+      const p0 = BRANCH_P0[nd.id] != null ? BRANCH_P0[nd.id] : 0.5;
+      r.branch = rnd() < p0 ? bts[0] : bts[1];
+    } else {
+      r.branch = bts[0];
+    }
+    /* ===== 本节点停留时长（小时，1 位小数）===== */
+    r.stayHours = nd.id === 'N3' ? 0.5 : Math.round((0.2 + rnd() * 23.8) * 10) / 10;
+    /* ===== 进入时生命周期 → 当前生命周期（会员进阶）===== */
+    const sIdx = Math.max(0, STAGES.indexOf(r.stage));
+    const eIdx = Math.max(0, sIdx - (1 + Math.floor(rnd() * 2)));
+    r.entryStage = STAGES[eIdx];
+    r.stageUp = r.entryStage !== r.stage;
+    /* ===== 消费 / 退单 / 净额 ===== */
+    r.isBuyer = r.orders > 0;
+    r.refundOrders = (r.orders > 0 && rnd() < 0.06) ? 1 : 0;
+    r.refundAmount = r.refundOrders ? Math.round(r.amount / Math.max(1, r.orders) * 100) / 100 : 0;
+    r.netAmount = Math.round((r.amount - r.refundAmount) * 100) / 100;
+    /* ===== 系统评分（与全站跟进价值评分同向：目标达成 / 消费 / 升级越高分越高）===== */
+    r.score = Math.min(99, Math.round(38 + r.goalCount * 13 + (r.amount > 0 ? 16 : 0)
+      + Math.min(14, r.amount / 40000) + rnd() * 12));
+    /* ===== 成本与投产（节点级口径 + 该会员视角）===== */
+    const nCost = nodeCostOf(nd.id), aCost = costAllOf(nd.id);
+    r.reachRate   = M_ENTER ? nd.reach / M_ENTER : 0;         // 节点触达率 = 该节点触达人数 ÷ 画布触达人数（进入画布）
+    r.nodeCost    = nCost;                                    // 本节点自身成本
+    r.costAll     = aCost;                                    // 该节点及上游累计成本
+    r.costPer     = nd.reach ? nCost / nd.reach : 0;          // 单会员成本 = 本节点成本 ÷ 触达人数
+    r.costPerAll  = nd.reach ? aCost / nd.reach : 0;          // 单会员累计成本（分摊到画布起点）
+    r.memberRoi   = r.costPerAll > 0 ? r.amount / r.costPerAll : null;       // 该会员产出 ÷ 其累计分摊成本
+    r.nodeRoi     = nCost > 0 ? nd.amount / nCost : null;                     // 节点产出 ÷ 本节点成本
+    r.roiAll      = aCost > 0 ? nd.amount / aCost : null;                     // 节点产出 ÷ 累计成本
+  }
+  return rows;
+}
+const NODE_MEMBERS = {};
+NODES.forEach((nd, k) => {
+  const rows = buildMembers(nd, k);
+  /* 默认按消费金额从高到低排序，同额按会员名称升序（列表与导出保持同一顺序） */
+  rows.sort((a, b) => (b.amount - a.amount) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  NODE_MEMBERS[nd.id] = rows;
+});
+const totalMembers = NODES.reduce((a, nd) => a + NODE_MEMBERS[nd.id].length, 0);
+
+/* ================= 顶部汇总（画布级去重合计） ================= */
+const SUM = [
+  { k:'触达会员数', v: ndNum(3842), d:'进入该画布的会员数（去重）' },
+  { k:'消费订单数', v: ndNum(536), d:'进入节点后产生的消费订单（去重）' },
+  { k:'消费金额', v: money(186400), d:'进入节点后产生的 GMV 合计' },
+  { k:'会员升级', v: ndNum(118), d:'周期内发生等级提升的会员数（去重）' },
+  { k:'单目标达成', v: ndNum(3205), d:'至少达成 1 个营销目标的会员数' },
+  { k:'全目标达成', v: ndNum(214), d:'达成全部 3 个营销目标的会员数', hl:true },
+];
+document.getElementById('ovSum').innerHTML = SUM.map(s => `
+  <div class="ov-kpi ${s.hl ? 'hl' : ''}">
+    <div class="k">${s.k}</div>
+    <div class="v">${s.v}</div>
+    <div class="d">${s.d}</div>
+  </div>`).join('');
+document.getElementById('ovNodeN').textContent = NODES.length;
+document.getElementById('ovReach').textContent = ndNum(3842);
+
+/* ================= 画布渲染：主链 + 分支区 ================= */
+/* ================= 节点结论与优化建议 ================= */
+function renderConcl(){
+  const sumAmt = NODES.reduce((a, nd) => a + nd.amount, 0);
+  const totalCost = NODES.reduce((a, nd) => a + nodeCostOf(nd.id), 0);
+  /* ① 转化效率最高：人均消费（产出 ÷ 触达） */
+  const eff = NODES.filter(nd => nd.reach > 0 && nd.amount > 0)
+    .map(nd => ({ nd:nd, aov: nd.amount / nd.reach }))
+    .sort((a, b) => b.aov - a.aov)[0];
+  /* ② 投资回报最高：累计投产比 */
+  const roi = NODES.filter(nd => roiAllOf(nd) != null)
+    .map(nd => ({ nd:nd, r: roiAllOf(nd) }))
+    .sort((a, b) => b.r - a.r)[0];
+  /* ③ 成本集中点 */
+  const cost = NODES.filter(nd => nodeCostOf(nd.id) > 0)
+    .map(nd => ({ nd:nd, c: nodeCostOf(nd.id) }))
+    .sort((a, b) => b.c - a.c)[0];
+  /* ④ 目标达成最好：全目标达成率 */
+  const ga = NODES.filter(nd => nd.reach > 0)
+    .map(nd => ({ nd:nd, r: nd.goalAll / nd.reach }))
+    .sort((a, b) => b.r - a.r)[0];
+
+  document.getElementById('conclGrid').innerHTML = [
+    { k:'转化效率最高的节点', v: eff ? eff.nd.name : '—', s: eff ? '人均消费 ' + money(eff.aov) : '',
+      f: eff ? ('节点 ' + eff.nd.i + ' · ' + eff.nd.tn + '　产出 ' + money(eff.nd.amount) + ' ÷ 触达 ' + ndNum(eff.nd.reach) + ' 人') : '',
+      hl:true },
+    { k:'投资回报最高的节点', v: roi ? (roi.r.toFixed(2) + ' 倍') : '—', s: roi ? roi.nd.name : '',
+      f: roi ? ('累计产出 ' + money(roi.nd.amount) + ' ÷ 累计成本 ' + money(costAllOf(roi.nd.id))) : '' },
+    { k:'成本集中点', v: cost ? money(cost.c) : '无成本投入', s: cost ? cost.nd.name : '',
+      f: cost ? ('占画布总成本 100% · 单会员成本 ' + money(cost.c / cost.nd.reach) + '（' + ndNum(cost.nd.reach) + ' 人摊）') : '' },
+    { k:'目标达成最好的节点', v: ga ? pct1(ga.r * 100) : '—', s: ga ? ga.nd.name : '',
+      f: ga ? ('全目标达成 ' + ndNum(ga.nd.goalAll) + ' 人 ÷ 触达 ' + ndNum(ga.nd.reach) + ' 人') : '' },
+  ].map(c => '<div class="cc-card' + (c.hl ? ' hl' : '') + '">'
+    + '<div class="cc-k">' + c.k + '</div>'
+    + '<div class="cc-v">' + c.v + (c.s ? '<small>' + c.s + '</small>' : '') + '</div>'
+    + '<div class="cc-f">' + (c.f || '—') + '</div></div>').join('');
+
+  /* ---- 结论与建议 ---- */
+  const n1 = nodeOf('N1'), n4 = nodeOf('N4'), n5 = nodeOf('N5'), n9 = nodeOf('N9'), n10 = nodeOf('N10');
+  const n7 = nodeOf('N7'), n8 = nodeOf('N8');
+  const mid = n9 && n5 && n5.reach ? n9.reach / n5.reach * 100 : 0;
+  const aov7 = n7 && n7.reach ? n7.amount / n7.reach : 0;
+  const aov8 = n8 && n8.reach ? n8.amount / n8.reach : 0;
+  const abGap = n8 ? Math.abs(n7.buyers - n8.buyers) / Math.max(1, n8.buyers) * 100 : 0;
+  const out = [];
+
+  out.push('**产出结构**：9 个节点合计归因产出 ' + money(sumAmt) + '，其中「注册成功」作为入口承接了 '
+    + pct1(n1.amount / sumAmt * 100) + '（' + money(n1.amount) + '），越往下游产出越薄 —— '
+    + '这说明<b>订单主要产生在注册后的短时间内</b>，画布的价值在「不流失」而不是「多触点」。');
+
+  if(n4 && costAllOf(n4.id)){
+    out.push('**成本与回报**：画布成本 100% 集中在 <b>' + n4.name + '</b>（' + money(nodeCostOf(n4.id))
+      + '，单会员成本 ' + money(nodeCostOf(n4.id) / n4.reach) + '），其累计投产比 <b>'
+      + roiAllOf(n4).toFixed(2) + '</b>；下游节点因持续摊薄上游投入，累计投产比回落到 '
+      + (roiAllOf(n5) ? roiAllOf(n5).toFixed(2) : '—') + '。'
+      + '结论：<b>这条画布最有效的杠杆是券面额与券的核销率</b>，不是增加推送频次；'
+      + '若要提升整体投产比，优先调券面额、次优先收窄触达人群。');
+  }
+
+  if(n5 && n9 && n5.reach){
+    out.push('**流失最大的环节**：<b>' + n5.name + '</b>触达 ' + ndNum(n5.reach) + ' 人，'
+      + '但最终只有 ' + ndNum(n9.reach) + ' 人走到「完成首单转化」（' + pct1(mid) + '）。'
+      + '这是全画布流失最集中的一段，建议在 ' + n5.i + ' 号节点之后补一个'
+      + '「<b>未点击 / 未核销的二次提醒分支</b>」（次日推 1 次、第 3 天再推 1 次），'
+      + '预计可把这段的转化再抬 3 ~ 5 个百分点。');
+  }
+
+  if(n7 && n8){
+    out.push('**A/B 测试**：A 组（紧迫感版）转化 ' + n7.buyers + ' 人、人均消费 ' + money(aov7)
+      + '；B 组（利益点版）转化 ' + n8.buyers + ' 人、人均消费 ' + money(aov8)
+      + '。两组差异约 ' + pct1(abGap) + '，<b>尚未拉开显著差距</b>——'
+      + '建议延长对比周期或把样本扩大到 1,000 人以上再定版，避免过早收敛到某一版文案。');
+  }
+
+  if(n10){
+    out.push('**分支价值**：否分支「' + n10.name + '」触达 ' + ndNum(n10.reach) + ' 人、当前产出 ¥0 ——'
+      + '这批「未首单」会员本身有价值，只是不该在本画布里继续打扰，'
+      + '建议接入「<b>沉睡唤醒</b>」类画布做二次触达，并给一个更轻的首单激励。');
+  }
+
+  out.push('**看板怎么用**：下游节点的触达率天然衰减（入口 ' + pct1(n1.reach / M_ENTER * 100)
+    + ' → 完成转化 ' + pct1(n9.reach / M_ENTER * 100) + '），所以<b>不要盯绝对触达率</b>，'
+    + '重点看相邻节点之间的<b>相对衰减</b>：哪一段掉得最多，优化资源就投在那一段之后的节点上。');
+
+aiReg('conclList', '节点结论与优化建议', 1100, function(){
+  return     out
+        .map(t => '<div class="li">' + t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</div>').join('');
+  }, { noTitle: true });
+  aiMount('conclList');
+}
+renderConcl();
+
+function ncardHTML(id, extraCfg){
+  const nd = nodeOf(id);
+  return `<div class="ncard t-${nd.type}" data-node="${nd.id}">
+    <span class="accent"></span>
+    <div class="head"><span class="idx">${nd.i}</span>${nd.tn.toUpperCase()}<span class="sp"></span>
+      触达 ${ndNum(nd.reach)} 人 · 触达率 ${pct1(M_ENTER ? nd.reach / M_ENTER * 100 : 0)}</div>
+    <div class="body">
+      <div class="nm">${nd.name}</div>
+      <div class="cf">${nd.conf}</div>
+    </div>
+    <div class="st">
+      <div class="s"><span>消费订单数</span><b>${ndNum(nd.orders)}</b></div>
+      <div class="s"><span>消费金额</span><b>${money(nd.amount)}</b></div>
+      <div class="s"><span>会员升级</span><b>${ndNum(nd.upgrade)}</b></div>
+      <div class="s"><span>储值金额</span><b>${money(nd.deposit)}</b></div>
+      <div class="s"><span>单目标达成</span><b>${ndNum(nd.goalAny)}</b></div>
+      <div class="s"><span>全目标达成</span><b>${ndNum(nd.goalAll)}</b></div>
+    </div>
+    <div class="ft">
+      <span class="tx">人均消费 ${money(nd.reach ? nd.amount / nd.reach : 0)} · 升级率 ${pct1(nd.reach ? nd.upgrade / nd.reach * 100 : 0)} · 储值率 ${pct1(nd.reach ? nd.depUsers / nd.reach * 100 : 0)}${roiAllOf(nd) ? ' · 累计投产比 ' + roiAllOf(nd).toFixed(2) : ''}</span>
+      <span class="sp"></span>
+      <span class="more" data-more="${nd.id}">查看该节点会员明细（${ndNum(nd.reach)} 人）›</span>
+    </div>
+  </div>`;
+}
+const linkHTML = label => `<div class="ov-link"><span class="ln"></span>
+  ${label ? '<span class="lb">' + label + '</span>' : ''}<span class="ar"></span></div>`;
+
+/* 主链（按编辑器同一套节点与分支关系） */
+const FLOW = [
+  { k:'node', id:'N1' },
+  { k:'node', id:'N2' },
+  { k:'fork', from:'N2', kind:'yes', arms:[
+    { lb:'是', cls:'yes', rate:'96.7%', to:'N3', cfg:[['判断结果', '满足「首单消费 ≥ 100 元」']] },
+    { lb:'否', cls:'no', rate:'3.3%', to:'N10', cfg:[['判断结果', '不满足，转回流池']], end:true },
+  ]},
+  { k:'node', id:'N4', link:'是 分支继续 · 3,716 人' },
+  { k:'node', id:'N5' },
+  { k:'node', id:'N6' },
+  { k:'fork', from:'N6', kind:'ab', arms:[
+    { lb:'A 组', cls:'a', rate:'50.0%', to:'N7', cfg:[['分流比例', '50.0%'], ['文案内容', '紧迫感版：「仅剩 2 小时，首单立减 20 元」'], ['开始时间', '2026-07-18 14:30']] },
+    { lb:'B 组', cls:'b', rate:'50.0%', to:'N8', cfg:[['分流比例', '50.0%'], ['文案内容', '利益点版：「首单立减 20 元，到手 ¥xx 起」'], ['开始时间', '2026-07-18 14:30']] },
+  ]},
+  { k:'node', id:'N9', link:'A / B 汇合 487 人' },
+];
+let flowHTML = '';
+FLOW.forEach((el, idx) => {
+  if(el.k === 'node'){
+    if(idx > 0) flowHTML += linkHTML(el.link || '');
+    flowHTML += `<div class="ov-tier">${ncardHTML(el.id)}</div>`;
+    return;
+  }
+  /* 分支区 */
+  const from = nodeOf(el.from);
+  const isAb = el.kind === 'ab';
+  flowHTML += `<div class="ov-tier" style="margin-top:6px"><div class="ov-fork" style="width:100%">
+    <div class="fk-hd">
+      <span class="fk-chip ${isAb ? 'ab' : ''}">${isAb ? 'A / B 测试分流' : '条件判断分支'}</span>
+      <span class="fk-tx">来自节点 ${from.i}「${from.name}」 · ${isAb ? '两组同时开始，按会员随机均分' : '命中不同结果进入不同分支，互不交叉'}</span>
+    </div>
+    <div class="ov-arms">
+      ${el.arms.map(a => `<div class="ov-arm">
+        <span class="arm-cn"></span>
+        <span class="arm-lb ${a.cls}">${a.lb}<span class="rt">（${a.rate}）</span></span>
+        <div class="arm-inner">
+          ${ncardHTML(a.to)}
+          <div class="arm-cfg">${a.cfg.map(c => `<div class="cf-row"><span class="cf-k">${c[0]}</span><span class="cf-v"><b>${c[1]}</b></span></div>`).join('')}</div>
+          ${a.end ? '<div class="arm-end">该分支在此结束，不再流向后续节点</div>' : ''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div></div>`;
+  flowHTML += linkHTML('');
+});
+document.getElementById('ovCanvas').innerHTML = flowHTML;
+document.getElementById('ovGoalNote').innerHTML =
+  '营销目标（共 <b>' + M_GOALS.length + ' 个</b>）：' + M_GOALS.join(' · ')
+  + '　｜　图中每个节点的「单目标达成」= 该节点触达会员中至少达成 1 个目标的人数，「全目标达成」= 达成全部 3 个目标的人数。';
+
+/* ================= 明细弹窗：字段配置 + 全量分页 + 单独导出 ================= */
+/* 明细字段：g = 分组（弹窗按组展示），fixed = 固定列不可关闭 */
+const MD_COLS = [
+  /* —— 会员身份 —— */
+  { k:'name',        n:'会员名称',           g:'会员身份', fixed:true, w:132, on:true },
+  { k:'phone',       n:'手机号',             g:'会员身份', fixed:true, w:132, on:true },
+  { k:'level',       n:'会员等级',           g:'会员身份', w:104, on:false },
+  { k:'entryStage',  n:'进入时生命周期',     g:'会员身份', w:130, on:false },
+  { k:'stage',       n:'当前生命周期',       g:'会员身份', w:112, on:true },
+  /* —— 触达执行 —— */
+  { k:'touchAt',     n:'触达时间',           g:'触达执行', w:168, on:true },
+  { k:'act',         n:'触达动作',           g:'触达执行', w:230, on:true },
+  { k:'stayHours',   n:'本节点停留时长',     g:'触达执行', w:126, on:false },
+  /* —— 消费与退款 —— */
+  { k:'orders',      n:'消费订单数',         g:'消费与退款', w:104, on:true },
+  { k:'amount',      n:'消费金额',           g:'消费与退款', w:112, on:true },
+  { k:'aov',         n:'客单价',             g:'消费与退款', w:96,  on:true },
+  { k:'netAmount',   n:'净消费金额',         g:'消费与退款', w:120, on:false },
+  { k:'refundOrders',n:'退单数',             g:'消费与退款', w:92,  on:false },
+  { k:'refundAmount',n:'退款金额',           g:'消费与退款', w:110, on:false },
+  { k:'isBuyer',     n:'是否产生消费',       g:'消费与退款', w:112, on:false },
+  /* —— 成本与投产 —— */
+  { k:'reachRate',   n:'触达率',             g:'成本与投产', w:96,  on:false },
+  { k:'nodeCost',    n:'节点成本',           g:'成本与投产', w:110, on:false },
+  { k:'costAll',     n:'累计成本',           g:'成本与投产', w:110, on:false },
+  { k:'nodeRoi',     n:'节点投产比',         g:'成本与投产', w:110, on:false },
+  /* —— 目标与价值 —— */
+  { k:'goalN',       n:'达成目标数',         g:'目标与价值', w:104, on:false },
+  { k:'up',          n:'会员升级',           g:'目标与价值', w:140, on:true },
+  { k:'deposit',     n:'储值金额',           g:'目标与价值', w:110, on:true },
+  { k:'depUser',     n:'是否储值',           g:'目标与价值', w:92,  on:false },
+];
+const MD_GROUPS = ['会员身份', '触达执行', '消费与退款', '成本与投产', '目标与价值'];
+const mdOn = new Set(MD_COLS.filter(c => c.on).map(c => c.k));
+const mdCols = () => MD_COLS.filter(c => c.fixed || mdOn.has(c.k));
+function mdText(k, m){
+  switch(k){
+    case 'name': return m.name;
+    case 'phone': return m.phone;
+    case 'touchAt': return m.touchAt;
+    case 'orders': return m.orders + ' 笔';
+    case 'amount': return m.orders ? money(m.amount) : '—';
+    case 'aov': return m.orders ? '¥' + (m.amount / m.orders).toFixed(2) : '—';
+    case 'up': return m.up ? '升级为 ' + m.upTo : '未升级';
+    case 'deposit': return m.deposit ? money(m.deposit) : '—';
+    case 'stage': return m.stage;
+    case 'level': return m.level;
+    case 'goalN': return m.goalCount + ' / ' + M_GOALS.length;
+    case 'depUser': return m.deposit ? '是' : '否';
+    /* —— 新增字段 —— */
+    case 'act': return m.act;
+    case 'entryStage': return m.entryStage;
+    case 'isBuyer': return m.isBuyer ? '已消费' : '未消费';
+    case 'stayHours': return m.stayHours + ' 小时';
+    case 'refundOrders': return m.refundOrders ? m.refundOrders + ' 笔' : '无';
+    case 'refundAmount': return m.refundOrders ? money(m.refundAmount) : '—';
+    case 'netAmount': return m.orders ? money(m.netAmount) : '—';
+    /* —— 成本与投产 —— */
+    case 'reachRate': return pct1(m.reachRate * 100);
+    case 'nodeCost': return m.nodeCost ? money(m.nodeCost) : '无';
+    case 'costAll': return m.costAll ? money(m.costAll) : '无';
+    case 'nodeRoi': return m.nodeRoi == null ? '无成本投入' : m.nodeRoi.toFixed(2) + ' 倍';
+  }
+  return '—';
+}
+function mdCell(k, m){
+  const v = mdText(k, m);
+  if(k === 'name') return '<td class="fx1 nm" title="' + m.name + '">' + v + '</td>';
+  if(k === 'phone') return '<td class="fx2" title="' + m.phone + '">' + v + '</td>';
+  if(k === 'up') return '<td><span class="ov-tag ' + (m.up ? 'up' : 'none') + '">' + v + '</span></td>';
+  return '<td>' + v + '</td>';
+}
+const md = { node:null, page:1, per:50 };
+function mdRows(){ return md.node ? NODE_MEMBERS[md.node.id] : []; }
+function renderMdTable(){
+  const cols = mdCols(), rows = mdRows(), n = rows.length;
+  const per = md.per, pages = Math.max(1, Math.ceil(n / per));
+  if(md.page > pages) md.page = pages;
+  const start = (md.page - 1) * per;
+  const view = rows.slice(start, start + per);
+  document.getElementById('ovmCols').innerHTML = cols.map(c => '<col style="width:' + c.w + 'px"/>').join('');
+  document.getElementById('ovmHead').innerHTML = '<tr>' + cols.map(c =>
+    '<th class="' + (c.k === 'name' ? 'fx1' : c.k === 'phone' ? 'fx2' : '') + '">' + c.n + '</th>').join('') + '</tr>';
+  document.getElementById('ovmBody').innerHTML = view.map(m =>
+    '<tr>' + cols.map(c => mdCell(c.k, m)).join('') + '</tr>').join('');
+  const t = document.querySelector('.ovm-tbl');
+  if(t) t.style.minWidth = (cols.reduce((a, c) => a + c.w, 0) + 2) + 'px';
+  document.getElementById('ovmCount').innerHTML = '共 <b>' + ndNum(n) + '</b> 位会员（全量展示，非抽样）· 当前显示第 '
+    + (n ? ndNum(start + 1) : 0) + ' ~ ' + ndNum(Math.min(start + per, n)) + ' 条';
+  /* 分页器 */
+  const btn = (txt, p, dis, act) => '<button class="pg ' + (act ? 'active' : '') + '" '
+    + (dis ? 'disabled' : '') + ' data-page="' + p + '">' + txt + '</button>';
+  let pg = btn('‹', md.page - 1, md.page <= 1);
+  const win = [];
+  for(let p = 1; p <= pages; p++){
+    if(p === 1 || p === pages || Math.abs(p - md.page) <= 2) win.push(p);
+    else if(win[win.length - 1] !== '...') win.push('...');
+  }
+  win.forEach(p => { pg += p === '...' ? '<span style="color:#C9CED6">…</span>' : btn(String(p), p, false, p === md.page); });
+  pg += btn('›', md.page + 1, md.page >= pages);
+  const pager = document.getElementById('ovmPager');
+  pager.innerHTML = '<span>每页</span><select id="ovmPer">'
+    + [20, 50, 100, 200].map(v => '<option value="' + v + '"' + (v === per ? ' selected' : '') + '>' + v + ' 条</option>').join('')
+    + '</select><span>共 ' + ndNum(n) + ' 条</span><span class="spacer"></span><span class="pages">' + pg + '</span>';
+}
+function ovmStats(){
+  const nd = md.node;
+  return [
+    ['触达会员数', ndNum(nd.reach) + ' 人', ''],
+    ['消费订单数', ndNum(nd.orders) + ' 笔', ''],
+    ['消费金额', money(nd.amount), ''],
+    ['会员升级', ndNum(nd.upgrade) + ' 人', pct1(nd.reach ? nd.upgrade / nd.reach * 100 : 0)],
+    ['储值金额', money(nd.deposit), pct1(nd.reach ? nd.depUsers / nd.reach * 100 : 0) + ' 会员储值'],
+    ['单目标达成', ndNum(nd.goalAny) + ' 人', pct1(nd.reach ? nd.goalAny / nd.reach * 100 : 0)],
+    ['全目标达成', ndNum(nd.goalAll) + ' 人', pct1(nd.reach ? nd.goalAll / nd.reach * 100 : 0)],
+    ['节点成本', nodeCostOf(nd.id) ? money(nodeCostOf(nd.id)) : '无成本投入',
+      costAllOf(nd.id) ? '含上游累计 ' + money(costAllOf(nd.id)) : '该节点及上游无成本'],
+    ['节点投产比', roiAllOf(nd) ? roiAllOf(nd).toFixed(2) + ' 倍' : '—',
+      roiAllOf(nd) ? '节点产出 ÷ 累计成本' : '无成本投入，不适用投产比'],
+  ];
+}
+function openNode(id){
+  const nd = nodeOf(id);
+  if(!nd) return;
+  md.node = nd; md.page = 1;
+  const mask = document.createElement('div');
+  mask.className = 'ovm-mask';
+  mask.innerHTML = `
+    <div class="ovm-box">
+      <div class="ovm-hd">
+        <span class="ncard-ic"></span>
+        <span class="fk-chip" style="background:#FFF7ED;border-color:#FED7AA;color:#C2410C">节点 ${nd.i}</span>
+        <h3>${nd.name}</h3>
+        <span class="sub">${nd.tn} · 该节点下全部会员的行为数据明细</span>
+        <span class="spacer"></span>
+        <button type="button" class="tb-btn" id="ovmCfg" title="配置明细表显示的字段（会员名称、手机号为固定列）">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h7M15 6.5h5M4 12h3M11 12h9M4 17.5h9M17 17.5h3"/><circle cx="13" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17.5" r="2"/></svg>
+          字段配置
+        </button>
+        <button type="button" class="tb-btn primary" id="ovmExport" title="导出该节点下全部会员明细（按当前字段配置）">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
+          导出
+        </button>
+        <button type="button" class="ovm-x" data-ovmclose title="关闭">×</button>
+      </div>
+      <div class="ovm-stats">${ovmStats().map(s => '<div class="s"><span>' + s[0] + '</span><b>' + s[1]
+        + (s[2] ? '<em>' + s[2] + '</em>' : '') + '</b></div>').join('')}</div>
+      <div class="ovm-bar">
+        <span class="tx" id="ovmCount"></span>
+        <span class="spacer"></span>
+      </div>
+      <div class="ovm-bd">
+        <table class="ovm-tbl"><colgroup id="ovmCols"></colgroup><thead id="ovmHead"></thead><tbody id="ovmBody"></tbody></table>
+      </div>
+      <div class="ov-pager" id="ovmPager"></div>
+      <div class="ovm-note">
+        <b>全量数据</b>：此处为该节点下的<b>全部会员</b>（共 ${ndNum(nd.reach)} 人），不做抽样；翻页仅影响展示，导出为全量。
+        消费类指标为该节点的<b>归因消费</b>（会员进入本节点后即开始归因，不设窗口，一笔订单归属到最近的一个参与节点）；
+        成本与投产：成本只含权益（券面额）与付费渠道，「发放首单优惠券」为唯一成本节点（3,716 张 × ¥20 = ¥74,320），
+        消息类走微信模板消息（免费）、系统节点无成本；「累计成本」把上游投入一并计入。
+        「触达动作」取自该节点在画布中的配置；「本节点停留时长」为会员在本节点的等待时长。
+        列表默认<b>按消费金额从高到低</b>排序，同额按会员名称升序；翻页与导出保持同一顺序。
+      </div>
+    </div>`;
+  document.body.appendChild(mask);
+  renderMdTable();
+  const close = () => mask.remove();
+  mask.querySelector('[data-ovmclose]').addEventListener('click', close);
+  mask.addEventListener('mousedown', e => { if(e.target === mask) close(); });
+  const onKey = e => { if(e.key === 'Escape'){ close(); document.removeEventListener('keydown', onKey); } };
+  document.addEventListener('keydown', onKey);
+  mask.querySelector('#ovmCfg').addEventListener('click', openMdCfg);
+  mask.querySelector('#ovmExport').addEventListener('click', mdExport);
+  mask.addEventListener('click', e => {
+    const pg = e.target.closest ? e.target.closest('.pg') : null;
+    if(pg && !pg.disabled){ md.page = parseInt(pg.dataset.page, 10); renderMdTable(); return; }
+  });
+  mask.addEventListener('change', e => {
+    if(e.target.id === 'ovmPer'){ md.per = parseInt(e.target.value, 10); md.page = 1; renderMdTable(); }
+  });
+}
+window.openNode = openNode;
+document.getElementById('ovCanvas').addEventListener('click', e => {
+  const m = e.target.closest ? e.target.closest('[data-more]') : null;
+  if(m) openNode(m.dataset.more);
+});
+
+/* ---- 字段配置（明细表） ---- */
+function mdCfgHTML(){
+  return `<div class="cfg-box">
+    <div class="cfg-hd"><h3>会员明细 · 字段配置</h3>
+      <span class="cfg-sub">「会员名称 / 手机号」为固定列，其余 ${MD_COLS.length - 2} 个字段按分组增减</span>
+      <span class="spacer"></span><button type="button" class="cfg-x" data-cfgclose title="关闭">×</button></div>
+    <div class="cfg-bd"><div class="cfg-grid">${MD_GROUPS.map(g => `
+      <div class="cfg-gp">${g}<em>${MD_COLS.filter(c => c.g === g).length} 项</em></div>
+      ${MD_COLS.filter(c => c.g === g).map(c => `
+      <label class="cfg-it ${c.fixed ? 'fixed' : ''} ${(c.fixed || mdOn.has(c.k)) ? 'on' : ''}">
+        <input type="checkbox" data-k="${c.k}" ${c.fixed ? 'disabled checked' : (mdOn.has(c.k) ? 'checked' : '')}/>
+        <span>${c.n}</span></label>`).join('')}`).join('')}</div></div>
+    <div class="cfg-ft">
+      <span class="links"><span class="lk" data-cfgall>全选</span><span class="lk" data-cfgbase>恢复默认</span></span>
+      <span class="spacer"></span>
+      <button type="button" class="cfg-btn" data-cfgcancel>取消</button>
+      <button type="button" class="cfg-btn primary" data-cfgok>确定</button>
+    </div></div>`;
+}
+function openMdCfg(){
+  const mask = document.createElement('div');
+  mask.className = 'cfg-mask';
+  mask.innerHTML = mdCfgHTML();
+  document.body.appendChild(mask);
+  const boxes = () => Array.from(mask.querySelectorAll('input[data-k]'));
+  const sync = () => boxes().forEach(b => b.closest('.cfg-it').classList.toggle('on', b.checked || b.disabled));
+  mask.addEventListener('change', e => { if(e.target.matches('input[data-k]')) sync(); });
+  const setAll = fn => { boxes().forEach(b => { if(!b.disabled) b.checked = fn(b.dataset.k); }); sync(); };
+  mask.querySelector('[data-cfgall]').addEventListener('click', () => setAll(() => true));
+  mask.querySelector('[data-cfgbase]').addEventListener('click', () => setAll(k => !!MD_COLS.find(c => c.k === k).on));
+  const close = () => mask.remove();
+  mask.querySelector('[data-cfgclose]').addEventListener('click', close);
+  mask.querySelector('[data-cfgcancel]').addEventListener('click', close);
+  mask.addEventListener('mousedown', e => { if(e.target === mask) close(); });
+  mask.querySelector('[data-cfgok]').addEventListener('click', () => {
+    mdOn.clear();
+    boxes().forEach(b => { if(b.checked) mdOn.add(b.dataset.k); });
+    close(); renderMdTable();
+    mToast('✓ 已显示 ' + mdCols().length + ' 个字段');
+  });
+}
+
+/* ---- 单节点明细导出 ---- */
+function mdExportHTML(nd){
+  const cols = mdCols(), rows = NODE_MEMBERS[nd.id];
+  const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const body = rows.map(m => '<tr>' + cols.map(c => '<td>' + esc(mdText(c.k, m)) + '</td>').join('') + '</tr>').join('');
+  const t = new Date(), p = n => String(n).padStart(2, '0');
+  const stamp = t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes());
+  return '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"/>'
+    + '<style>td,th{font-family:"Microsoft YaHei";font-size:11pt;border:1px solid #D9D9D9;padding:4px 7px;vertical-align:middle;}'
+    + 'th{background:#FFF3E6;font-weight:700;}h3{font-family:"Microsoft YaHei";margin:0 0 6px;}</style></head><body>'
+    + '<h3>' + esc(canvasName) + ' · 节点 ' + nd.i + '「' + nd.name + '」会员明细</h3>'
+    + '<div>节点类型：' + nd.tn + '　触达会员数：' + ndNum(nd.reach) + ' 人（本次全量导出，非抽样）　字段数：' + cols.length
+    + '（' + cols.map(c => c.n).join(' / ') + '）</div>'
+    + '<div>节点汇总：消费订单数 ' + ndNum(nd.orders) + ' 笔　消费金额 ' + money(nd.amount)
+    + '　会员升级 ' + ndNum(nd.upgrade) + ' 人　储值金额 ' + money(nd.deposit)
+    + '　单目标达成 ' + ndNum(nd.goalAny) + ' 人　全目标达成 ' + ndNum(nd.goalAll) + ' 人</div>'
+    + '<div>导出时间：' + stamp + '　口径：消费类指标为节点归因（会员进入本节点后产生的消费，不设窗口）</div>'
+    + '<table><thead><tr>' + cols.map(c => '<th>' + c.n + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table>'
+    + '</body></html>';
+}
+function mdExport(){
+  const nd = md.node;
+  if(!nd) return;
+  try{
+    const blob = new Blob(['\ufeff' + mdExportHTML(nd)], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const t = new Date(), p = n => String(n).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = canvasName + '-节点' + nd.i + nd.name + '-会员明细-' + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate())
+      + '-' + p(t.getHours()) + p(t.getMinutes()) + '.xls';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    mToast('✓ 已导出节点 ' + nd.i + ' 的全部 ' + ndNum(NODE_MEMBERS[nd.id].length) + ' 条会员明细');
+  }catch(e){ mToast('导出失败：' + e.message); }
+}
+
+/* ================= 导出：一个节点一个 sheet ================= */
+const sheetName = s => String(s).replace(/[\[\]:*?\/\\]/g, '·').slice(0, 31) || 'Sheet';
+const xesc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function xmlCell(v){
+  return typeof v === 'number' && isFinite(v)
+    ? '<Cell><Data ss:Type="Number">' + v + '</Data></Cell>'
+    : '<Cell><Data ss:Type="String">' + xesc(v) + '</Data></Cell>';
+}
+function xmlSheet(name, head, rows){
+  return '<Worksheet ss:Name="' + xesc(sheetName(name)) + '"><Table>'
+    + '<Row>' + head.map(h => '<Cell ss:StyleID="hdr"><Data ss:Type="String">' + xesc(h) + '</Data></Cell>').join('') + '</Row>'
+    + rows.map(r => '<Row>' + r.map(xmlCell).join('') + '</Row>').join('')
+    + '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">'
+    + '<FreezePanes/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane>'
+    + '</WorksheetOptions></Worksheet>';
+}
+function buildOverviewXML(){
+  const SUM_HEAD = ['节点序号', '节点名称', '节点类型', '触达会员数', '消费订单数', '消费金额', '客单价',
+    '人均消费', '会员升级', '升级率', '储值金额', '储值率', '单目标达成', '单目标达成率', '全目标达成', '全目标达成率'];
+  const sumRows = NODES.map(v => [v.i, v.name, v.tn, v.reach, v.orders, v.amount,
+    +(v.orders ? v.amount / v.orders : 0).toFixed(2), +(v.reach ? v.amount / v.reach : 0).toFixed(2),
+    v.upgrade, +(v.reach ? v.upgrade / v.reach * 100 : 0).toFixed(1) + '%', v.deposit,
+    +(v.reach ? v.depUsers / v.reach * 100 : 0).toFixed(1) + '%',
+    v.goalAny, +(v.reach ? v.goalAny / v.reach * 100 : 0).toFixed(1) + '%',
+    v.goalAll, +(v.reach ? v.goalAll / v.reach * 100 : 0).toFixed(1) + '%']);
+  const MEM_HEAD = mdCols().map(c => c.n);
+  const sheets = [xmlSheet('节点总览', SUM_HEAD, sumRows)];
+  NODES.forEach(v => {
+    sheets.push(xmlSheet(v.i + ' ' + v.name, MEM_HEAD, NODE_MEMBERS[v.id].map(m => mdCols().map(c => mdText(c.k, m)))));
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
+    + '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"'
+    + ' xmlns:o="urn:schemas-microsoft-com:office:office"'
+    + ' xmlns:x="urn:schemas-microsoft-com:office:excel"'
+    + ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+    + '<DocumentProperties xmlns="urn:schemas-microsoft-com:office:office"><Title>' + xesc(canvasName + ' 节点总览') + '</Title></DocumentProperties>'
+    + '<Styles><Style ss:ID="hdr"><Font ss:Bold="1"/><Interior ss:Color="#FFF3E6" ss:Pattern="Solid"/>'
+    + '<Alignment ss:Vertical="Center"/></Style></Styles>'
+    + '<Worksheet ss:Name="导出说明"><Table>'
+    + '<Row><Cell ss:StyleID="hdr"><Data ss:Type="String">项目</Data></Cell><Cell ss:StyleID="hdr"><Data ss:Type="String">内容</Data></Cell></Row>'
+    + '<Row><Cell><Data ss:Type="String">画布名称</Data></Cell><Cell><Data ss:Type="String">' + xesc(canvasName) + '</Data></Cell></Row>'
+    + '<Row><Cell><Data ss:Type="String">导出时间</Data></Cell><Cell><Data ss:Type="String">' + new Date().toLocaleString('zh-CN') + '</Data></Cell></Row>'
+    + '<Row><Cell><Data ss:Type="String">导出结构</Data></Cell><Cell><Data ss:Type="String">「导出说明」+「节点总览」+ 每个节点一个 sheet（共 ' + (NODES.length + 2) + ' 个 sheet）</Data></Cell></Row>'
+    + '<Row><Cell><Data ss:Type="String">节点 sheet 内容</Data></Cell><Cell><Data ss:Type="String">该节点下全部会员明细（共 ' + ndNum(totalMembers) + ' 条，非抽样），字段按当前配置</Data></Cell></Row>'
+    + '<Row><Cell><Data ss:Type="String">触达会员口径</Data></Cell><Cell><Data ss:Type="String">经过该节点并继续流转的会员去重人数</Data></Cell></Row>'
+    + '<Row><Cell><Data ss:Type="String">消费口径</Data></Cell><Cell><Data ss:Type="String">节点归因：会员进入该节点后产生的消费即计入（不设 90 天窗口，至会员结束流转或画布结束），一笔订单归属到最近的一个参与节点</Data></Cell></Row>'
+    + '<Row><Cell><Data ss:Type="String">目标口径</Data></Cell><Cell><Data ss:Type="String">单目标达成 = 达成至少 1 个营销目标；全目标达成 = 达成全部 ' + M_GOALS.length + ' 个（' + M_GOALS.join(' / ') + '）</Data></Cell></Row>'
+    + '</Table></Worksheet>'
+    + sheets.join('') + '</Workbook>';
+}
+document.getElementById('btnOvExport').addEventListener('click', () => {
+  try{
+    const blob = new Blob(['\ufeff' + buildOverviewXML()], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const t = new Date(), p = n => String(n).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = canvasName + '-节点总览-' + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate())
+      + '-' + p(t.getHours()) + p(t.getMinutes()) + '.xls';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    mToast('✓ 已导出 ' + (NODES.length + 2) + ' 个 sheet（导出说明 + 节点总览 + ' + NODES.length + ' 个节点）');
+  }catch(e){ mToast('导出失败：' + e.message); }
+});
+
+
+
+
+/* 左侧菜单：点击「营销画布」跳转营销画布首页（画布管理列表） */
+document.querySelectorAll('.nav-item[data-href]').forEach(el => {
+  el.addEventListener('click', () => { location.href = el.dataset.href; });
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.k-add{background:#FD9026;color:#fff;}
+.k-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988;}
+.k-later{background:#fff;color:#B45309;border:1px dashed #F8C988;}
+
+
+
+
+
+
+
+
+
+
+
+
+</style>
+
+<!-- ===== 本轮变动汇总悬浮窗（r39） ===== -->
+
+<!-- C2_MARKS_BEGIN 2.0 改动点虚线标示（原型展示用，勿手改） -->
+<script>
+window.CHG_MARKS = [
+  {
+    "sel": ".ai-hd",
+    "label": "2.0 改动 · 模型口径",
+    "tip": "改前（1.0）：卡片头徽标「✦ AI 生成」，默认闸门态需手点才出结论\n改后（2.0）：徽标「晓柚大模型计算结果」，说明「内容由晓柚大模型计算生成，仅供参考」，默认已生成态直接展示结论，保留【重新生成】"
+  },
+  {
+    "sel": ".note-bar, .scope-note, .cal-note, .ov-note, .rule-note",
+    "text": "口径说明",
+    "label": "2.0 改动 · 双口径归因定案",
+    "tip": "改前（1.0）：单画布与跨画布归因口径混写且存在 90 天窗口矛盾\n改后（2.0 定案）：不设 90 天窗口（发布硬校验保证分支收敛+超时兜底）；本页为单画布独立归因（注明多画布不可相加），跨画布汇总/投产统一按全局末次触达去重"
+  }
+];
+</script>
+<script src="chg-marks.js"></script>
+<!-- C2_MARKS_END -->
+<!-- PD_BEGIN 产品说明 / 页面改动（build 脚本生成，勿手改） -->
+<style>
+.pd-fab{position:fixed;right:22px;bottom:22px;z-index:12900;height:38px;padding:0 14px 0 12px;
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E6E8EC;border-radius:19px;
+  box-shadow:0 6px 18px rgba(17,24,39,.14);cursor:pointer;transition:all .18s;user-select:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:12.5px;line-height:1;color:#4B5563}
+.pd-fab:hover{border-color:#FD9026;color:#B45309;box-shadow:0 6px 20px rgba(253,144,38,.22)}
+.pd-fab i{width:7px;height:7px;border-radius:50%;background:#FD9026;display:block;box-shadow:0 0 0 3px rgba(253,144,38,.14)}
+.pd-fab .ct{font-size:10.5px;color:#B45309;background:#FFF4E5;border:1px solid #F8C988;border-radius:9px;
+  padding:1px 5px;line-height:1;margin-left:1px}
+.pd-fab.on{border-color:#FD9026;background:#FFF9F3}
+.pd-fab{cursor:grab;touch-action:none;transition:border-color .18s,color .18s,box-shadow .18s,background .18s}
+.pd-fab.dragging{cursor:grabbing;transition:none;box-shadow:0 8px 22px rgba(17,24,39,.22)}
+.pd-mask{position:fixed;inset:0;background:rgba(17,24,39,.26);z-index:12990;opacity:0;pointer-events:none;
+  transition:opacity .22s}
+.pd-mask.on{opacity:1;pointer-events:auto}
+.pd-dw{position:fixed;top:0;right:0;bottom:0;width:468px;max-width:94vw;background:#fff;z-index:13000;
+  border-radius:12px 0 0 12px;box-shadow:-10px 0 36px rgba(17,24,39,.16);transform:translateX(102%);
+  transition:transform .26s cubic-bezier(.32,.72,.28,1);display:flex;flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:13px;line-height:1.65;color:#1F2937;text-align:left}
+.pd-dw.on{transform:none}
+.pd-hd{padding:17px 20px 13px;border-bottom:1px solid #F0F1F3;display:flex;align-items:flex-start;gap:10px}
+.pd-h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.pd-sub{margin-top:4px;font-size:11.5px;color:#9CA3AF}
+.pd-x{margin-left:auto;flex:none;width:28px;height:28px;border:0;background:#F5F6F8;border-radius:7px;
+  color:#6B7280;cursor:pointer;font-size:13px;line-height:1;font-family:inherit}
+.pd-x:hover{background:#EDEFF2;color:#1F2937}
+.pd-tabs{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid #F0F1F3;flex:none}
+.pd-tab{position:relative;border:0;background:0;padding:11px 0;font-size:13px;color:#6B7280;cursor:pointer;
+  display:flex;align-items:center;gap:6px;font-family:inherit}
+.pd-tab.on{color:#B45309;font-weight:600}
+.pd-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#FD9026;border-radius:2px}
+.pd-tab .c{font-size:11px;color:#9CA3AF;background:#F5F6F8;border-radius:8px;padding:0 5px;line-height:15px}
+.pd-tab.on .c{color:#B45309;background:#FFF4E5}
+.pd-bd{flex:1;overflow-y:auto;padding:14px 20px 24px;overscroll-behavior:contain}
+.pd-bd::-webkit-scrollbar{width:6px}
+.pd-bd::-webkit-scrollbar-thumb{background:#E3E5E8;border-radius:3px}
+.pd-tip{font-size:11.5px;color:#9CA3AF;line-height:1.7;margin-bottom:10px}
+.pd-r{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #F2F3F5;align-items:flex-start}
+.pd-r:last-child{border-bottom:0;padding-bottom:2px}
+.pd-no{flex:none;width:28px;text-align:right;font-family:ui-monospace,Menlo,monospace;
+  font-size:11.5px;line-height:1.85;color:#C3C7CE}
+.pd-rt{font-size:12.5px;color:#374151;line-height:1.75}
+.pdk{display:inline-block;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:3px;
+  margin-right:6px;vertical-align:1px;white-space:nowrap;font-weight:400}
+.pdk-add{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-later{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.pdk-ui{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-rule{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-fix{background:#FEF2F2;color:#B91C1C;border:1px solid #FBD5D5}
+.pdk-doc{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
+.pdk-data{background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE}
+.pd-v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 9px}
+.pd-v:first-child{margin-top:2px}
+.pd-v .v{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:600;color:#B45309;
+  background:#FFF4E5;padding:4px 7px;border-radius:5px;line-height:1}
+.pd-v .d{font-size:11px;color:#9CA3AF;font-family:ui-monospace,Menlo,monospace}
+.pd-v .t{font-size:12px;color:#4B5563;font-weight:600;width:100%;line-height:1.6}
+.pd-c{background:#FAFBFC;border:1px solid #F0F1F3;border-radius:8px;padding:11px 12px;margin-bottom:9px}
+.pd-co{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;margin-bottom:7px;
+  display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-l{display:flex;gap:7px;font-size:12px;line-height:1.72;color:#4B5563;margin-top:3px}
+.pd-l b{flex:none;width:36px;color:#9CA3AF;font-weight:400}
+.pd-l.af{color:#166534}
+.pd-l.af b{color:#15803D}
+.pd-l.wh{color:#6B7280}
+.pd-ft{display:flex;gap:9px;padding:12px 20px;border-top:1px solid #F0F1F3;background:#FCFCFD;flex:none}
+.pd-ft a{flex:1;text-align:center;font-size:12px;color:#B45309;background:#fff;border:1px solid #F1E4D6;
+  border-radius:6px;padding:7px 0;text-decoration:none}
+.pd-ft a:hover{border-color:#FD9026;background:#FFF9F3}
+.pd-empty{font-size:12.5px;color:#9CA3AF;padding:34px 0;text-align:center}
+.pd-g{border:1px solid #F0F1F3;border-radius:8px;padding:10px 12px;margin-bottom:9px;background:#fff}
+.pd-gt{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-gs{font-size:11.5px;color:#9CA3AF;line-height:1.6;margin-top:3px}
+.pd-gl{margin:7px 0 0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-gl li{margin-bottom:3px}
+.pd-gtest{margin-top:8px;padding:6px 8px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;font-size:11.5px;color:#166534;line-height:1.65}
+.pd-gtest b{color:#15803D;margin-right:4px}
+.pd-spec{margin-top:9px;border-top:1px dashed #F1E4D6;padding-top:9px}
+.pd-spech{font-size:11.5px;font-weight:600;color:#B45309;line-height:1.5;margin-bottom:7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pd-spech span{font-weight:400;font-size:10.5px;color:#9CA3AF}
+.pd-sp{margin-bottom:9px}
+.pd-sp:last-child{margin-bottom:0}
+.pd-sph{font-size:12px;font-weight:600;color:#374151;line-height:1.55;margin-bottom:3px;padding-left:7px;border-left:2px solid #FD9026}
+.pd-spl{margin:0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-spl li{margin-bottom:3px}
+@media (max-width:760px){.pd-fab{right:14px;bottom:14px}}
+</style>
+<div class="pd-fab" id="pdFab" role="button" tabindex="0" aria-label="打开产品说明"><i></i><span>产品说明</span><span class="ct" id="pdFabCt">0</span></div>
+<div class="pd-mask" id="pdMask"></div>
+<aside class="pd-dw" id="pdDw" role="dialog" aria-modal="false" aria-label="产品说明与页面改动">
+  <div class="pd-hd">
+    <div><div class="pd-h1">产品说明（营销画布 2.0）</div><div class="pd-sub" id="pdSub"></div></div>
+    <button class="pd-x" id="pdX" aria-label="关闭">&#10005;</button>
+  </div>
+  <div class="pd-tabs">
+    <button class="pd-tab on" data-t="pchg">本页改动<span class="c" id="pdC3">0</span></button>
+    <button class="pd-tab" data-t="rule">本页规则<span class="c" id="pdC1">0</span></button>
+    <button class="pd-tab" data-t="chg">1.0→2.0 台账<span class="c" id="pdC2">0</span></button>
+  </div>
+  <div class="pd-bd" id="pdBd"></div>
+  <div class="pd-ft">
+    <a href="docs/rules.html" target="_blank" rel="noopener">营销画布规则清单 136 条</a>
+    <a href="docs/changes.html" target="_blank" rel="noopener">1.0→2.0 完整变更台账</a>
+  </div>
+</aside>
+<script>
+var PD = {"n":"节点总览","r":[["221","opt","【2.0 定案 2-6】单画布与跨画布双口径归因显式区分：单画布分析与节点总览采用「单画布独立归因口径」（前端注明多画布数据不可直接相加）；全局数据分析与投产分析（ROI）严格采用「全局末次触达去重口径」，同一订单/会员不跨画布重复归因。"],["9","later","AI 分析功能本期不开发（列为二期），交互逻辑与文案保留为设计基线"],["30","opt","节点总览到「画布节点总览 + 口径说明」为止，含「节点结论与优化建议」与单节点会员明细弹窗"],["41","opt","归因起点为「会员进入节点」，进入后产生的消费即计入该节点归因（末次触达）；不再设 90 天窗口，归因持续到会员结束流转（到达结束节点）或画布结束；单画布分析 / 节点总览 / 投产分析 / 导出报告四处一致"],["48","opt","跨画布归因为「全局末次触达」（主口径），另给「首触归因金额」辅助口径（不参与投产核算）；同日多画布不互斥"],["57","opt","同日多画布不互斥：同一会员同一天命中多条画布时各自执行、效果分别归属"],["165","opt","节点总览「会员明细」字段配置精简为 23 个可配字段（5 组），默认展示 11 列；下线所走分支、系统评分、升级前等级、该会员投产比、累计投产比、单会员成本、触达状态、是否新客、入会天数、会员进阶（生命周期）共 10 个字段；节点明细字段集与「画布会员列表」的列配置互相独立。"],["167","opt","节点明细「会员明细 · 字段配置」再精简 2 个字段（r109）：下线「触达渠道」（同一节点渠道由节点配置唯一决定，逐行重复同值）与「目标达成情况」（与「达成目标数 N / M」重复，节点卡已给达成人数）。可配字段 23→21 个，默认展示 11→10 列；分组为 3/3/7/4/4。"],["195","opt","页面改动点直接标示（全站 2.0）：2.0 涉及的全部 12 个原型页面的改动区域用橙色虚线框圈出，悬停显示「改前 → 改后」说明；页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；覆盖页面与区域见第 197 条；动态渲染内容自动补标，标示仅视觉展示，不改变原有交互与数据"],["197","opt","2.0 全站改动点虚线标示覆盖范围（12 页）：①画布管理列表：筛选画布名称 / 工具条去目标管理 / 画布名称去图标 / 触发事件列 / 创建时间精确到秒 / 新增开始时间列 / 结束时间可排序 / 触达数无数据展示 0 / 营销活动目标列文字色 / 操作列（不可用暂停启用默认隐藏、未开始与进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统模板与自定义模板页签、来源角标、新建自定义模板入口、自定义模板编辑/删除、触发事件筛选、自定义模板弹窗（仅保留 4 项、去除活动效果与触发事件字段 / 画布要求校验面板 / 两处说明、营销目标同新建画布、条件总数达上限置灰分类）；③数据分析：默认自动执行一次分析、商品分析页签修复、AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 排名列、AI 卡片头；⑤画布编辑器：条件判断会员状态类型与高于/低于比较方式、标签筛选节点、未开始与进行中可编辑及编辑记录、只读页空白条修复；⑥新建画布：条件总数达上限置灰分类、智能推荐匹配自定义模板并标识来源、创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份 2000–2099 搜索下拉）沿用原标示。统一为橙色虚线框（outline 不占布局）+ 悬停「改前 → 改后」+ 页面图例；角标文字与详细改前/改后可在页面悬停或产品说明抽屉查看"],["200","opt","产品说明抽屉新增「本页改动」页签（位于「本页规则」与「页面改动」之间）：只展示本页 2.0 产生的变动范围与变动后的详细逻辑（供开发对照实现、测试编写用例）——按变动区域分组列出区域名称、位置（页面区块 / 选择器）、改后逻辑要点与测试要点；未纳入 2.0 变动范围的页面显示空态提示；数据源 docs/_page_changes.json，随 _build_page_docs.py 重建注入各页 PD 数据（m 字段），页签计数为变动范围组数；变动组可附「完整逻辑说明」小节（spec，见第 206 条），供开发按完整逻辑重建"]],"m":[["【2.0 定案】单画布独立归因口径显式说明","页面归因口径提示条",["明确标注节点总览采用「单画布独立归因口径」（与全局数据分析/投产分析的跨画布末次触达去重口径区分，多画布数据不可直接相加）。"],"查看页面归因说明文案，确认明确标示单画布独立归因且不可跨画布相加。",[]],["AI 分析卡片头统一","节点总览 · 各 AI 分析区块卡片头（.ai-hd）",["AI 分析区块默认按已生成态直接渲染结论（不出现空白 / 待生成）；卡片头徽标改为「晓柚大模型计算结果」，说明改为「内容由晓柚大模型计算生成，仅供参考」；生成时间、右上角【重新生成】与单行排布保持不变。","点【重新生成】仍走「AI 正在分析… → 已生成」完整流程，完成后恢复已生成态。"],"卡片头徽标 / 说明为新口径且单行不折行；重新生成流程完整。",[]]],"c":[{"v":"2.1.0","dt":"2026-12-28","t":"营销画布 2.0 深度评审 19 项最终定案（1.0 → 2.0 变动点与最新逻辑定版）","it":[["data","数据","节点总览 / 单画布 / 全局分析 / ROI · 双口径归因显式区分（定案 2-6）","单画布与跨画布报表归因口径未显式区分，容易出现「各画布成交额之和 ≠ 全局成交额」的业务质疑","单画布分析与节点总览明确采用「单画布独立归因（不可跨画布相加）」；全局数据分析与投产分析（ROI）严格采用「全局末次触达去重口径」","兼顾单画布独立复盘效果与全局财务级不重复汇总核算"]]},{"v":"2.0.27","dt":"2026-12-18","t":"进行中画布可改除开始时间外全部内容并支持返回上一级配置；商品波段确认式编辑与删除二次确认；产品说明新增「本页改动」页签","it":[["ui","界面","产品说明抽屉 · 新增「本页改动」页签（本页变动范围 + 改后详细逻辑）","右下角【产品说明】抽屉只有「本页规则」与「页面改动」两个页签：本页规则是规则条文，页面改动是逐轮台账（改前 / 改后 / 为什么），开发与测试需跨多个轮次自行拼出本页最终逻辑；","页签顺序改为「本页规则 / 本页改动 / 页面改动」：新增「本页改动」页签按变动区域分组只展示本页 2.0 产生的变动范围（区域名称 + 位置）与变动后的详细逻辑要点 + 测试要点（供开发对照实现、测试编写用例）；未纳入 2.0 变动的页面显示空态；数据源 docs/_page_changes.json（12 页 34 组），随 _build_page_docs.py 注入 PD.m 字段；","开发与测试需要一页看清「本页改到哪些区域、改完后的完整逻辑是什么、怎么验」，逐轮台账不利于直接对照实现与写用例"]]},{"v":"2.0.26","dt":"2026-12-18","t":"全站 2.0 改动点原型内虚线标示（覆盖 12 个 2.0 涉及页面）","it":[["ui","界面","原型全站 · 2.0 改动点页面内虚线标示（覆盖 12 个页面）","仅 r2.0.24 的商品编辑页（商品波段字段 / 波段配置弹窗）与营销画布商品分析页（上新波段筛选）有橙色虚线框；其余 2.0 涉及的 10 个页面（画布列表 / 模板 / 单画布分析 / 编辑器 / 新建画布 / 会员列表 / 节点总览 / 投产分析 / 全景看板 / 生命周期主页）页面内看不到改动点，只能回翻 docs/changes.html 或右下角【产品说明】抽屉","2.0 涉及的全部 12 个原型页面统一在对应改动区域加橙色虚线框（outline 不占布局）+ 悬停显示「改前 → 改后」说明，页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；动态渲染内容（列表行 / 模板卡片 / AI 卡片 / 条件配置 / 弹窗）自动补标。覆盖：①画布列表：筛选仅按画布名称、工具条去【目标管理】、画布名称去图标、触发事件列主次、创建时间精确到秒、新增开始时间列、结束时间可排序、触达数无数据展示 0、营销活动目标列文字色、操作列（不可用暂停/启用隐藏、未开始/进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统/自定义模板页签、来源角标与自定义操作、【+ 新建自定义模板】、触发事件筛选、自定义模板弹窗（仅保留 4 项 / 已去除活动效果·触发事件字段·画布要求校验面板与两处说明 / 营销目标同新建画布 / 条件总数达上限置灰分类）；③数据分析：分析范围默认自动执行一次分析、商品分析页签修复、全部 AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 新增排名列、AI 卡片头；⑤画布编辑器：条件判断新增会员状态类型与高于/低于比较方式、流程控制新增标签筛选节点、未开始/进行中可编辑与编辑记录、只读页左侧留白修复；⑥新建画布：条件总数达上限置灰分类卡片、智能推荐匹配自定义模板并标识来源、写入创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头统一为「晓柚大模型计算结果」并默认展示；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份搜索下拉 2000–2099）保持原标示","评审与开发对照任意 2.0 页面时，都能直接看到该页 2.0 改过哪些区域、改前与改后分别是什么，不必回翻台账或产品说明抽屉；沿用 r2.0.24 的橙色虚线框/悬停说明机制并扩展到全部 2.0 涉及页面，仅在页面视觉层标示，不改原有交互与数据"]]},{"v":"2.0.6","dt":"2026-12-16","t":"AI 分析卡片头：徽标与免责文案去「AI 生成」改「晓柚大模型计算结果」","it":[["ui","界面","全站 13 个 AI 分析区块 · 卡片头徽标与说明","卡片头徽标「✦ AI 生成」，紧随其后的说明「内容由 AI 生成，仅供参考」","徽标改为「晓柚大模型计算结果」，说明改为「内容由晓柚大模型计算生成，仅供参考」；生成时间、右上角【重新生成】与卡片头单行排布保持不变（1600 宽实测单行不折行）","对外口径统一为「晓柚大模型」的表述，不再用泛化的 AI 生成字样；卡片头结构、徽标样式（橙色药丸）与位置不变，仅替换文案"]]},{"v":"2.0.2","dt":"2026-12-14","t":"触发事件展示主次调整 + 二期 AI 分析接入展示","it":[["ui","界面","全站 13 个 AI 分析区块（6 页）","默认是闸门态：虚线浅橙底 + 「点击『AI 分析』…（将消耗 token）」+【AI 分析】按钮，需逐块点击才出结论","默认按已生成态直接渲染结论：卡片头「✦ AI 生成 + 生成时间 + 内容由 AI 生成，仅供参考」，右上角保留【重新生成】；点重新生成仍走「AI 正在分析…→ 已生成」完整流程","二期涉及的 AI 分析要接入展示，评审/客户打开就能看到结论与建议，不必逐块点一遍；正式产品仍按需生成，避免打开页面即产生模型调用成本"]]},{"v":"2.0.0","dt":"2026-12-03","t":"2.0 基线建立","it":[["ui","界面","原型站 18 页（会员旅程 4 页 + 营销画布 11 页 + 会员标签 / 订单 / 销售线索 3 页）","页面右下角挂「规则速查」悬浮按钮与 171 条规则面板；底部有「原型工具」浮窗（可隐藏二期内容）；部分分析区块列为二期","三类元素全部移除，页面只剩界面本身；二期功能区块保留，不再加开发阶段标注（2.0.3 起以每页右下角【产品说明】只读抽屉替代，见 2.0.3）","2.0 的原型是「系统现状 + 待迭代界面」的干净基线，说明性内容外移到文档，避免把 1.0 的改造痕迹带进新一轮设计"]]}]};
+(function(){
+  var d = PD, dw = document.getElementById('pdDw'), mk = document.getElementById('pdMask'),
+      bd = document.getElementById('pdBd'), fab = document.getElementById('pdFab');
+  var KM = {add:'新增', opt:'优化', later:'待定'};
+  var TM = {ui:'界面', rule:'规则', fix:'修复', doc:'文档', data:'数据', add:'新增', chg:'改动'};
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var nChg = d.c.reduce(function(a, x){ return a + x.it.length; }, 0);
+  document.getElementById('pdSub').textContent = d.n + ' · 2.0 最新定版 2026-12-28';
+  document.getElementById('pdC1').textContent = d.r.length;
+  document.getElementById('pdC2').textContent = nChg;
+  document.getElementById('pdC3').textContent = d.m.length;
+  document.getElementById('pdFabCt').textContent = d.m.length ? d.m.length : d.r.length;
+
+  function renderRules(){
+    if(!d.r.length){ return '<div class="pd-empty">本页未单独挂规则条目。<br>可切到「本页改动」查看 2.0 变动范围与最新逻辑。</div>'; }
+    var h = '<div class="pd-tip">编号与《营销画布 2.0 规则清单》一致（#210–#228 为最新深度评审定案，优先于历史条文）。</div>';
+    d.r.forEach(function(x){
+      h += '<div class="pd-r"><span class="pd-no">' + x[0] + '</span><div class="pd-rt">'
+         + '<span class="pdk pdk-' + x[1] + '">' + (KM[x[1]] || x[1]) + '</span>' + esc(x[2]) + '</div></div>';
+    });
+    return h;
+  }
+  function renderPchg(){
+    if(!d.m || !d.m.length){ return '<div class="pd-empty">本页暂无 2.0 新增变动范围（保持 1.0 现状）。<br>可切到「本页规则」查看现行逻辑。</div>'; }
+    var h = '<div class="pd-tip">聚焦本页 1.0 → 2.0 产生的变动范围、最新定版逻辑与测试要点（最新定案置顶）。</div>';
+    d.m.forEach(function(g, gi){
+      h += '<div class="pd-g"><div class="pd-gt"><span class="pdk pdk-opt">范围 ' + (gi + 1) + '</span>' + esc(g[0]) + '</div>';
+      if(g[1]) h += '<div class="pd-gs">位置：' + esc(g[1]) + '</div>';
+      h += '<ul class="pd-gl">' + (g[2] || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if(g[4] && g[4].length){
+        h += '<div class="pd-spec"><div class="pd-spech">完整逻辑说明<span>数据口径 / 公式与阈值 / 展示与交互 / 边界处理</span></div>';
+        g[4].forEach(function(sec){
+          h += '<div class="pd-sp"><div class="pd-sph">' + esc(sec.h) + '</div><ul class="pd-spl">'
+             + (sec.items || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        });
+        h += '</div>';
+      }
+      if(g[3]) h += '<div class="pd-gtest"><b>测试要点</b>' + esc(g[3]) + '</div>';
+      h += '</div>';
+    });
+    return h;
+  }
+  function renderChg(){
+    if(!d.c.length){ return '<div class="pd-empty">本页在 2.0 暂无变动台账记录。</div>'; }
+    var h = '<div class="pd-tip">仅列落点在本页的 1.0 → 2.0 改动条目，按版本倒序展示（改前 / 改后 / 为什么）。</div>';
+    d.c.forEach(function(r){
+      h += '<div class="pd-v"><span class="v">v' + r.v + '</span><span class="d">' + r.dt + '</span>'
+         + '<span class="t">' + esc(r.t) + '</span></div>';
+      r.it.forEach(function(it){
+        h += '<div class="pd-c"><div class="pd-co"><span class="pdk pdk-' + it[0] + '">' + (TM[it[0]] || it[1]) + '</span>'
+           + esc(it[2]) + '</div>'
+           + '<div class="pd-l"><b>改前</b><span>' + esc(it[3]) + '</span></div>'
+           + '<div class="pd-l af"><b>改后</b><span>' + esc(it[4]) + '</span></div>'
+           + '<div class="pd-l wh"><b>为什么</b><span>' + esc(it[5]) + '</span></div></div>';
+      });
+    });
+    return h;
+  }
+  var cur = d.m && d.m.length ? 'pchg' : 'rule';
+  function paint(){
+    bd.innerHTML = cur === 'rule' ? renderRules() : (cur === 'pchg' ? renderPchg() : renderChg());
+    bd.scrollTop = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+      b.classList.toggle('on', b.dataset.t === cur);
+    });
+  }
+  function open(t){
+    if(t) cur = t;
+    paint(); dw.classList.add('on'); mk.classList.add('on'); fab.classList.add('on');
+  }
+  function close(){ dw.classList.remove('on'); mk.classList.remove('on'); fab.classList.remove('on'); }
+  var fabMoved = false;
+  (function(){
+    var KEY = 'pdFabPos_v1', dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    function place(x, y){
+      var w = fab.offsetWidth, h = fab.offsetHeight;
+      x = Math.max(6, Math.min(x, window.innerWidth - w - 6));
+      y = Math.max(6, Math.min(y, window.innerHeight - h - 6));
+      fab.style.left = x + 'px'; fab.style.top = y + 'px';
+      fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    }
+    try{
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(saved && typeof saved.x === 'number' && typeof saved.y === 'number'){
+        if(saved.vw === window.innerWidth && saved.vh === window.innerHeight) place(saved.x, saved.y);
+      }
+    }catch(e){}
+    window.addEventListener('resize', function(){
+      if(fab.style.left !== '') place(parseFloat(fab.style.left), parseFloat(fab.style.top));
+    });
+    fab.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      var r = fab.getBoundingClientRect();
+      dragging = true; fabMoved = false; sx = e.clientX; sy = e.clientY;
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      try{ fab.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    fab.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      if(!fabMoved && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 4) return;
+      if(!fabMoved) fab.classList.add('dragging');
+      fabMoved = true; e.preventDefault();
+      place(e.clientX - ox, e.clientY - oy);
+    });
+    function endDrag(){
+      if(!dragging) return;
+      dragging = false; fab.classList.remove('dragging');
+      if(fabMoved){
+        try{ localStorage.setItem(KEY, JSON.stringify({ x: parseFloat(fab.style.left), y: parseFloat(fab.style.top), vw: window.innerWidth, vh: window.innerHeight })); }catch(err){}
+      }
+    }
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+  })();
+  fab.addEventListener('click', function(){ if(fabMoved){ fabMoved = false; return; } dw.classList.contains('on') ? close() : open(); });
+  fab.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  document.getElementById('pdX').addEventListener('click', close);
+  mk.addEventListener('click', close);
+  Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+    b.addEventListener('click', function(){ cur = b.dataset.t; paint(); });
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  paint();
+})();
+</script>
+<!-- PD_END -->
+</body>
+</html>

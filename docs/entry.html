@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>营销画布 2.0 · 原型与 1.0→2.0 变动入口（13 页）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--or:#FD9026;--ord:#B45309;--line:#EBEBEB;--tx:#1F2937;--tx2:#6B7280;--tx3:#9CA3AF;--bg:#F5F8FA}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.65;padding:36px 24px 64px}
+.wrap{max-width:1160px;margin:0 auto}
+.hd{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1{font-size:24px;font-weight:600}
+.tag{font-size:12px;color:var(--or);background:#FFF6EF;border:1px solid #FBD6B6;border-radius:4px;padding:2px 8px;margin-bottom:3px}
+.tag.green{color:#15803D;background:#F0FDF4;border-color:#BBF7D0}
+.tag.gray{color:#6B7280;background:#F5F6F8;border-color:#E5E7EB}
+.desc{color:var(--tx2);margin-top:12px;max-width:920px}
+.desc b{color:var(--ord);font-weight:600}
+h2{font-size:15px;font-weight:600;margin:30px 0 12px;display:flex;align-items:center;gap:9px}
+h2 .n{font-size:12px;color:var(--tx3);font-weight:400}
+h2::before{content:"";width:3px;height:14px;background:var(--or);border-radius:2px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+a.card{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:15px 17px;text-decoration:none;color:inherit;transition:.16s}
+a.card:hover{border-color:var(--or);box-shadow:0 4px 14px rgba(253,144,38,.12);transform:translateY(-1px)}
+a.card.hi{border:1.5px solid #FDBA74;background:linear-gradient(180deg,#FFFBF6 0%,#FFFFFF 100%)}
+a.card .t{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+a.card .bdg{font-size:10.5px;font-weight:500;color:#C2410C;background:#FFEDD5;border-radius:4px;padding:1px 6px}
+a.card .d{font-size:12.5px;color:var(--tx2);margin-top:5px}
+a.card .f{margin-top:8px;font-size:11.5px;color:#9CA3AF;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{margin-top:16px;background:#FFFBF6;border:1px solid #F7E3CB;border-radius:8px;padding:12px 15px;font-size:12.5px;color:#7C5A38;line-height:1.75}
+.note b{color:var(--ord)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>营销画布 2.0</h1>
+    <span class="tag">apps/marketing-canvas-v2</span>
+    <span class="tag green">2.0 深度评审 19 项定案已落地（2026-12-28）</span>
+    <span class="tag gray">纯营销画布 · 13 页</span>
+  </div>
+  <p class="desc">本入口仅收录 <b>营销画布 2.0</b> 所属页面（画布 11 页 + 商品波段 + 订单详情，已剥离会员旅程独立板块）。页面内所有相对 <b>1.0 现有系统</b> 产生的改动区域均已用 <b>橙色虚线框 + 悬停「改前（1.0）→ 改后（2.0）」角标</b> 标注，且每页右下角【产品说明】抽屉均已更新为纯营销画布 2.0 最新定版规则与变动清单。</p>
+  <div class="note"><b>阅读指引：</b>① 打开任意原型页，页面内<b>橙色虚线框</b>即为 1.0 → 2.0 变动位置，鼠标悬停可看改前/改后对比；② 点击右下角<b>【产品说明】</b>抽屉可切换「本页改动（变动范围+最新逻辑+测试要点）」「本页规则」「1.0→2.0 台账」；③ 下方离线文档页可直接按页面或关键词检索全部 136 条规则与 1.0→2.0 变更记录。</div>
+
+  <h2>1.0 → 2.0 改动台账与现行规则文档 <span class="n">纯营销画布离线版</span></h2>
+  <div class="grid">
+    <a class="card hi" href="docs/changes.html"><div class="t">1.0 → 2.0 完整变更台账 <span class="bdg">含 19 项最新定案</span></div><div class="d">按轮次倒序展示全部改前（1.0）→ 改后（2.0）→ 为什么，支持按页面筛选与一键跳转原型</div><div class="f">docs/changes.html</div></a>
+    <a class="card hi" href="docs/rules.html"><div class="t">营销画布 2.0 现行规则清单 <span class="bdg">136 条</span></div><div class="d">已剥离会员旅程规则，置顶 #210–#228 深度评审定案，覆盖历史条文均有标注</div><div class="f">docs/rules.html</div></a>
+  </div>
+
+  <h2>营销画布核心页 <span class="n">11 页 · 含 2.0 虚线框变动标注</span></h2>
+  <div class="grid">
+    <a class="card" href="marketing-canvas-list.html"><div class="t">画布管理列表 <span class="bdg">2.0 变动</span></div><div class="d">未开始操作列去会员列表/总览/数据；暂停恢复超时自动结束且计时器不顺延；时间列精确到秒</div><div class="f">marketing-canvas-list.html</div></a>
+    <a class="card" href="marketing-canvas-create.html"><div class="t">新建 / 编辑画布 <span class="bdg">2.0 变动</span></div><div class="d">8 大目标分类（上限 5）、分母=总触达会员数、进行中锁目标结构、智能推荐收口为 9 套系统+自定义</div><div class="f">marketing-canvas-create.html</div></a>
+    <a class="card" href="marketing-canvas-drag-config.html"><div class="t">画布编辑器 <span class="bdg">2.0 变动</span></div><div class="d">会员行为剔除汇总指标、生命周期新增「从待召回回流至」、发布防永久滞留双硬校验</div><div class="f">marketing-canvas-drag-config.html</div></a>
+    <a class="card" href="marketing-canvas-templates.html"><div class="t">画布模板库 <span class="bdg">2.0 变动</span></div><div class="d">9 套系统模板 + 4 项自定义模板弹窗双按钮（直接保存自动匹配骨架 / 下一步自定义流程）</div><div class="f">marketing-canvas-templates.html</div></a>
+    <a class="card" href="marketing-canvas-goal.html"><div class="t">目标管理 <span class="bdg">2.0 变动</span></div><div class="d">永久归口至「数据分析 → 目标管理」；补齐「沉睡唤醒 → 会员唤醒」对齐 8 大分类</div><div class="f">marketing-canvas-goal.html</div></a>
+    <a class="card" href="marketing-canvas-overview.html"><div class="t">节点总览 <span class="bdg">2.0 变动</span></div><div class="d">明确单画布独立归因口径（与跨画布全局去重区分），统一晓柚大模型卡片头</div><div class="f">marketing-canvas-overview.html</div></a>
+    <a class="card" href="marketing-canvas-members.html"><div class="t">画布会员列表 <span class="bdg">2.0 变动</span></div><div class="d">多值逗号分隔搜索、去除算法弹窗并隐藏精确权重百分比、单会员暂停/继续与导出</div><div class="f">marketing-canvas-members.html</div></a>
+    <a class="card" href="marketing-canvas-member-detail.html"><div class="t">会员营销详情 <span class="bdg">2.0 变动</span></div><div class="d">会员在画布内的流转回放与节点记录，分层口径同步隐藏精确权重百分比</div><div class="f">marketing-canvas-member-detail.html</div></a>
+    <a class="card" href="marketing-canvas-analysis.html"><div class="t">营销画布数据分析 <span class="bdg">2.0 变动</span></div><div class="d">单选目标自动分析（全局末次去重）、年份 2024–明年、波段联动年份、款式属性自选+覆盖率&lt;60%提醒、6 档色标统一</div><div class="f">marketing-canvas-analysis.html</div></a>
+    <a class="card" href="marketing-canvas-analytics.html"><div class="t">单画布分析 <span class="bdg">2.0 变动</span></div><div class="d">隐藏分层权重、默认保留未标注波段+一键排除开关、刚需降序、Top 10 排名列+单款 SKU 动销率</div><div class="f">marketing-canvas-analytics.html</div></a>
+    <a class="card" href="marketing-canvas-roi.html"><div class="t">成本投产分析 <span class="bdg">2.0 变动</span></div><div class="d">跨画布严格全局末次触达去重口径、成本构成与环节投产比、统一大模型卡片头</div><div class="f">marketing-canvas-roi.html</div></a>
+  </div>
+
+  <h2>关联业务页与专题说明 <span class="n">2 页 + 1 份逻辑说明</span></h2>
+  <div class="grid">
+    <a class="card" href="goods-edit.html"><div class="t">商品编辑（商品波段） <span class="bdg">2.0 变动</span></div><div class="d">年—季节—波段两级联动、重复上一年、wave_id 绑定与已绑定禁删（无停用态）/未绑定可硬删</div><div class="f">goods-edit.html</div></a>
+    <a class="card" href="order-detail.html"><div class="t">订单详情</div><div class="d">订单信息、商品明细与售后状态（归因 / 刚需 / ROI 订单源，2.0 保持现状）</div><div class="f">order-detail.html</div></a>
+    <a class="card" href="商品刚需分析-完整逻辑说明.html"><div class="t">商品刚需分析 · 完整逻辑说明</div><div class="d">14 节原版算法、归一区间、六档判定与 7 档色阶技术参考（结合 2.0 定案阅读）</div><div class="f">商品刚需分析-完整逻辑说明.html</div></a>
+  </div>
+</div>
+</body>
+</html>

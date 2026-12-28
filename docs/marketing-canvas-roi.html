@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>成本投产分析 · 晓柚ROS</title>
+<style>
+:root{
+  --el-color-primary:#fd9026; --brand:#fd9026; --brand-dark:#fda650; --brand-light:#fff4e9;
+  --brand-line:#fed3a7; --num-orange:var(--brand);
+  --text:#333; --text-2:#666; --text-3:#999;
+  --line:#ebeef5; --line-2:#dcdfe6;
+  --bg:#f5f8fa; --white:#fff;
+  --green:#67c23a; --green-bg:#f0f9eb;
+  --amber:#e6a23c; --amber-bg:#fdf6ec;
+  --shadow:0 0 10px #f0f2f7;
+  --text-primary:#333; --text-regular:#666; --text-tip:#999; --text-placeholder:#c0c4cc;
+  --link-color:#1677ff; --link-danger-color:#f5222d; --danger:#f5222d;
+  --bg-page:#f5f8fa; --bg-subtle:#fafafa; --bg-inset:#f9f9f9; --bg-stripe:#f5f5f5;
+  --color-primary-bg-soft:#fff4ea; --color-primary-bg-hover:#fff3e8;
+  --table-header-bg:#fafafa; --table-header-color:#333; --table-border-color:#ebeef5;
+  --table-row-hover-bg:#f5f7fa; --table-row-current-bg:#fff4e9; --table-striped-bg:#f7f7f7;
+  --pager-hover-bg:#f5f7fa; --empty-color:#999;
+  --el-font-size-extra-large:20px; --el-font-size-large:18px; --el-font-size-medium:16px;
+  --el-font-size-base:14px; --el-font-size-extra-small:12px; --font-size-xs:10px;
+  --lh-compact:16px; --lh-tight:18px; --lh-base:20px; --lh-title:22px; --lh-lg:24px;
+  --lh-xl:28px; --lh-control:32px; --lh-header:40px; --lh-tab:48px;
+  --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-20:20px; --sp-24:24px; --sp-32:32px;
+  --el-border-radius-small:2px; --el-border-radius-base:4px; --el-border-radius-large:8px;
+  --shadow-sm:0 0 10px #f0f2f7; --shadow-md:0 2px 10px rgba(0,0,0,.12);
+  --layout-aside-width:14rem; --layout-header-height:4rem; --layout-min-width:1280px;
+  --nav-item-h:2rem; --aside-menu-item-w:5.25rem; --aside-menu-item-h:1.25rem;
+  --aside-shadow:0 0 4px rgba(0,0,0,.1); --header-nav-opacity:.7; --header-account-opacity:.85;
+  --aside-title-gap-after:22px; --aside-group-margin-top:28px;
+  --table-header-height:48px; --table-cell-padding-x:10px; --table-cell-padding-y:8px;
+  --table-cell-line-height:23px; --table-header-note-line-height:12px; --table-op-min-height:22px;
+  --aside-menu-gap-x:9px;
+  --header-bg:#2c2920; --z-local-sticky:99; --z-fixed-nav:1000; --z-popper:2000;
+  --el-transition-duration-fast:.2s; --el-transition-function-ease-in-out-bezier:cubic-bezier(.645,.045,.355,1);
+  --el-color-primary-light-2:#fda650; --el-color-success:#67c23a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);font-size:13px;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+a{color:inherit;text-decoration:none;}
+
+/* ===== Top bar ===== */
+.topbar{height:44px;background:#2B2F36;display:flex;align-items:center;padding:0 16px 0 14px;gap:6px;position:sticky;top:0;z-index:20;}
+.brand{display:flex;align-items:center;gap:7px;color:#fff;font-size:15px;font-weight:600;padding-right:14px;}
+.brand-logo{display:flex;align-items:center;flex:none;line-height:0;}
+.mainnav{display:flex;align-items:center;gap:2px;flex:1;height:100%;overflow:hidden;}
+.mainnav a{height:100%;display:flex;align-items:center;padding:0 13px;color:#CFD3DA;font-size:13px;}
+.mainnav a:hover{color:#fff;}
+.mainnav a.active{color:#fff;font-weight:600;position:relative;}
+.mainnav a.active::after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;background:var(--brand);border-radius:2px;}
+.topright{display:flex;align-items:center;gap:16px;flex:none;}
+.assist{display:flex;align-items:center;gap:6px;color:#E7E9ED;font-size:13px;}
+.assist .ico{width:20px;height:20px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;}
+.assist .chev{color:#9AA3AF;font-size:9px;}
+.user{display:flex;align-items:center;gap:8px;}
+.user .avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#FFB067,#F0781A);display:flex;align-items:center;justify-content:center;color:#fff;}
+.user .uname{display:flex;align-items:center;gap:8px;font-size:13px;}
+.user .uname b{color:#fff;font-weight:500;}
+.user .uname span{color:#9AA3AF;font-size:12px;}
+
+/* ===== Layout ===== */
+.layout{display:flex;min-height:calc(100vh - 44px);}
+.sidenav{width:212px;flex:none;background:var(--white);border-right:1px solid var(--line-2);padding:4px 0 28px;}
+.nav-group{padding:10px 0 12px;}
+.nav-group + .nav-group{border-top:1px solid #EFF1F4;margin-left:16px;padding-top:12px;}
+.nav-group-title{display:flex;align-items:center;gap:7px;padding:4px 16px 10px;font-size:13px;color:#434B57;font-weight:500;}
+.nav-group-title .gi{width:15px;height:15px;color:#B0B7C1;display:inline-flex;align-items:center;}
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;}
+.nav-item{padding:7px 0 7px 15px;color:#4A525E;font-size:13px;cursor:pointer;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-item:hover{color:var(--brand);}
+.nav-item.active{color:var(--brand);font-weight:600;}
+
+/* ===== Content ===== */
+.content{flex:1;min-width:0;padding:14px 18px 34px;}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--text-3);font-size:13px;margin-bottom:12px;}
+.crumb .sep{color:#CFD5DD;}
+.crumb .now{color:var(--text-2);}
+
+/* canvas info card */
+.info-card{position:relative;background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:16px 18px;margin-bottom:14px;}
+.info-card h1{font-size:15px;font-weight:600;margin-bottom:10px;}
+.info-meta{display:flex;flex-wrap:wrap;gap:22px;color:var(--text-2);font-size:13px;}
+.info-meta b{font-weight:600;color:var(--text);}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.kpi{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;}
+.kpi .lb{color:var(--text-2);font-size:12px;margin-bottom:8px;}
+.kpi .vl{font-size:22px;font-weight:700;letter-spacing:.2px;line-height:1.1;}
+.kpi .dl{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;color:var(--green);}
+.kpi .dl .tx{color:var(--text-3);}
+.kpi.hl{background:#FFF7EF;border-color:var(--brand-line);}
+.kpi.hl .vl{color:var(--brand);}
+
+/* section */
+.section{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:16px 18px;margin-bottom:14px;}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec-head .bar{width:3px;height:15px;background:var(--brand);border-radius:2px;}
+.sec-head h2{font-size:14px;font-weight:600;}
+.sec-head .spacer{flex:1;}
+.tabs{display:flex;align-items:center;gap:6px;}
+.tab{padding:4px 12px;border-radius:4px;font-size:12px;color:var(--text-2);cursor:pointer;}
+.tab:hover{color:var(--brand);}
+.tab.active{background:var(--brand);color:#fff;font-weight:500;}
+
+/* flow chain */
+/* ===== 节点流转链路（重做：每个节点展示进入人数 + 节点效果，分支给出两条出口的人数和占比） ===== */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:8px 2px 6px;}
+.fl-node{width:186px;flex:none;border:1px solid var(--line-2);border-radius:8px;padding:11px 13px 12px;background:var(--white);
+  display:flex;flex-direction:column;gap:8px;position:relative;}
+.fl-node .fl-head{display:flex;align-items:center;gap:6px;}
+.fl-node .fl-tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:3px;font-size:11px;}
+.fl-node .fl-idx{margin-left:auto;width:18px;height:18px;border-radius:50%;background:#F3F4F6;color:#8B93A0;font-size:11px;
+  display:flex;align-items:center;justify-content:center;font-weight:600;}
+.fl-node .fl-nm{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fl-node .fl-num{font-size:19px;font-weight:700;letter-spacing:.2px;line-height:1;color:#1F2430;}
+.fl-node .fl-num small{font-size:11px;font-weight:400;color:var(--text-3);margin-left:3px;}
+.fl-node .fl-bar{height:5px;border-radius:3px;background:#F0F2F5;overflow:hidden;}
+.fl-node .fl-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF8A1F,#FFC53D);}
+.fl-node .fl-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--text-3);}
+.fl-node .fl-meta b{color:#4C5563;font-weight:600;}
+.fl-node .fl-meta .loss{color:#C0392B;}
+.fl-node.start{border-color:#B7E4C8;background:#F8FDFA;}
+.fl-node.start .fl-bar i{background:linear-gradient(90deg,#35B96F,#7ED9A6);}
+.fl-node.goal{border-color:var(--brand);background:#FFF9F3;box-shadow:0 0 0 1px var(--brand) inset;}
+.fl-node.stop{border-color:#F3E0C8;background:#FFFCF6;}
+.fl-node.stop .fl-bar i{background:linear-gradient(90deg,#F5A524,#FFD08A);}
+.fl-node.lose .fl-bar i{background:linear-gradient(90deg,#E5484D,#F58F92);}
+/* 连接区 */
+.fl-conn{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:0 10px;min-width:96px;}
+.fl-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:10px;background:#F7F8FA;color:#6B7480;font-size:11px;white-space:nowrap;}
+.fl-pill b{color:#39414D;font-weight:600;}
+.fl-pill.loss{background:#FDECEC;color:#C0392B;}
+.fl-pill.loss b{color:#C0392B;}
+.fl-conn.branch{align-items:stretch;gap:9px;min-width:210px;position:relative;padding-left:16px;}
+.fl-conn.branch::before{content:"";position:absolute;left:6px;top:50%;width:10px;height:2px;background:#E1E5EA;transform:translateY(-1px);}
+.fl-brrow{display:flex;align-items:center;gap:7px;font-size:11px;}
+.fl-brrow .br{flex:none;padding:2px 7px;border-radius:3px;border:1px solid;font-weight:600;font-size:11px;}
+.br.yes{color:#15803D;border-color:#A7E3C6;background:#EAF9F0;}
+.br.no{color:#C0392B;border-color:#F5B7B1;background:#FDECEC;}
+.br.a{color:#B45309;border-color:#F5D08A;background:#FFF8EC;}
+.br.b{color:#3E5FBF;border-color:#B9C8F5;background:#EFF3FE;}
+.fl-brrow .tx{color:#6B7480;white-space:nowrap;}
+.fl-brrow .tx b{color:#39414D;font-weight:600;}
+.fl-brrow .tx.loss{color:#C0392B;}
+.fl-brrow .tx.loss b{color:#C0392B;}
+.fl-brrow .stop{margin-left:auto;font-size:11px;color:#98A1AE;padding:1px 7px;border:1px dashed #DDE1E7;border-radius:3px;background:#FCFCFD;}
+.fl-brrow .line{flex:1;min-width:16px;height:2px;background:#E9ECF1;border-radius:2px;position:relative;}
+.fl-brrow.line-live .line{background:#FFD6AC;}
+.fl-brrow .line::after{content:"";position:absolute;right:-1px;top:-3px;width:0;height:0;
+  border-left:6px solid #C9CED6;border-top:4px solid transparent;border-bottom:4px solid transparent;}
+.fl-brrow.line-live .line::after{border-left-color:#FFB067;}
+.fl-hint{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px;font-size:12px;color:var(--text-2);}
+.fl-hint i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+
+/* ===== 会员跟进价值分布 ===== */
+.tier-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.tier-card{border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;background:var(--white);cursor:pointer;transition:all .14s ease;}
+.tier-card:hover{border-color:var(--brand-line);box-shadow:0 2px 10px rgba(16,24,40,.06);}
+.tier-card .tc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.tier-card .tc-name{font-size:13.5px;font-weight:600;}
+.tier-card .tc-num{font-size:20px;font-weight:700;}
+.tier-card .tc-pct{font-size:11.5px;color:#98A1AE;margin-bottom:9px;}
+.tier-card .tc-bar{height:6px;border-radius:3px;background:#F0F2F5;overflow:hidden;margin-bottom:9px;}
+.tier-card .tc-bar i{display:block;height:100%;border-radius:3px;}
+.tier-card .tc-desc{font-size:11.5px;color:#98A1AE;line-height:1.55;}
+.tier-card.t1 .tc-name,.tier-card.t1 .tc-num{color:#C2410C;}
+.tier-card.t1 .tc-bar i{background:linear-gradient(90deg,#FF8A1F,#FFB067);}
+.tier-card.t2 .tc-name,.tier-card.t2 .tc-num{color:#2F6BD8;}
+.tier-card.t2 .tc-bar i{background:linear-gradient(90deg,#3E7BFA,#8FB6FF);}
+.tier-card.t3 .tc-name,.tier-card.t3 .tc-num{color:#1F8A62;}
+.tier-card.t3 .tc-bar i{background:linear-gradient(90deg,#16A34A,#7ED9A6);}
+.tier-card.t4 .tc-name,.tier-card.t4 .tc-num{color:#7A828E;}
+.tier-card.t4 .tc-bar i{background:linear-gradient(90deg,#98A1AE,#D5D9DF);}
+.tier-note{margin-top:12px;font-size:12px;color:var(--text-2);}
+.tier-note b{color:var(--brand);}
+
+/* funnel + rank */
+.two-col{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;}
+.funnel-wrap{display:flex;gap:14px;align-items:stretch;}
+.funnel-labels{width:64px;flex:none;display:flex;flex-direction:column;justify-content:space-around;padding:0;}
+.funnel-labels div{font-size:12px;color:var(--text-2);white-space:nowrap;}
+.funnel-defs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:#A6AEBA;}
+.funnel-defs b{color:#5A6472;font-weight:600;}
+.funnel{flex:1;min-width:0;}
+.funnel svg{display:block;width:100%;height:auto;}
+.funnel-note{margin-top:10px;font-size:12px;color:var(--text-2);}
+.funnel-note b{color:var(--brand);}
+.rank-row{margin-bottom:12px;}
+.rank-row .rl{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:6px;}
+.rank-row .rl .pc{color:var(--text);}
+.rank-track{height:10px;border-radius:5px;background:#F1F3F6;overflow:hidden;}
+.rank-fill{display:block;height:100%;border-radius:5px;}
+.insight{margin-top:14px;padding:10px 12px;background:#FFF7EF;border:1px solid var(--brand-line);border-radius:6px;
+  color:#B45309;font-size:12px;line-height:1.6;}
+.insight b{color:#C2410C;}
+
+/* 营销目标达成率（单目标 / 全目标） */
+.goal-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+.gk-card{border:1px solid var(--line-2);border-radius:6px;padding:14px 16px 15px;background:var(--white);}
+.gk-card.hl{border-color:var(--brand-line);background:#FFFBF7;}
+.gk-k{font-size:12.5px;color:var(--text-2);display:flex;align-items:center;gap:7px;}
+.gk-tip{font-size:10.5px;color:#98A1AE;border:1px dashed #DDE1E7;border-radius:8px;padding:0 6px;cursor:help;line-height:15px;}
+.gk-v{font-size:27px;font-weight:700;color:#1F2430;letter-spacing:.2px;margin:7px 0 10px;line-height:1;}
+.gk-v small{font-size:13px;font-weight:500;color:var(--text-3);margin-left:3px;}
+.gk-bar{height:6px;border-radius:3px;background:#F0F2F5;overflow:hidden;margin-bottom:10px;}
+.gk-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF8A1F,#FFC53D);}
+.gk-card.hl .gk-bar i{background:linear-gradient(90deg,#35B96F,#7ED9A6);}
+.gk-f{font-size:12px;color:var(--text-2);line-height:1.75;}
+.gk-f b{color:#1F2430;}
+.goal-detail{border:1px solid var(--line-2);border-radius:6px;overflow:hidden;background:var(--white);}
+.gd-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;}
+.gd-row:last-child{border-bottom:none;}
+.gd-row .gd-n{width:246px;flex:none;color:#39414D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gd-row .gd-b{flex:1;height:8px;border-radius:4px;background:#F1F3F6;overflow:hidden;}
+.gd-row .gd-b i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#FF8A1F,#FFC53D);}
+.gd-row .gd-v{width:170px;flex:none;text-align:right;color:var(--text-2);}
+.gd-row .gd-v b{color:#1F2430;}
+
+/* 链路分支切换 */
+.fl-branch-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;
+  background:#FFFBF7;border:1px solid var(--brand-line);border-radius:6px;font-size:12px;color:#B45309;}
+.fl-branch-bar .fb-chip{display:inline-flex;align-items:center;padding:1px 9px;border-radius:9px;background:#FFF1E3;color:#C2410C;}
+.fl-branch-bar button{margin-left:auto;font-size:12px;color:var(--brand);background:none;border:none;cursor:pointer;}
+.fl-branch-bar button:hover{text-decoration:underline;}
+.fl-node .fl-sub{font-size:11px;color:#98A1AE;margin:-2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fl-brrow{border-radius:4px;padding:2px 5px;cursor:pointer;transition:background .12s;}
+.fl-brrow:hover{background:#F7F8FA;}
+.fl-brrow.on{background:#FFF3E6;box-shadow:0 0 0 1px #FBD8AE inset;}
+.fl-brrow .pick{margin-left:auto;font-size:10.5px;color:#C2410C;white-space:nowrap;}
+.fl-example{margin-top:12px;border:1px solid var(--line-2);border-radius:6px;background:#FCFCFD;padding:11px 14px;}
+.fl-example h4{font-size:12.5px;color:#39414D;font-weight:600;margin-bottom:7px;}
+.fl-example li{font-size:12px;color:var(--text-2);line-height:1.85;margin-left:16px;list-style:disc;}
+.fl-example b{color:#C2410C;font-weight:600;}
+.fl-example .k{display:inline-block;padding:0 6px;border-radius:3px;border:1px solid;font-size:11px;line-height:16px;margin:0 2px;}
+.fl-example .k.yes{color:#15803D;border-color:#A7E3C6;background:#EAF9F0;}
+.fl-example .k.no{color:#C0392B;border-color:#F5B7B1;background:#FDECEC;}
+.fl-example .k.a{color:#B45309;border-color:#F5D08A;background:#FFF8EC;}
+.fl-example .k.b{color:#3E5FBF;border-color:#B9C8F5;background:#EFF3FE;}
+
+/* 跟进价值卡片：分层维度数据 */
+.tier-card .tc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;margin:9px 0 8px;
+  padding:8px 0 0;border-top:1px dashed var(--line);}
+.tier-card .tc-stats .ts{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:11px;color:#98A1AE;}
+.tier-card .tc-stats .ts b{color:#39414D;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;}
+.tier-card .tc-calc{font-size:11px;color:#B4BBC6;line-height:1.6;margin-top:6px;}
+.aud-note{margin-top:10px;font-size:12px;color:var(--text-2);}
+.aud-note b{color:#1F2430;}
+.one-row-note{color:#98A1AE;font-size:12px;}
+
+/* trend chart */
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--text-2);margin-bottom:6px;}
+.chart-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;}
+.chart-legend span{cursor:pointer;user-select:none;transition:opacity .12s;}
+.chart-legend span:hover{color:var(--text);}
+.chart-legend span.off{opacity:.42;}
+.chart-legend span.on i{box-shadow:0 0 0 2px rgba(255,138,31,.16);}
+.trend-tip{margin-top:6px;font-size:11.5px;color:#A6AEBA;}
+
+/* tables */
+table{width:100%;border-collapse:collapse;}
+thead th{background:#FAFBFC;color:#6B7480;font-weight:500;font-size:12px;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;}
+tbody td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;color:#39414D;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#FCFCFD;}
+.ttag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;white-space:nowrap;}
+.rate{display:flex;align-items:center;gap:8px;}
+.rate .mini{width:74px;height:5px;border-radius:3px;background:#F1F3F6;overflow:hidden;flex:none;}
+.rate .mini i{display:block;height:100%;border-radius:3px;}
+/* ===== 通用次级按钮（表头操作） ===== */
+.tb-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:4px;flex:none;white-space:nowrap;
+  border:1px solid var(--line-2);background:var(--white);color:#5A6472;font-size:12.5px;cursor:pointer;transition:all .14s ease;}
+.tb-btn:hover{border-color:var(--brand-line);color:var(--brand);background:#FFFBF7;}
+.tb-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.tb-btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;}
+.sec-head .tb-btn{margin-left:6px;}
+.crumb .sp{flex:1;}
+.crumb-acts{display:flex;align-items:center;gap:8px;}
+/* ===== 节点转化明细：数字单元格与口径脚注 ===== */
+td.amt{font-variant-numeric:tabular-nums;color:#2A3140;}
+td.warn{color:#C0392B;}
+b.roi{color:#B45309;font-weight:700;}
+td.num{font-variant-numeric:tabular-nums;}
+.nd-table{table-layout:fixed;width:100%;}
+.nd-table th .q{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:4px;
+  border-radius:50%;background:#F1F3F6;color:#98A1AE;font-size:9px;font-weight:700;vertical-align:1px;cursor:help;}
+.nd-table th .q:hover{background:var(--brand-light);color:var(--brand);}
+.nd-foot{margin-top:10px;font-size:11.5px;color:#A6AEBA;line-height:1.9;}
+.nd-foot b{color:#6B7480;font-weight:600;}
+.nd-foot .sep{padding:0 6px;color:#DCE0E6;}
+/* ===== 字段配置弹窗 ===== */
+.cfg-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:10000;}
+.cfg-box{width:780px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;background:var(--white);border-radius:6px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.cfg-hd{display:flex;align-items:center;gap:9px;padding:15px 20px;border-bottom:1px solid var(--line-2);}
+.cfg-hd h3{font-size:15px;font-weight:600;}
+.cfg-hd .cfg-sub{font-size:12px;color:#98A1AE;}
+.cfg-hd .spacer{flex:1;}
+.cfg-x{width:26px;height:26px;border:none;background:none;color:#98A1AE;font-size:19px;line-height:1;cursor:pointer;border-radius:4px;}
+.cfg-x:hover{background:#F3F4F6;color:#4B5563;}
+.cfg-bd{padding:14px 20px 2px;overflow:auto;}
+.cfg-grp{margin-bottom:14px;}
+.cfg-grp>h4{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#1F2937;margin-bottom:7px;}
+.cfg-grp>h4 i{width:3px;height:12px;background:var(--brand);border-radius:2px;font-style:normal;}
+.cfg-grp>h4 span{font-size:11px;font-weight:400;color:#A6AEBA;}
+.cfg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 10px;}
+.cfg-it{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4B5563;padding:5px 7px;border-radius:4px;cursor:pointer;}
+.cfg-it:hover{background:#FAFBFC;}
+.cfg-it input{width:14px;height:14px;accent-color:var(--brand);cursor:pointer;flex:none;}
+.cfg-it.on{color:#1F2937;font-weight:600;}
+.cfg-it.fixed{color:#98A1AE;background:#FAFBFC;cursor:not-allowed;}
+.cfg-it.fixed input{cursor:not-allowed;}
+.cfg-ft{display:flex;align-items:center;gap:10px;padding:13px 20px;border-top:1px solid var(--line-2);background:#FCFCFD;}
+.cfg-ft .links{display:flex;align-items:center;gap:16px;}
+.cfg-ft .lk{font-size:12.5px;color:#2F7FBF;cursor:pointer;}
+.cfg-ft .lk:hover{color:var(--brand);text-decoration:underline;}
+.cfg-ft .spacer{flex:1;}
+.cfg-btn{height:30px;padding:0 16px;border-radius:4px;font-size:12.5px;cursor:pointer;border:1px solid var(--line-2);background:var(--white);color:#5A6472;}
+.cfg-btn:hover{border-color:#CFD5DD;}
+.cfg-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.cfg-btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);}
+.state{display:inline-block;padding:1px 9px;border-radius:3px;font-size:12px;}
+.state.ok{background:#E8F8EE;color:var(--green);}
+.state.run{background:#FFF3E6;color:var(--brand);}
+.link{color:var(--brand);font-size:12px;}
+.cls-tip{color:#98A1AE;font-size:12px;}
+.link:hover{text-decoration:underline;}
+
+/* audience */
+.aud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;}
+.aud h3{font-size:12px;color:var(--text-2);font-weight:500;text-align:center;margin-bottom:12px;}
+.aud-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--text-2);}
+.aud-row .an{width:62px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.aud-row .at{flex:1;height:12px;border-radius:3px;background:#F5F6F8;overflow:hidden;}
+.aud-row .at i{display:block;height:100%;border-radius:3px;}
+.aud-row .av{width:44px;flex:none;text-align:right;color:var(--text);}
+
+/* ===== 会员列表（与执行历史共用表结构） ===== */
+.mtable{width:100%;min-width:1000px;border-collapse:collapse;table-layout:fixed;}
+.tbl-scroll{overflow-x:auto;}
+.mtable tbody tr:hover td{background:#FCFCFD;}
+/* 生命周期阶段标签：颜色与后台「会员旅程」配置保持一致（后台改色后同步 M_STAGE_COLOR 即可） */
+.stage-chip{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;white-space:nowrap;}
+.stage-up{display:inline-block;margin-left:4px;font-size:12px;color:#1F8A62;font-weight:700;cursor:help;}
+/* 最新触达时间 */
+.lt-time{font-size:12.5px;color:#39414D;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.lt-node{font-size:11px;color:#A6AEBA;margin-top:2px;white-space:nowrap;}
+.node-cnt{font-size:14px;font-weight:700;color:#2A3140;}
+.node-cnt small{font-size:11.5px;color:#A6AEBA;font-weight:400;margin-left:2px;}
+.goal-cell{display:flex;align-items:center;gap:10px;}
+.goal-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
+.goal-chip{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;background:#FFF1E3;color:#C2410C;border:1px solid #FBD8AE;white-space:nowrap;}
+.goal-none{font-size:12px;color:#B4BBC6;}
+.goal-ratio{flex:none;font-size:11.5px;color:#98A1AE;}
+.hit{font-size:12.5px;color:#4C5563;white-space:nowrap;}
+.hit.miss{color:#B4BBC6;}
+.hit.hold{color:#B45309;}
+.dlt{font-size:11px;color:#A6AEBA;margin-top:2px;white-space:nowrap;}
+.state.idle{background:#F1F3F6;color:#8A93A0;}
+.state.paused{background:#FDECEC;color:#C0392B;}
+.cost{font-size:13px;color:#39414D;white-space:nowrap;}
+.cost.hold{color:#B45309;font-size:12px;}
+.vt{display:inline-block;padding:1px 9px;border-radius:3px;font-size:12px;white-space:nowrap;cursor:help;}
+.vt.t1{background:#FFF1E3;color:#C2410C;font-weight:600;}
+.vt.t2{background:#EAF1FE;color:#2F6BD8;}
+.vt.t3{background:#E9F7F1;color:#1F8A62;}
+.vt.t4{background:#F1F3F6;color:#7A828E;}
+/* 行内操作 */
+.op-cell{display:flex;align-items:center;gap:8px;}
+.op-link{font-size:12.5px;color:#2F7FBF;white-space:nowrap;}
+.op-link:hover{color:var(--brand);text-decoration:underline;}
+.op-link.pause{color:#C0392B;}
+.op-link.cont{color:#1F8A62;}
+.op-done{color:#C9CED6;font-size:12.5px;}
+/* 二次确认弹窗 */
+.mc-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:10000;}
+.mc-modal{width:432px;max-width:92vw;background:var(--white);border-radius:6px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.mc-head{display:flex;align-items:center;gap:9px;padding:15px 20px 13px;font-size:15px;font-weight:600;border-bottom:1px solid var(--line-2);}
+.mc-head .bar{width:3px;height:15px;background:var(--brand);border-radius:2px;}
+.mc-body{padding:16px 20px;font-size:13px;color:#4C5563;line-height:1.75;}
+.mc-body b{color:#2A3140;}
+.mc-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px 16px;}
+.mc-cancel,.mc-ok{height:32px;padding:0 20px;border-radius:3px;font-size:13px;cursor:pointer;}
+.mc-cancel{background:var(--white);border:1px solid var(--line-2);color:#5A6472;}
+.mc-cancel:hover{color:var(--brand);border-color:var(--brand);}
+.mc-ok{border:none;color:#fff;background:var(--brand);}
+.mc-ok:hover{filter:brightness(.95);}
+.mc-ok.warn{background:#D93B2B;}
+.mc-ok.ok{background:#1F8A62;}
+/* 轻提示 */
+.m-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;
+  padding:9px 18px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:10001;}
+.m-toast.show{opacity:1;}
+
+/* ===== 会员列表筛选栏 ===== */
+.mf-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:#FAFBFC;border:1px solid var(--line-2);border-radius:6px;margin-bottom:14px;}
+.mf-bar .lb{color:#5A6472;font-size:13px;white-space:nowrap;}
+.mf-bar .spacer{flex:1;}
+.mf-text{width:190px;height:32px;border:1px solid var(--line-2);border-radius:3px;padding:0 10px;font-size:13px;background:var(--white);}
+.mf-text::placeholder{color:#B4BBC6;}
+.mf-range{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:3px;background:var(--white);}
+.mf-range input{border:none;background:transparent;font-size:13px;color:#2A3140;}
+.mf-range input[type=date]{width:126px;}
+.mf-range input[type=number]{width:56px;text-align:center;appearance:textfield;-moz-appearance:textfield;}
+.mf-range input[type=number]::-webkit-outer-spin-button,
+.mf-range input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.mf-range input:focus{outline:none;}
+.mf-range .sep{color:#C9CED6;}
+.mf-bar :focus-within{outline:none;}
+.mf-text:focus,.mf-range:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px rgba(255,138,31,.12);}
+.mf-reset{height:32px;padding:0 16px;background:var(--white);border:1px solid var(--line-2);border-radius:3px;color:#5A6472;font-size:13px;cursor:pointer;}
+.mf-reset:hover{color:var(--brand);border-color:var(--brand);}
+
+/* ================= 成本投产分析（本页专属） ================= */
+.roi-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.roi-kpi{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;}
+.roi-kpi .rk{font-size:12px;color:#6B7480;display:flex;align-items:center;gap:5px;}
+.roi-kpi .rv{font-size:22px;font-weight:700;color:#2A3140;margin:7px 0 3px;font-variant-numeric:tabular-nums;letter-spacing:.2px;}
+.roi-kpi .rv small{font-size:12.5px;font-weight:500;color:#98A1AE;margin-left:2px;}
+.roi-kpi .rd{font-size:11.5px;color:#A6AEBA;line-height:1.6;}
+.roi-kpi.hl{background:#FFF7EF;border-color:var(--brand-line);}
+.roi-kpi.hl .rv{color:#C2410C;}
+.roi-kpi .rk .q{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;
+  background:#F1F3F6;color:#98A1AE;font-size:9px;font-weight:700;cursor:help;}
+.roi-kpi .rk .q:hover{background:var(--brand-light);color:var(--brand);}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.rgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.rgrid3 .section{margin-bottom:0;padding:13px 15px;}
+.rgrid .section{margin-bottom:0;}
+.rbar{flex:1;height:8px;border-radius:4px;background:#F4F5F7;overflow:hidden;min-width:60px;}
+.rbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#FFD08A,#F2801C);}
+.rbar.g i{background:linear-gradient(90deg,#9BE3B6,#35B96F);}
+.rtbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.rtbl th{background:#FAFBFC;color:#6B7480;font-weight:500;font-size:12px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;}
+.rtbl td{padding:9px 10px;border-bottom:1px solid #F1F3F6;color:#4B5563;font-variant-numeric:tabular-nums;}
+.rtbl tbody tr:hover td{background:#FCFCFD;}
+.rtbl tr.sum td{background:#FFFBF7;color:#2A3140;font-weight:700;}
+.rtbl td.nm{color:#1F2937;font-weight:600;white-space:nowrap;}
+.rtbl td.rt{color:#C2410C;font-weight:700;}
+.rtbl td.rt.na{color:#C9CED6;font-weight:400;}
+.rtbl td.rk{color:#98A1AE;width:34px;}
+.rk-b{display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;border-radius:4px;background:#F1F3F6;color:#6B7480;font-size:11px;font-weight:600;}
+.rk-b.top{background:#FFF1E3;color:#C2410C;}
+.rnote{margin-top:9px;font-size:11.5px;color:#A6AEBA;line-height:1.85;}
+.rnote b{color:#6B7480;font-weight:600;}
+.rhl{margin-top:12px;padding:11px 13px;background:#FFF7EF;border:1px solid var(--brand-line);border-radius:6px;font-size:12.5px;color:#8A4A16;line-height:1.9;}
+.rhl b{color:#C2410C;}
+.rhl .t{font-weight:700;color:#B45309;margin-right:4px;}
+.rlist{counter-reset:ri;font-size:12.5px;color:#4B5563;line-height:1.95;}
+.rlist .li{position:relative;padding-left:20px;margin-bottom:8px;}
+.rlist .li:last-child{margin-bottom:0;}
+.rlist .li::before{counter-increment:ri;content:counter(ri);position:absolute;left:0;top:5px;width:15px;height:15px;line-height:15px;
+  text-align:center;border-radius:4px;background:#FFF1E3;color:#C2410C;font-size:10.5px;font-weight:700;}
+.rlist b{color:#1F2937;}
+.crumb .sp{flex:1;}
+.crumb-acts{display:flex;align-items:center;gap:8px;}
+.tb-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:4px;flex:none;white-space:nowrap;
+  border:1px solid var(--line-2);background:var(--white);color:#5A6472;font-size:12.5px;cursor:pointer;transition:all .14s ease;}
+.tb-btn:hover{border-color:var(--brand-line);color:var(--brand);background:#FFFBF7;}
+.tb-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.tb-btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;}
+/* ==========================================================================
+   交付规范 · 后台公共导航壳（规范 §2 后台公共导航 + §4 标题、文字与数据）
+   适用：营销画布模块内的后台页面（列表 / 新建 / 单画布分析 / 模板 / 节点总览 /
+        投产分析 / 会员列表 / 会员详情 / 数据分析汇总）。
+   说明：本层只统一「顶部导航 + 左侧菜单 + 面包屑 + 页面底色 + 基础文字」，
+        不改各页自己的内容容器、栅格与业务样式。
+   —— 由「晓柚 ROS 营销画布样式交付包-20260924」的规范提取
+   ========================================================================== */
+html,body{min-width:var(--layout-min-width);}
+body{background:var(--bg-page);color:var(--text-primary);font-size:var(--el-font-size-base);line-height:var(--lh-base);}
+.topbar{height:var(--layout-header-height);background:var(--header-bg);padding:0 var(--sp-16);gap:0;z-index:var(--z-fixed-nav);}
+.brand{width:12.5rem;height:var(--layout-header-height);flex:none;gap:var(--sp-8);padding:0;color:#fff;font-size:var(--el-font-size-base);font-weight:600;}
+.mainnav{gap:0;}
+.mainnav a{height:var(--nav-item-h);padding:0 var(--sp-20);color:#fff;opacity:var(--header-nav-opacity);font-size:var(--el-font-size-base);line-height:var(--nav-item-h);white-space:nowrap;}
+.mainnav a:hover,.mainnav a.active{color:#fff;opacity:1;}
+.mainnav a.active::after{left:var(--sp-20);right:var(--sp-20);height:2px;border-radius:0;background:var(--el-color-primary);}
+.topright{gap:var(--sp-16);}
+.assist{color:#fff;font-size:var(--el-font-size-base);}
+.assist .ico,.user .avatar{background:var(--el-color-primary);}
+.user .uname{font-size:var(--el-font-size-base);}
+.user .uname b{color:#fff;}
+.user .uname span{color:#fff;opacity:var(--header-account-opacity);font-size:var(--el-font-size-extra-small);}
+.layout{height:calc(100dvh - var(--layout-header-height));}
+.sidenav{position:relative;width:var(--layout-aside-width);flex:none;overflow-y:auto;padding:0 0 var(--sp-24);background:var(--white);border-right:0;box-shadow:var(--aside-shadow);z-index:var(--z-local-sticky);}
+.sidenav::-webkit-scrollbar{width:0;height:0;}
+.nav-group{padding:var(--aside-group-margin-top) var(--sp-16) 0;}
+.nav-group + .nav-group{margin:0;padding:var(--aside-group-margin-top) var(--sp-16) 0;border-top:0;}
+.nav-group-title{height:var(--aside-menu-item-h);margin:0 0 var(--aside-title-gap-after);padding:0;gap:var(--sp-8);color:var(--text-tip);font-size:var(--el-font-size-base);font-weight:500;line-height:var(--aside-menu-item-h);}
+.nav-group-title .gi{width:16px;height:16px;color:var(--text-tip);}
+.nav-grid{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:var(--aside-menu-gap-x);row-gap:var(--sp-16);}
+.nav-item{display:inline-flex;width:var(--aside-menu-item-w);min-width:var(--aside-menu-item-w);height:var(--aside-menu-item-h);min-height:var(--aside-menu-item-h);align-items:center;gap:var(--sp-4);margin:0;padding:0;color:var(--text-primary);font-size:var(--el-font-size-base);font-weight:400;line-height:var(--aside-menu-item-h);}
+.nav-item:hover,.nav-item.active{background:none;color:var(--el-color-primary);}
+.nav-item.active{font-weight:500;}
+.content{min-width:0;overflow:auto;padding:0;background:var(--bg-page);}
+/* 面包屑：48px 白底。列表页用 .breadcrumb，其余后台页用 .crumb —— 统一成一套规则 */
+.breadcrumb,.crumb{height:3rem;display:flex;align-items:center;gap:var(--sp-8);padding:0 var(--sp-16);background:var(--white);box-shadow:inset 0 -1px 0 rgba(0,0,0,.1);font-size:var(--el-font-size-base);line-height:var(--lh-base);white-space:nowrap;color:rgba(0,0,0,.65);}
+.breadcrumb .crumb-link,.crumb .lk{color:rgba(0,0,0,.65);text-decoration:none;}
+.breadcrumb .crumb-link:hover,.crumb .lk:hover{color:var(--link-color);}
+.breadcrumb .crumb-sep,.crumb .sep{color:var(--text-tip);}
+.breadcrumb .crumb-current,.crumb .now{color:rgba(0,0,0,.45);}
+.crumb-acts{gap:8px;}
+.crumb-acts .tb-btn,.crumb-acts .btn{height:32px;padding:0 15px;border-radius:var(--el-border-radius-base);font-size:var(--el-font-size-base);line-height:32px;}
+/* 规范 6：所有可操作元素保留可见的键盘焦点 */
+:where(button,a,input,select,[tabindex]):focus-visible{outline:2px solid var(--el-color-primary);outline-offset:2px;}
+
+
+  /* ===== AI 分析区（点击生成，消耗 token） ===== */
+  .ai-card { border: 1px dashed #FBD8AE; background: #FFFBF6; border-radius: 8px; }
+  .ai-card.on { border-style: solid; border-color: #F2E7DA; background: #fff; }
+  .ai-hd { display: flex; align-items: center; gap: 8px; padding: 12px 15px; flex-wrap: wrap; }
+  .ai-card.on .ai-hd { background: #FFFBF6; border-bottom: 1px solid #F4EAE0; border-radius: 7px 7px 0 0;
+    padding-bottom: 11px; }
+  .ai-hd .ai-ic { width: 24px; height: 24px; border-radius: 7px; background: #FFF1E3; color: #C2410C;
+    flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .ai-hd .ai-tt { font-size: 13.5px; font-weight: 600; color: #2A3140; }
+  .ai-hd .sp { flex: 1; }
+  .ai-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px;
+    border-radius: 11px; background: #FFF1E3; color: #C2410C; font-size: 11px; font-weight: 600; }
+  .ai-time { font-size: 11.5px; color: #A6AEBA; }
+  .ai-note { font-size: 11.5px; color: #C3C8D0; }
+  .ai-bd { padding: 3px 15px 14px; }
+  .ai-desc { margin: 0; padding: 0 15px 13px 47px; font-size: 12.5px; color: #8A93A0; line-height: 1.7; }
+  .ai-desc em { color: #C2410C; font-style: normal; font-weight: 600; }
+  .ai-btn { height: 30px; padding: 0 14px; border-radius: 6px; border: 1px solid #FFD9AE; background: #fff;
+    color: #C2410C; font-size: 12.5px; font-weight: 600; cursor: pointer; flex: none;
+    display: inline-flex; align-items: center; gap: 5px; transition: .15s; font-family: inherit; }
+  .ai-btn:hover { border-color: #FD9026; color: #B45309; background: #FFF7EF; }
+  .ai-again { font-size: 11.5px; color: #8A93A0; background: none; border: 1px solid #EDEFF3;
+    cursor: pointer; padding: 3px 9px; border-radius: 6px; font-family: inherit; flex: none; }
+  .ai-again:hover { color: #C2410C; border-color: #FFD9AE; background: #FFF7EF; }
+  .ai-load { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 18px;
+    font-size: 13px; color: #B45309; }
+  .ai-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #FFD9AE;
+    border-top-color: #FD9026; animation: aiSpin .7s linear infinite; flex: none; }
+  @keyframes aiSpin { to { transform: rotate(360deg); } }
+  /* 生成结果与卡片共用一张壳：抹掉内容自带的橙色描边盒，避免"卡中卡" */
+  .ai-bd .advice { margin-top: 0; background: transparent; border: none; border-radius: 0; padding: 0; }
+  .ai-bd .adv-hd { margin-bottom: 6px; }
+  .ai-bd .insight-banner { margin: 0; background: transparent; border: none; padding: 0; }
+  .ai-bd .insight-banner .insight-icon { width: 26px; height: 26px; font-size: 14px; }
+</style>
+<script>
+/* ===== AI 分析：点击生成（消耗 token），状态本地记忆 ===== */
+(function(){
+  var KEY = 'xros_ai_generated_v1';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ return {}; } }
+  function save(m){ try{ localStorage.setItem(KEY, JSON.stringify(m)); }catch(e){} }
+  function stamp(id){ var m = load(); m[id] = Date.now(); save(m); }
+  function tsOf(id){ return load()[id] || 0; }
+  function fmt(t){ var d = new Date(t), p = function(n){ return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var REG = {};
+  window.aiReg = function(id, label, tokens, build){ REG[id] = { label: label, tokens: tokens, build: build }; };
+  var REG = {}, WEEK_MS = 7 * 24 * 3600 * 1000;
+  window.aiReg = function(id, label, tokens, build, opts){
+    REG[id] = { label: label, tokens: tokens, build: build, noTitle: !!(opts && opts.noTitle) };
+  };
+  /* 卡片头：闸门与生成结果共用，标题/按钮位置一致，切换时不跳动 */
+  function headHTML(id, done, t){
+    var c = REG[id];
+    var h = '<div class="ai-hd"><span class="ai-ic">\u2726</span>';
+    if(!c.noTitle) h += '<span class="ai-tt">' + esc(c.label) + '</span>';
+    if(done){
+      h += '<span class="ai-badge">晓柚大模型计算结果</span><span class="ai-time">' + fmt(t) + '</span>'
+        + '<span class="ai-note">内容由晓柚大模型计算生成，仅供参考</span>';
+    } else if(c.noTitle){
+      h += '<span class="ai-tt">AI 分析</span>';
+    }
+    h += '<span class="sp"></span>';
+    h += done
+      ? '<button type="button" class="ai-again" data-ai="' + id + '" data-ai-again="1">重新生成</button>'
+      : '<button type="button" class="ai-btn" data-ai="' + id + '">AI 分析</button>';
+    return h + '</div>';
+  }
+  function gateHTML(id, expiredT){
+    var d = expiredT
+      ? '上次生成于 <em>' + fmt(expiredT) + '</em>，距今已超过 <em>7 天</em>，内容已自动失效；'
+        + '请重新分析以获取最新结论与优化建议。'
+      : '点击「AI 分析」，由 AI 结合本页数据生成该区块的结论与优化建议（<em>将消耗 token</em>）。';
+    return '<div class="ai-card">' + headHTML(id, false, 0) + '<p class="ai-desc">' + d + '</p></div>';
+  }
+  window.aiMount = function(id){
+    var c = REG[id]; if(!c) return;
+    var el = document.getElementById(id); if(!el) return;
+    if(el.getAttribute('data-ai-ready') === '1') return;
+    /* 2.0 迭代：AI 分析接入展示 —— 本机没有生成记录时，也按「已生成」直接渲染结论，
+       时间戳取当前时间前 3 小时，始终落在 7 天有效期内；用户仍可点「重新生成」重跑。 */
+    var t = tsOf(id) || (Date.now() - 3 * 3600 * 1000);
+    if(t && (Date.now() - t) <= WEEK_MS){
+      el.innerHTML = '<div class="ai-card on">' + headHTML(id, true, t)
+        + '<div class="ai-bd">' + c.build() + '</div></div>';
+    } else {
+      /* 未生成 / 已超 7 天：都回到闸门（超期时保留时间戳用于提示，直到重新生成） */
+      el.innerHTML = gateHTML(id, t || 0);
+    }
+  };
+  /* 惰性解析：本文件在 <head> 执行时，页面自身的 toast 函数还没定义 */
+  window.aiToast = function(msg){
+    var f = (typeof toast === 'function') ? toast
+          : (typeof mToast === 'function') ? mToast
+          : (typeof toastLike === 'function') ? toastLike
+          : (typeof showHint === 'function') ? showHint : null;
+    if(f) f(msg);
+  };
+  window.aiReset = function(id){ var m = load(); delete m[id]; save(m); };
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-ai]') : null;
+    if(!b) return;
+    e.preventDefault();
+    var id = b.getAttribute('data-ai'), c = REG[id];
+    if(!c) return;
+    var el = document.getElementById(id); if(!el) return;
+    if(b.getAttribute('data-ai-again') === '1') window.aiReset(id);
+    el.setAttribute('data-ai-ready', '1');
+    el.innerHTML = '<div class="ai-card on"><div class="ai-hd"><span class="ai-ic">\u2726</span>'
+      + (c.noTitle ? '' : '<span class="ai-tt">' + esc(c.label) + '</span>')
+      + '<span class="sp"></span><span class="ai-time">AI 正在分析…</span></div>'
+      + '<div class="ai-load"><span class="ai-spin"></span>正在结合本页数据生成结论与优化建议</div></div>';
+    setTimeout(function(){
+      el.removeAttribute('data-ai-ready');
+      stamp(id);
+      window.aiMount(id);
+      window.aiToast('\u2713 AI 分析完成');
+    }, 1100);
+  });
+})();
+</script>
+
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-logo"><svg width="22" height="22" viewBox="0 0 32 32"><defs><linearGradient id="xrosLogG" x1="7" y1="5" x2="25" y2="27" gradientUnits="userSpaceOnUse"><stop offset=".06" stop-color="#F7CE22"/><stop offset=".5" stop-color="#F79A20"/><stop offset="1" stop-color="#EE6A1C"/></linearGradient></defs><path d="M26.1 15.8A11.2 11.2 0 1 1 19.9 6.9" fill="none" stroke="url(#xrosLogG)" stroke-width="4.2" stroke-linecap="round"/><path d="M19.8 7.2C20 4.4 21.9 2.6 24.7 2.7C24.7 5.6 22.8 7.4 19.8 7.2Z" fill="#3E9E45"/></svg></span>晓柚ROS</div>
+  <nav class="mainnav">
+    <a href="javascript:;">首页</a>    <a href="marketing-canvas-list.html" class="active">营销</a>
+    <a href="goods-edit.html">商城</a><a href="order-detail.html">订单</a>
+    <a href="member-lifecycle-ops.html">会员</a><a href="sales-lead.html">导购</a>    <a href="javascript:;">数据</a><a href="javascript:;">分账</a><a href="javascript:;">财务</a><a href="javascript:;">设置</a>
+  </nav>
+  <div class="topright">
+    <div class="assist">
+      <span class="ico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg></span>
+      帮助中心
+    </div>
+    <div class="user">
+      <span class="avatar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4S18.1 16.4 19.5 20"/></svg></span>
+      <span class="uname"><b>超级管理员</b><span>，捷釉信息</span><span style="font-size:9px">▾</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18M3 12h18M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg></span>营销活动</div>
+      <div class="nav-grid">
+        <div class="nav-item">会员营销</div><div class="nav-item">商城营销</div>
+        <div class="nav-item">游戏营销</div><div class="nav-item">活动查询</div>
+        <div class="nav-item active" data-href="marketing-canvas-list.html" title="营销画布管理">营销画布</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M2.5 10h19"/></svg></span>卡券管理</div>
+      <div class="nav-grid">
+        <div class="nav-item">卡券管理</div><div class="nav-item">卡券领取记录</div>
+        <div class="nav-item">微信代金券</div><div class="nav-item">领取核销记录</div>
+        <div class="nav-item">卡券转赠记录</div><div class="nav-item">电商券制作</div>
+        <div class="nav-item">电商券发放</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2l8-4.4z"/><path d="M12 12l8-4.4M12 12v9.2M12 12L4 7.6"/></svg></span>电商自动化营销</div>
+      <div class="nav-grid">
+        <div class="nav-item">营销活动</div><div class="nav-item">活动模板</div>
+        <div class="nav-item">短信记录查询</div><div class="nav-item">外呼打卡记录</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.5 11.6c0 3.9-3.9 7-8.6 7-1 0-2-.1-2.9-.4L4.4 20l1.1-3.3a6.7 6.7 0 0 1-2-4.6c0-3.9 3.9-7 8.6-7s8.4 3.1 8.4 6.5z"/></svg></span>企业微信</div>
+      <div class="nav-grid">
+        <div class="nav-item">群发消息</div><div class="nav-item">群发朋友圈</div>
+        <div class="nav-item">群发客户群</div><div class="nav-item">企微客户</div>
+        <div class="nav-item">企微成员</div><div class="nav-item">欢迎语</div>
+        <div class="nav-item">基础设置</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l7.8 4.5v9.4L12 21.2 4.2 16.7V7.3L12 2.8z"/><circle cx="12" cy="12" r="3"/></svg></span>全渠道推广</div>
+      <div class="nav-grid">
+        <div class="nav-item">推广活动</div><div class="nav-item">渠道管理</div>
+        <div class="nav-item">腾讯广告</div><div class="nav-item">抖音广告</div>
+        <div class="nav-item">活码</div><div class="nav-item">公众号</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7" cy="7.5" r="2.6"/><circle cx="17" cy="7.5" r="2.6"/><circle cx="12" cy="16.5" r="2.6"/><path d="M9 9.2l2 5M15 9.2l-2 5"/></svg></span>开放平台</div>
+      <div class="nav-grid"><div class="nav-item">第三方应用</div></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumb">
+      <span>数据</span><span class="sep">/</span>
+      <span>数据分析</span><span class="sep">/</span>
+      <a class="lk" href="javascript:;" id="backAna">单画布分析</a><span class="sep">/</span>
+      <span class="now">成本投产分析</span>
+      <span class="sp"></span>
+      <span class="crumb-acts">
+        <button type="button" class="tb-btn" id="btnBack" title="返回该画布的单画布分析">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+          返回单画布分析
+        </button>
+        <button type="button" class="tb-btn primary" id="btnRoiExport" title="导出本页全部投产数据">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
+          导出
+        </button>
+      </span>
+    </div>
+
+    <!-- 画布信息 -->
+    <div class="info-card">
+      <h1 id="cvName">新会员首单激励画布</h1>
+      <div class="info-meta">
+        <span>统计周期：<b id="cvPeriod">2026-07-18 ~ 2026-08-13（26 天）</b></span>
+        <span>成本口径：<b>按发放计</b></span>
+        <span>币种：<b>人民币 ¥</b></span>
+      </div>
+    </div>
+
+    <!-- 投产总览 -->
+    <div class="roi-kpis" id="roiKpis"></div>
+
+    <!-- 成本构成 + 产出明细 -->
+    <div class="rgrid">
+      <section class="section">
+        <div class="sec-head"><span class="bar"></span><h2>成本构成</h2><span class="spacer"></span>
+          <span class="one-row-note" title="券成本按发放张数 × 面额计；若画布接入短信通道，短信按 ¥0.045/条 计">成本口径：按发放计</span>
+        </div>
+        <table class="rtbl">
+          <colgroup><col style="width:auto"/><col style="width:88px"/><col style="width:88px"/><col style="width:92px"/><col style="width:88px"/></colgroup>
+          <thead><tr><th>成本项</th><th>数量</th><th>单价</th><th>金额</th><th>占比</th></tr></thead>
+          <tbody id="costBody"></tbody>
+        </table>
+        <div class="rnote" id="costNote"></div>
+      </section>
+
+      <section class="section">
+        <div class="sec-head"><span class="bar"></span><h2>产出明细</h2><span class="spacer"></span>
+          <span class="one-row-note">会员进入节点后产生的消费</span>
+        </div>
+        <table class="rtbl">
+          <colgroup><col style="width:auto"/><col style="width:124px"/><col style="width:auto"/></colgroup>
+          <thead><tr><th>产出指标</th><th>数值</th><th>口径</th></tr></thead>
+          <tbody id="outBody"></tbody>
+        </table>
+        <div class="rhl" id="roiHl"></div>
+      </section>
+    </div>
+
+    <!-- 店铺维度 -->
+    <section class="section">
+      <div class="sec-head"><span class="bar"></span><h2>哪个店铺的消费订单更多</h2><span class="spacer"></span>
+        <span class="one-row-note" title="成本按各店铺的归因订单数分摊；投产比 = 该店铺净产出 ÷ 分摊成本">成本按订单数分摊</span>
+      </div>
+      <table class="rtbl">
+        <colgroup><col style="width:34px"/><col style="width:auto"/><col style="width:104px"/><col style="width:120px"/><col style="width:170px"/><col style="width:96px"/><col style="width:96px"/><col style="width:110px"/></colgroup>
+        <thead><tr><th>#</th><th>店铺</th><th>消费订单数</th><th>消费金额</th><th>订单占比</th><th>客单价</th><th>分摊成本</th><th>投产比</th></tr></thead>
+        <tbody id="storeBody"></tbody>
+      </table>
+      <div class="rnote" id="storeNote"></div>
+    </section>
+
+    <!-- 环节维度 -->
+    <section class="section">
+      <div class="sec-head"><span class="bar"></span><h2>哪个环节的投产比更高</h2><span class="spacer"></span>
+        <span class="one-row-note" title="累计投产比 = 该环节归因净产出 ÷ 该环节及上游累计成本">口径：累计投产比</span>
+      </div>
+      <table class="rtbl">
+        <colgroup><col style="width:34px"/><col style="width:auto"/><col style="width:92px"/><col style="width:92px"/><col style="width:100px"/><col style="width:110px"/><col style="width:120px"/><col style="width:auto"/></colgroup>
+        <thead><tr><th>#</th><th>环节（节点）</th><th>环节成本</th><th>累计成本</th><th>归因净产出</th><th>累计投产比</th><th>单环节投产比</th><th>说明</th></tr></thead>
+        <tbody id="nodeBody"></tbody>
+      </table>
+      <div class="rnote" id="nodeNote"></div>
+    </section>
+
+    <!-- 券核销效率 -->
+    <section class="section">
+      <div class="sec-head"><span class="bar"></span><h2>优惠券核销效率</h2><span class="spacer"></span>
+        <span class="one-row-note" title="单券产出 = 画布净产出 ÷ 核销券数；单券投产比 = 单券产出 ÷ 券面额">成本集中在发券环节</span>
+      </div>
+      <div class="rgrid3" id="cpnGrid"></div>
+      <div class="rnote" id="cpnNote"></div>
+    </section>
+
+    <!-- 结论 -->
+    <section class="section">
+      <div class="sec-head"><span class="bar"></span><h2>投产结论与优化建议</h2></div>
+      <div class="rlist" id="roiAdvice"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const QS = new URLSearchParams(location.search);
+const dec = v => { try{ return decodeURIComponent(v || ''); }catch(_){ return v || ''; } };
+const canvasName = dec(QS.get('name')) || '新会员首单激励画布';
+document.getElementById('cvName').textContent = canvasName;
+document.title = canvasName + ' · 成本投产分析 · 晓柚ROS';
+document.getElementById('backAna').addEventListener('click', goAna);
+document.getElementById('btnBack').addEventListener('click', goAna);
+function goAna(){
+  location.href = 'marketing-canvas-analytics.html?name=' + encodeURIComponent(canvasName);
+}
+
+/* ================= 投产数据（与「节点转化明细」同源） ================= */
+const ndNum = n => Number(n || 0).toLocaleString('en-US');
+const ndMoney = n => '¥' + ndNum(Math.round(n));
+const pct1 = v => v.toFixed(1) + '%';
+
+const ROI = {
+  period: '2026-07-18 ~ 2026-08-13（26 天）',
+  reach: 3716,                 // 发券触达人数（= 画布触达人数）
+  cpnIssued: 3716,             // 发券张数
+  cpnUsed: 1842,               // 核销张数
+  cpnValue: 20,                // 券面额（元/张）
+  smsSent: 0,                  // 短信条数（本画布未接入短信通道）
+  smsPrice: 0.045,             // 短信单价（元/条）
+  tplSent: 1204,               // 微信模板消息推送条数（免费）
+  orders: 536,                 // 消费订单数
+  buyers: 487,                 // 消费人数
+  amount: 186400,              // 消费金额（GMV）
+  refundN: 12,                 // 退单数
+  refundA: 6850,               // 退款金额
+};
+const cpnCost = ROI.cpnIssued * ROI.cpnValue;
+const smsCost = ROI.smsSent * ROI.smsPrice;
+const totalCost = cpnCost + smsCost;
+const netOut = ROI.amount - ROI.refundA;
+const roi = netOut / totalCost;
+const grossRoi = ROI.amount / totalCost;
+const perMemberCost = totalCost / ROI.reach;
+const perOrderCost = totalCost / ROI.orders;
+const aov = ROI.amount / ROI.orders;
+const cpnUseRate = ROI.cpnUsed / ROI.cpnIssued * 100;
+const netPerCpn = netOut / ROI.cpnUsed;
+const cpnRoi = netPerCpn / ROI.cpnValue;
+
+/* 投产总览 KPI */
+const KPIS = [
+  { k:'总投入成本', v: ndMoney(totalCost), d: '券 ' + ndMoney(cpnCost) + ' + 短信 ' + ndMoney(smsCost), q:'券成本按「发放张数 × 面额」计；短信按实际发送条数计' },
+  { k:'产出消费金额', v: ndMoney(ROI.amount), d: ROI.orders + ' 笔订单 · ' + ROI.buyers + ' 人消费', q:'会员进入节点后产生的消费金额合计（GMV，含后续退款）' },
+  { k:'净产出', v: ndMoney(netOut), d: '已扣退款 ' + ndMoney(ROI.refundA), q:'消费金额 − 退款金额' },
+  { k:'投产比 ROI', v: roi.toFixed(2), d: '毛投产比 ' + grossRoi.toFixed(2), hl:true, q:'净产出 ÷ 总投入成本' },
+  { k:'单会员成本', v: '¥' + perMemberCost.toFixed(2), d: '总成本 ÷ 触达 ' + ndNum(ROI.reach) + ' 人', q:'总成本 ÷ 画布触达人数' },
+  { k:'单笔订单成本', v: '¥' + perOrderCost.toFixed(2), d: '总成本 ÷ ' + ROI.orders + ' 笔订单', q:'总成本 ÷ 消费订单数' },
+];
+document.getElementById('roiKpis').innerHTML = KPIS.map(p => `
+  <div class="roi-kpi ${p.hl ? 'hl' : ''}">
+    <div class="rk">${p.k}${p.q ? '<span class="q" title="' + p.q + '">?</span>' : ''}</div>
+    <div class="rv">${p.v}</div>
+    <div class="rd">${p.d}</div>
+  </div>`).join('');
+
+/* 成本构成 */
+const COST_ROWS = [
+  { n:'优惠券（首单券）', qty: ndNum(ROI.cpnIssued) + ' 张', price: '¥' + ROI.cpnValue.toFixed(2), amt: cpnCost, note:'按发放张数 × 券面额计，本画布主要成本项' },
+  { n:'短信通知',        qty: ROI.smsSent + ' 条',           price: '¥' + ROI.smsPrice.toFixed(3), amt: smsCost, note:'本画布未接入短信通道，暂无短信成本' },
+  { n:'微信模板消息',    qty: ndNum(ROI.tplSent) + ' 条',    price: '免费',  amt: 0, note:'模板消息不计费' },
+  { n:'企微 1v1 触达',   qty: '0 人',                        price: '免费',  amt: 0, note:'企微通道不计费' },
+];
+document.getElementById('costBody').innerHTML = COST_ROWS.map(r => `
+  <tr><td class="nm">${r.n}</td><td>${r.qty}</td><td>${r.price}</td>
+    <td class="${r.amt ? 'rt' : 'rt na'}">${r.amt ? ndMoney(r.amt) : '¥0'}</td>
+    <td>${pct1(r.amt / totalCost * 100)}</td></tr>`).join('')
+  + `<tr class="sum"><td>合计</td><td>——</td><td>——</td><td>${ndMoney(totalCost)}</td><td>100.0%</td></tr>`;
+document.getElementById('costNote').innerHTML =
+  '<b>口径</b>：券成本按<b>发放张数 × 券面额</b>计（若按「实际核销」计，成本为 ' + ndMoney(ROI.cpnUsed * ROI.cpnValue)
+  + '）。本画布未使用短信通道；若后续节点接入短信，将按 <b>¥' + ROI.smsPrice.toFixed(3) + '/条</b> 自动计入成本。';
+
+/* 产出明细 */
+const OUT_ROWS = [
+  ['消费订单数', ROI.orders + ' 笔', '会员进入节点后产生的消费订单笔数'],
+  ['消费人数', ROI.buyers + ' 人', '会员进入节点后产生消费的会员（去重）'],
+  ['消费金额（GMV）', ndMoney(ROI.amount), '订单金额合计，含后续退款'],
+  ['客单价', '¥' + aov.toFixed(2), '消费金额 ÷ 消费订单数'],
+  ['退单数 / 退款金额', ROI.refundN + ' 笔 / ' + ndMoney(ROI.refundA), '进入节点后产生的退单与退款'],
+  ['净产出', ndMoney(netOut), '消费金额 − 退款金额'],
+  ['投产比 ROI', roi.toFixed(2), '净产出 ÷ 总投入成本'],
+];
+document.getElementById('outBody').innerHTML = OUT_ROWS.map(r =>
+  `<tr><td class="nm">${r[0]}</td><td class="${r[0].indexOf('投产') > -1 ? 'rt' : ''}">${r[1]}</td><td style="color:#98A1AE;font-size:12px">${r[2]}</td></tr>`).join('');
+document.getElementById('roiHl').innerHTML =
+  '<span class="t">投产结论</span>每投入 <b>1 元</b>成本，产出 <b>' + roi.toFixed(2) + ' 元</b>净消费；'
+  + '单笔订单成本 <b>' + ndMoney(perOrderCost) + '</b>，客单价 <b>' + ndMoney(aov) + '</b>，'
+  + '相当于每笔订单用掉客单价的 <b>' + (perOrderCost / aov * 100).toFixed(1) + '%</b> 作为营销成本。'
+  + (roi >= 2 ? '整体投产健康（≥ 2 倍）。' : '投产比偏低，建议优化券面额或核销率。');
+
+/* 店铺维度：成本按订单数分摊 */
+const STORES = [
+  { n:'天柚官方旗舰店', orders:186, amount:72540 },
+  { n:'天柚美妆专营店', orders:142, amount:52470 },
+  { n:'天柚会员商城',   orders:98,  amount:25480 },
+  { n:'天柚生活馆',     orders:64,  amount:22400 },
+  { n:'天柚甄选店',     orders:46,  amount:13510 },
+];
+const totalOrders = STORES.reduce((a, s) => a + s.orders, 0);
+const totalAmount = STORES.reduce((a, s) => a + s.amount, 0);
+const netKeep = netOut / totalAmount;                       // 每 1 元 GMV 的净留存
+const storeRows = STORES.map(s => {
+  const cost = totalCost * (s.orders / totalOrders);
+  const net = s.amount * netKeep;
+  return { n:s.n, orders:s.orders, amount:s.amount, share:s.orders / totalOrders * 100,
+    aov:s.amount / s.orders, cost, net, roi: net / cost };
+}).sort((a, b) => b.orders - a.orders);
+document.getElementById('storeBody').innerHTML = storeRows.map((s, i) => `
+  <tr>
+    <td class="rk"><span class="rk-b ${i === 0 ? 'top' : ''}">${i + 1}</span></td>
+    <td class="nm">${s.n}</td>
+    <td>${s.orders} 笔</td>
+    <td>${ndMoney(s.amount)}</td>
+    <td><span style="display:flex;align-items:center;gap:8px"><span class="rbar"><i style="width:${s.share}%"></i></span>${pct1(s.share)}</span></td>
+    <td>¥${s.aov.toFixed(2)}</td>
+    <td>${ndMoney(s.cost)}</td>
+    <td class="rt">${s.roi.toFixed(2)}</td>
+  </tr>`).join('')
+  + `<tr class="sum"><td></td><td>合计</td><td>${totalOrders} 笔</td><td>${ndMoney(totalAmount)}</td><td>100.0%</td>
+     <td>¥${(totalAmount / totalOrders).toFixed(2)}</td><td>${ndMoney(totalCost)}</td><td class="rt">${roi.toFixed(2)}</td></tr>`;
+const bestStore = storeRows.slice().sort((a, b) => b.roi - a.roi)[0];
+const worstStore = storeRows.slice().sort((a, b) => a.roi - b.roi)[0];
+document.getElementById('storeNote').innerHTML =
+  '<b>口径</b>：成本按各店铺的归因订单数分摊，投产比 = 该店铺净产出 ÷ 分摊成本。'
+  + '订单最多的店铺是 <b>' + storeRows[0].n + '</b>（' + storeRows[0].orders + ' 笔，占 ' + pct1(storeRows[0].share) + '）；'
+  + '投产比最高的是 <b>' + bestStore.n + '</b>（' + bestStore.roi.toFixed(2) + '，客单价 ¥' + bestStore.aov.toFixed(2) + '）；'
+  + '最低的是 <b>' + worstStore.n + '</b>（' + worstStore.roi.toFixed(2) + '，客单价仅 ¥' + worstStore.aov.toFixed(2) + '）'
+  + '——该店铺客单价过低，同样一张 ¥' + ROI.cpnValue + ' 券摊薄后效率最差。';
+
+/* 环节维度：累计投产比 */
+const NODE_ROI = [
+  { i:1, n:'注册成功',       type:'触发事件', cost:0,     net:464840, note:'触发入口，无成本' },
+  { i:2, n:'是否首单用户',   type:'条件判断', cost:0,     net:433600, note:'分流判断，无成本' },
+  { i:3, n:'等待30分钟',     type:'等待',     cost:0,     net:420900, note:'等待节点，无成本' },
+  { i:4, n:'发放首单优惠券', type:'发布',     cost:74320, net:344400, note:'唯一产生成本的环节，单环节投产比最高' },
+  { i:5, n:'微信模板消息',   type:'消息推送', cost:0,     net:179550, note:'免费通道，纯增益环节' },
+  { i:6, n:'首单7天下单',    type:'条件判断', cost:0,     net:179550, note:'免费；产出与上一环节一致（同一批会员）' },
+  { i:7, n:'完成首单转化',   type:'目标',     cost:0,     net:179550, note:'目标节点，成本未增加' },
+];
+let cum = 0;
+const nodeRows = NODE_ROI.map(n => {
+  cum += n.cost;
+  return Object.assign({}, n, { cumCost: cum, cumRoi: cum ? n.net / cum : null, soloRoi: n.cost ? n.net / n.cost : null });
+});
+const bestNode = nodeRows.filter(n => n.soloRoi !== null).sort((a, b) => b.soloRoi - a.soloRoi)[0];
+document.getElementById('nodeBody').innerHTML = nodeRows.map((n, i) => `
+  <tr>
+    <td class="rk"><span class="rk-b ${n.soloRoi !== null ? 'top' : ''}">${i + 1}</span></td>
+    <td class="nm">${n.n} <span class="ttag" style="background:#F1F3F6;color:#8A93A0;font-size:11px">${n.type}</span></td>
+    <td class="${n.cost ? 'rt' : 'rt na'}">${n.cost ? ndMoney(n.cost) : '¥0'}</td>
+    <td>${n.cumCost ? ndMoney(n.cumCost) : '¥0'}</td>
+    <td>${ndMoney(n.net)}</td>
+    <td class="${n.cumRoi === null ? 'rt na' : 'rt'}">${n.cumRoi === null ? '—' : n.cumRoi.toFixed(2)}</td>
+    <td class="${n.soloRoi === null ? 'rt na' : 'rt'}">${n.soloRoi === null ? '—' : n.soloRoi.toFixed(2)}</td>
+    <td style="color:#98A1AE;font-size:12px">${n.note}</td>
+  </tr>`).join('');
+document.getElementById('nodeNote').innerHTML =
+  '<b>口径</b>：累计投产比 = 该环节归因净产出 ÷ 该环节及上游累计成本；单环节投产比 = 该环节归因净产出 ÷ 该环节自身成本。'
+  + '投产比最高的环节是 <b>' + bestNode.n + '</b>（单环节 ' + bestNode.soloRoi.toFixed(2) + '）；'
+  + '由于成本全部集中在发券环节，其后各环节的<b>累计投产比被统一摊薄到 ' + roi.toFixed(2) + '</b>，'
+  + '说明后续环节均为零成本纯增益 —— <b>优化重心应落在发券环节（券面额与核销率），而不是增加推送频次</b>。';
+
+/* 券核销效率 */
+const CPN = [
+  { k:'发放张数', v: ndNum(ROI.cpnIssued) + ' 张', d:'发放首单优惠券节点发出' },
+  { k:'核销张数', v: ndNum(ROI.cpnUsed) + ' 张', d:'核销率 ' + pct1(cpnUseRate) },
+  { k:'券面额',   v: '¥' + ROI.cpnValue.toFixed(2), d:'单张券成本' },
+  { k:'单券净产出', v: '¥' + netPerCpn.toFixed(2), d:'净产出 ÷ 核销张数' },
+  { k:'单券投产比', v: cpnRoi.toFixed(2), d:'单券净产出 ÷ 券面额', hl:true },
+  { k:'未核销券', v: ndNum(ROI.cpnIssued - ROI.cpnUsed) + ' 张', d:'占 ' + pct1(100 - cpnUseRate) + '，属浪费成本' },
+];
+document.getElementById('cpnGrid').innerHTML = CPN.map(p => `
+  <section class="section">
+    <div class="rk" style="font-size:12px;color:#6B7480">${p.k}</div>
+    <div style="font-size:21px;font-weight:700;margin:6px 0 2px;color:${p.hl ? '#C2410C' : '#2A3140'}">${p.v}</div>
+    <div style="font-size:11.5px;color:#A6AEBA">${p.d}</div>
+  </section>`).join('');
+document.getElementById('cpnNote').innerHTML =
+  '<b>核销口径</b>：单券净产出 = 画布净产出 ÷ 核销张数。'
+  + '核销率 <b>' + pct1(cpnUseRate) + '</b>，未核销的 <b>' + ndNum(ROI.cpnIssued - ROI.cpnUsed) + ' 张</b>（' + pct1(100 - cpnUseRate) + '）'
+  + '按发放口径已计入成本但未带来产出；若改用「按核销计费」口径，等效投产比将提升到 <b>'
+  + (netOut / (ROI.cpnUsed * ROI.cpnValue)).toFixed(2) + '</b>。';
+
+/* 结论与建议（数据驱动） */
+aiReg('roiAdvice', '投产结论与优化建议', 900, function(){
+  return   [
+    '整体每投入 <b>1 元</b>回收 <b>' + roi.toFixed(2) + ' 元</b>净消费，单笔订单成本 <b>' + ndMoney(perOrderCost) + '</b>，占客单价的 <b>' + (perOrderCost / aov * 100).toFixed(1) + '%</b>，投产健康。',
+    '成本 <b>' + pct1(cpnCost / totalCost * 100) + '</b> 集中在「发放首单优惠券」，单环节投产比 <b>' + bestNode.soloRoi.toFixed(2) + '</b>；后续环节零成本，累计投产比一致为 ' + roi.toFixed(2) + '。',
+    '券核销率仅 <b>' + pct1(cpnUseRate) + '</b>，未核销 <b>' + ndNum(ROI.cpnIssued - ROI.cpnUsed) + ' 张</b>券按发放口径已产生成本；建议把券面额降到 <b>¥'
+      + Math.max(5, Math.round(ROI.cpnValue * 0.75)) + '</b>（或用「满 ' + Math.round(aov * 1.3) + ' 减 ' + Math.round(ROI.cpnValue * 0.75) + '」提高门槛），等效投产比可提升到 <b>'
+      + (netOut / (ROI.cpnUsed * ROI.cpnValue * 0.75)).toFixed(2) + '</b>。',
+    '店铺侧：<b>' + storeRows[0].n + '</b>订单最多（' + storeRows[0].orders + ' 笔），但投产比最高的是 <b>' + bestStore.n + '</b>（' + bestStore.roi.toFixed(2) + '）；'
+      + '<b>' + worstStore.n + '</b> 客单价仅 ¥' + worstStore.aov.toFixed(2) + '，投产比 ' + worstStore.roi.toFixed(2) + '，建议对该店铺提高用券门槛或改为满减券。',
+    '投放节奏：<b>微信模板消息</b>推送 ' + ndNum(ROI.tplSent) + ' 条零成本，是当前性价比较高的触达方式；可在「等待30分钟」节点后补一条 24 小时提醒，进一步压榨零成本环节的产出。',
+  ].map(t => `<div class="li">${t}</div>`).join('');
+}, { noTitle: true });
+aiMount('roiAdvice');
+
+/* ============ 导出本页 ============ */
+function expStamp(){
+  const t = new Date(), p = n => String(n).padStart(2, '0');
+  return t.getFullYear() + '-' + p(t.getMonth()+1) + '-' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes());
+}
+function mToast(msg){
+  let el = document.getElementById('mToast');
+  if(!el){ el = document.createElement('div'); el.id = 'mToast'; el.className = 'm-toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+document.getElementById('btnRoiExport').addEventListener('click', () => {
+  const clone = document.querySelector('.content').cloneNode(true);
+  clone.querySelectorAll('.tb-btn, .crumb-acts, .q, .ai-btn, .ai-again, .ai-card:not(.on)').forEach(el => el.remove());
+  clone.querySelectorAll('[onclick]').forEach(el => el.removeAttribute('onclick'));
+  const pageCss = (document.querySelector('style') || {}).textContent || '';
+  const overrides =
+    'html,body{height:auto!important;overflow:visible!important;background:#fff!important;}\n'
+    + 'body{padding:20px 22px 44px!important;}\n'
+    + '.content{padding:0!important;flex:none!important;min-width:0!important;}\n'
+    + '.app,.layout{display:block!important;height:auto!important;}\n'
+    + '.crumb-acts,.tb-btn{display:none!important;}\n'
+    + '.section{break-inside:avoid;}\n'
+    + '.rgrid{display:block!important;}\n'
+    + '.rgrid .section{margin-bottom:16px;}\n'
+    + '.exp-hd{border-bottom:1px solid #E5E7EB;padding-bottom:12px;margin-bottom:14px;}\n'
+    + '.exp-hd h1{font-size:19px;font-weight:700;margin:0 0 7px;}\n'
+    + '.exp-meta{font-size:12.5px;color:#6B7480;line-height:1.9;}.exp-meta b{color:#C2410C;}';
+  const head = '<div class="exp-hd"><h1>' + canvasName + ' · 成本投产分析</h1>'
+    + '<div class="exp-meta">导出时间：' + expStamp() + '　｜　统计周期：' + ROI.period
+    + '　｜　总成本 <b>' + ndMoney(totalCost) + '</b>　净产出 <b>' + ndMoney(netOut) + '</b>　投产比 <b>' + roi.toFixed(2) + '</b></div></div>';
+  const html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"/>'
+    + '<title>' + canvasName + ' 成本投产分析</title><style>' + pageCss + '\n' + overrides + '</style></head>'
+    + '<body><div class="content">' + head + clone.innerHTML + '</div></body></html>';
+  try{
+    const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const t = new Date(), p = n => String(n).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = url; a.download = canvasName + '-成本投产分析-' + t.getFullYear() + p(t.getMonth()+1) + p(t.getDate())
+      + '-' + p(t.getHours()) + p(t.getMinutes()) + '.xls';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    mToast('✓ 已导出成本投产分析');
+  }catch(e){ mToast('导出失败：' + e.message); }
+});
+
+
+/* 左侧菜单：点击「营销画布」跳转营销画布首页（画布管理列表） */
+document.querySelectorAll('.nav-item[data-href]').forEach(el => {
+  el.addEventListener('click', () => { location.href = el.dataset.href; });
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.k-add{background:#FD9026;color:#fff;}
+.k-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988;}
+.k-later{background:#fff;color:#B45309;border:1px dashed #F8C988;}
+
+
+
+
+
+
+
+
+
+
+
+
+</style>
+
+<!-- ===== 本轮变动汇总悬浮窗（r39） ===== -->
+
+<!-- C2_MARKS_BEGIN 2.0 改动点虚线标示（原型展示用，勿手改） -->
+<script>
+window.CHG_MARKS = [
+  {
+    "sel": ".ai-hd",
+    "label": "2.0 改动 · 模型口径 & 跨画布去重",
+    "tip": "改前（1.0）：卡片头「✦ AI 生成」默认闸门态；跨画布投产归因口径与单画布混用\n改后（2.0 定案）：① 统一徽标「晓柚大模型计算结果」默认已生成态；② 跨画布成本投产汇总严格按「全局末次触达」去重（一笔订单全公司只计一次，券成本按发放口径）"
+  }
+];
+</script>
+<script src="chg-marks.js"></script>
+<!-- C2_MARKS_END -->
+<!-- PD_BEGIN 产品说明 / 页面改动（build 脚本生成，勿手改） -->
+<style>
+.pd-fab{position:fixed;right:22px;bottom:22px;z-index:12900;height:38px;padding:0 14px 0 12px;
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E6E8EC;border-radius:19px;
+  box-shadow:0 6px 18px rgba(17,24,39,.14);cursor:pointer;transition:all .18s;user-select:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:12.5px;line-height:1;color:#4B5563}
+.pd-fab:hover{border-color:#FD9026;color:#B45309;box-shadow:0 6px 20px rgba(253,144,38,.22)}
+.pd-fab i{width:7px;height:7px;border-radius:50%;background:#FD9026;display:block;box-shadow:0 0 0 3px rgba(253,144,38,.14)}
+.pd-fab .ct{font-size:10.5px;color:#B45309;background:#FFF4E5;border:1px solid #F8C988;border-radius:9px;
+  padding:1px 5px;line-height:1;margin-left:1px}
+.pd-fab.on{border-color:#FD9026;background:#FFF9F3}
+.pd-fab{cursor:grab;touch-action:none;transition:border-color .18s,color .18s,box-shadow .18s,background .18s}
+.pd-fab.dragging{cursor:grabbing;transition:none;box-shadow:0 8px 22px rgba(17,24,39,.22)}
+.pd-mask{position:fixed;inset:0;background:rgba(17,24,39,.26);z-index:12990;opacity:0;pointer-events:none;
+  transition:opacity .22s}
+.pd-mask.on{opacity:1;pointer-events:auto}
+.pd-dw{position:fixed;top:0;right:0;bottom:0;width:468px;max-width:94vw;background:#fff;z-index:13000;
+  border-radius:12px 0 0 12px;box-shadow:-10px 0 36px rgba(17,24,39,.16);transform:translateX(102%);
+  transition:transform .26s cubic-bezier(.32,.72,.28,1);display:flex;flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:13px;line-height:1.65;color:#1F2937;text-align:left}
+.pd-dw.on{transform:none}
+.pd-hd{padding:17px 20px 13px;border-bottom:1px solid #F0F1F3;display:flex;align-items:flex-start;gap:10px}
+.pd-h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.pd-sub{margin-top:4px;font-size:11.5px;color:#9CA3AF}
+.pd-x{margin-left:auto;flex:none;width:28px;height:28px;border:0;background:#F5F6F8;border-radius:7px;
+  color:#6B7280;cursor:pointer;font-size:13px;line-height:1;font-family:inherit}
+.pd-x:hover{background:#EDEFF2;color:#1F2937}
+.pd-tabs{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid #F0F1F3;flex:none}
+.pd-tab{position:relative;border:0;background:0;padding:11px 0;font-size:13px;color:#6B7280;cursor:pointer;
+  display:flex;align-items:center;gap:6px;font-family:inherit}
+.pd-tab.on{color:#B45309;font-weight:600}
+.pd-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#FD9026;border-radius:2px}
+.pd-tab .c{font-size:11px;color:#9CA3AF;background:#F5F6F8;border-radius:8px;padding:0 5px;line-height:15px}
+.pd-tab.on .c{color:#B45309;background:#FFF4E5}
+.pd-bd{flex:1;overflow-y:auto;padding:14px 20px 24px;overscroll-behavior:contain}
+.pd-bd::-webkit-scrollbar{width:6px}
+.pd-bd::-webkit-scrollbar-thumb{background:#E3E5E8;border-radius:3px}
+.pd-tip{font-size:11.5px;color:#9CA3AF;line-height:1.7;margin-bottom:10px}
+.pd-r{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #F2F3F5;align-items:flex-start}
+.pd-r:last-child{border-bottom:0;padding-bottom:2px}
+.pd-no{flex:none;width:28px;text-align:right;font-family:ui-monospace,Menlo,monospace;
+  font-size:11.5px;line-height:1.85;color:#C3C7CE}
+.pd-rt{font-size:12.5px;color:#374151;line-height:1.75}
+.pdk{display:inline-block;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:3px;
+  margin-right:6px;vertical-align:1px;white-space:nowrap;font-weight:400}
+.pdk-add{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-later{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.pdk-ui{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-rule{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-fix{background:#FEF2F2;color:#B91C1C;border:1px solid #FBD5D5}
+.pdk-doc{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
+.pdk-data{background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE}
+.pd-v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 9px}
+.pd-v:first-child{margin-top:2px}
+.pd-v .v{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:600;color:#B45309;
+  background:#FFF4E5;padding:4px 7px;border-radius:5px;line-height:1}
+.pd-v .d{font-size:11px;color:#9CA3AF;font-family:ui-monospace,Menlo,monospace}
+.pd-v .t{font-size:12px;color:#4B5563;font-weight:600;width:100%;line-height:1.6}
+.pd-c{background:#FAFBFC;border:1px solid #F0F1F3;border-radius:8px;padding:11px 12px;margin-bottom:9px}
+.pd-co{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;margin-bottom:7px;
+  display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-l{display:flex;gap:7px;font-size:12px;line-height:1.72;color:#4B5563;margin-top:3px}
+.pd-l b{flex:none;width:36px;color:#9CA3AF;font-weight:400}
+.pd-l.af{color:#166534}
+.pd-l.af b{color:#15803D}
+.pd-l.wh{color:#6B7280}
+.pd-ft{display:flex;gap:9px;padding:12px 20px;border-top:1px solid #F0F1F3;background:#FCFCFD;flex:none}
+.pd-ft a{flex:1;text-align:center;font-size:12px;color:#B45309;background:#fff;border:1px solid #F1E4D6;
+  border-radius:6px;padding:7px 0;text-decoration:none}
+.pd-ft a:hover{border-color:#FD9026;background:#FFF9F3}
+.pd-empty{font-size:12.5px;color:#9CA3AF;padding:34px 0;text-align:center}
+.pd-g{border:1px solid #F0F1F3;border-radius:8px;padding:10px 12px;margin-bottom:9px;background:#fff}
+.pd-gt{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-gs{font-size:11.5px;color:#9CA3AF;line-height:1.6;margin-top:3px}
+.pd-gl{margin:7px 0 0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-gl li{margin-bottom:3px}
+.pd-gtest{margin-top:8px;padding:6px 8px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;font-size:11.5px;color:#166534;line-height:1.65}
+.pd-gtest b{color:#15803D;margin-right:4px}
+.pd-spec{margin-top:9px;border-top:1px dashed #F1E4D6;padding-top:9px}
+.pd-spech{font-size:11.5px;font-weight:600;color:#B45309;line-height:1.5;margin-bottom:7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pd-spech span{font-weight:400;font-size:10.5px;color:#9CA3AF}
+.pd-sp{margin-bottom:9px}
+.pd-sp:last-child{margin-bottom:0}
+.pd-sph{font-size:12px;font-weight:600;color:#374151;line-height:1.55;margin-bottom:3px;padding-left:7px;border-left:2px solid #FD9026}
+.pd-spl{margin:0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-spl li{margin-bottom:3px}
+@media (max-width:760px){.pd-fab{right:14px;bottom:14px}}
+</style>
+<div class="pd-fab" id="pdFab" role="button" tabindex="0" aria-label="打开产品说明"><i></i><span>产品说明</span><span class="ct" id="pdFabCt">0</span></div>
+<div class="pd-mask" id="pdMask"></div>
+<aside class="pd-dw" id="pdDw" role="dialog" aria-modal="false" aria-label="产品说明与页面改动">
+  <div class="pd-hd">
+    <div><div class="pd-h1">产品说明（营销画布 2.0）</div><div class="pd-sub" id="pdSub"></div></div>
+    <button class="pd-x" id="pdX" aria-label="关闭">&#10005;</button>
+  </div>
+  <div class="pd-tabs">
+    <button class="pd-tab on" data-t="pchg">本页改动<span class="c" id="pdC3">0</span></button>
+    <button class="pd-tab" data-t="rule">本页规则<span class="c" id="pdC1">0</span></button>
+    <button class="pd-tab" data-t="chg">1.0→2.0 台账<span class="c" id="pdC2">0</span></button>
+  </div>
+  <div class="pd-bd" id="pdBd"></div>
+  <div class="pd-ft">
+    <a href="docs/rules.html" target="_blank" rel="noopener">营销画布规则清单 136 条</a>
+    <a href="docs/changes.html" target="_blank" rel="noopener">1.0→2.0 完整变更台账</a>
+  </div>
+</aside>
+<script>
+var PD = {"n":"投产分析（ROI）","r":[["9","later","AI 分析功能本期不开发（列为二期），交互逻辑与文案保留为设计基线"],["195","opt","页面改动点直接标示（全站 2.0）：2.0 涉及的全部 12 个原型页面的改动区域用橙色虚线框圈出，悬停显示「改前 → 改后」说明；页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；覆盖页面与区域见第 197 条；动态渲染内容自动补标，标示仅视觉展示，不改变原有交互与数据"],["197","opt","2.0 全站改动点虚线标示覆盖范围（12 页）：①画布管理列表：筛选画布名称 / 工具条去目标管理 / 画布名称去图标 / 触发事件列 / 创建时间精确到秒 / 新增开始时间列 / 结束时间可排序 / 触达数无数据展示 0 / 营销活动目标列文字色 / 操作列（不可用暂停启用默认隐藏、未开始与进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统模板与自定义模板页签、来源角标、新建自定义模板入口、自定义模板编辑/删除、触发事件筛选、自定义模板弹窗（仅保留 4 项、去除活动效果与触发事件字段 / 画布要求校验面板 / 两处说明、营销目标同新建画布、条件总数达上限置灰分类）；③数据分析：默认自动执行一次分析、商品分析页签修复、AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 排名列、AI 卡片头；⑤画布编辑器：条件判断会员状态类型与高于/低于比较方式、标签筛选节点、未开始与进行中可编辑及编辑记录、只读页空白条修复；⑥新建画布：条件总数达上限置灰分类、智能推荐匹配自定义模板并标识来源、创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份 2000–2099 搜索下拉）沿用原标示。统一为橙色虚线框（outline 不占布局）+ 悬停「改前 → 改后」+ 页面图例；角标文字与详细改前/改后可在页面悬停或产品说明抽屉查看"],["200","opt","产品说明抽屉新增「本页改动」页签（位于「本页规则」与「页面改动」之间）：只展示本页 2.0 产生的变动范围与变动后的详细逻辑（供开发对照实现、测试编写用例）——按变动区域分组列出区域名称、位置（页面区块 / 选择器）、改后逻辑要点与测试要点；未纳入 2.0 变动范围的页面显示空态提示；数据源 docs/_page_changes.json，随 _build_page_docs.py 重建注入各页 PD 数据（m 字段），页签计数为变动范围组数；变动组可附「完整逻辑说明」小节（spec，见第 206 条），供开发按完整逻辑重建"]],"m":[["【2.0 定案】跨画布投产分析严格全局末次触达去重","投产分析归因口径说明 / AI 分析卡片头",["投产分析（ROI）作为跨画布财务汇总视图，严格采用「全局末次触达去重口径」，同一订单/会员在多画布间不重复归因。","AI 卡片头统一为「晓柚大模型计算结果」。"],"核对投产分析口径说明与单画布分析的双口径区分提示。",[]],["AI 分析卡片头统一","营销画布投产分析 · 各 AI 分析区块卡片头（.ai-hd）",["AI 分析区块默认按已生成态直接渲染结论（不出现空白 / 待生成）；卡片头徽标改为「晓柚大模型计算结果」，说明改为「内容由晓柚大模型计算生成，仅供参考」；生成时间、右上角【重新生成】与单行排布保持不变。","点【重新生成】仍走「AI 正在分析… → 已生成」完整流程，完成后恢复已生成态。"],"卡片头徽标 / 说明为新口径且单行不折行；重新生成流程完整。",[]]],"c":[{"v":"2.1.0","dt":"2026-12-28","t":"营销画布 2.0 深度评审 19 项最终定案（1.0 → 2.0 变动点与最新逻辑定版）","it":[["data","数据","节点总览 / 单画布 / 全局分析 / ROI · 双口径归因显式区分（定案 2-6）","单画布与跨画布报表归因口径未显式区分，容易出现「各画布成交额之和 ≠ 全局成交额」的业务质疑","单画布分析与节点总览明确采用「单画布独立归因（不可跨画布相加）」；全局数据分析与投产分析（ROI）严格采用「全局末次触达去重口径」","兼顾单画布独立复盘效果与全局财务级不重复汇总核算"]]},{"v":"2.0.27","dt":"2026-12-18","t":"进行中画布可改除开始时间外全部内容并支持返回上一级配置；商品波段确认式编辑与删除二次确认；产品说明新增「本页改动」页签","it":[["ui","界面","产品说明抽屉 · 新增「本页改动」页签（本页变动范围 + 改后详细逻辑）","右下角【产品说明】抽屉只有「本页规则」与「页面改动」两个页签：本页规则是规则条文，页面改动是逐轮台账（改前 / 改后 / 为什么），开发与测试需跨多个轮次自行拼出本页最终逻辑；","页签顺序改为「本页规则 / 本页改动 / 页面改动」：新增「本页改动」页签按变动区域分组只展示本页 2.0 产生的变动范围（区域名称 + 位置）与变动后的详细逻辑要点 + 测试要点（供开发对照实现、测试编写用例）；未纳入 2.0 变动的页面显示空态；数据源 docs/_page_changes.json（12 页 34 组），随 _build_page_docs.py 注入 PD.m 字段；","开发与测试需要一页看清「本页改到哪些区域、改完后的完整逻辑是什么、怎么验」，逐轮台账不利于直接对照实现与写用例"]]},{"v":"2.0.26","dt":"2026-12-18","t":"全站 2.0 改动点原型内虚线标示（覆盖 12 个 2.0 涉及页面）","it":[["ui","界面","原型全站 · 2.0 改动点页面内虚线标示（覆盖 12 个页面）","仅 r2.0.24 的商品编辑页（商品波段字段 / 波段配置弹窗）与营销画布商品分析页（上新波段筛选）有橙色虚线框；其余 2.0 涉及的 10 个页面（画布列表 / 模板 / 单画布分析 / 编辑器 / 新建画布 / 会员列表 / 节点总览 / 投产分析 / 全景看板 / 生命周期主页）页面内看不到改动点，只能回翻 docs/changes.html 或右下角【产品说明】抽屉","2.0 涉及的全部 12 个原型页面统一在对应改动区域加橙色虚线框（outline 不占布局）+ 悬停显示「改前 → 改后」说明，页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；动态渲染内容（列表行 / 模板卡片 / AI 卡片 / 条件配置 / 弹窗）自动补标。覆盖：①画布列表：筛选仅按画布名称、工具条去【目标管理】、画布名称去图标、触发事件列主次、创建时间精确到秒、新增开始时间列、结束时间可排序、触达数无数据展示 0、营销活动目标列文字色、操作列（不可用暂停/启用隐藏、未开始/进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统/自定义模板页签、来源角标与自定义操作、【+ 新建自定义模板】、触发事件筛选、自定义模板弹窗（仅保留 4 项 / 已去除活动效果·触发事件字段·画布要求校验面板与两处说明 / 营销目标同新建画布 / 条件总数达上限置灰分类）；③数据分析：分析范围默认自动执行一次分析、商品分析页签修复、全部 AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 新增排名列、AI 卡片头；⑤画布编辑器：条件判断新增会员状态类型与高于/低于比较方式、流程控制新增标签筛选节点、未开始/进行中可编辑与编辑记录、只读页左侧留白修复；⑥新建画布：条件总数达上限置灰分类卡片、智能推荐匹配自定义模板并标识来源、写入创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头统一为「晓柚大模型计算结果」并默认展示；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份搜索下拉 2000–2099）保持原标示","评审与开发对照任意 2.0 页面时，都能直接看到该页 2.0 改过哪些区域、改前与改后分别是什么，不必回翻台账或产品说明抽屉；沿用 r2.0.24 的橙色虚线框/悬停说明机制并扩展到全部 2.0 涉及页面，仅在页面视觉层标示，不改原有交互与数据"]]},{"v":"2.0.6","dt":"2026-12-16","t":"AI 分析卡片头：徽标与免责文案去「AI 生成」改「晓柚大模型计算结果」","it":[["ui","界面","全站 13 个 AI 分析区块 · 卡片头徽标与说明","卡片头徽标「✦ AI 生成」，紧随其后的说明「内容由 AI 生成，仅供参考」","徽标改为「晓柚大模型计算结果」，说明改为「内容由晓柚大模型计算生成，仅供参考」；生成时间、右上角【重新生成】与卡片头单行排布保持不变（1600 宽实测单行不折行）","对外口径统一为「晓柚大模型」的表述，不再用泛化的 AI 生成字样；卡片头结构、徽标样式（橙色药丸）与位置不变，仅替换文案"]]},{"v":"2.0.2","dt":"2026-12-14","t":"触发事件展示主次调整 + 二期 AI 分析接入展示","it":[["ui","界面","全站 13 个 AI 分析区块（6 页）","默认是闸门态：虚线浅橙底 + 「点击『AI 分析』…（将消耗 token）」+【AI 分析】按钮，需逐块点击才出结论","默认按已生成态直接渲染结论：卡片头「✦ AI 生成 + 生成时间 + 内容由 AI 生成，仅供参考」，右上角保留【重新生成】；点重新生成仍走「AI 正在分析…→ 已生成」完整流程","二期涉及的 AI 分析要接入展示，评审/客户打开就能看到结论与建议，不必逐块点一遍；正式产品仍按需生成，避免打开页面即产生模型调用成本"]]},{"v":"2.0.0","dt":"2026-12-03","t":"2.0 基线建立","it":[["ui","界面","原型站 18 页（会员旅程 4 页 + 营销画布 11 页 + 会员标签 / 订单 / 销售线索 3 页）","页面右下角挂「规则速查」悬浮按钮与 171 条规则面板；底部有「原型工具」浮窗（可隐藏二期内容）；部分分析区块列为二期","三类元素全部移除，页面只剩界面本身；二期功能区块保留，不再加开发阶段标注（2.0.3 起以每页右下角【产品说明】只读抽屉替代，见 2.0.3）","2.0 的原型是「系统现状 + 待迭代界面」的干净基线，说明性内容外移到文档，避免把 1.0 的改造痕迹带进新一轮设计"]]}]};
+(function(){
+  var d = PD, dw = document.getElementById('pdDw'), mk = document.getElementById('pdMask'),
+      bd = document.getElementById('pdBd'), fab = document.getElementById('pdFab');
+  var KM = {add:'新增', opt:'优化', later:'待定'};
+  var TM = {ui:'界面', rule:'规则', fix:'修复', doc:'文档', data:'数据', add:'新增', chg:'改动'};
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var nChg = d.c.reduce(function(a, x){ return a + x.it.length; }, 0);
+  document.getElementById('pdSub').textContent = d.n + ' · 2.0 最新定版 2026-12-28';
+  document.getElementById('pdC1').textContent = d.r.length;
+  document.getElementById('pdC2').textContent = nChg;
+  document.getElementById('pdC3').textContent = d.m.length;
+  document.getElementById('pdFabCt').textContent = d.m.length ? d.m.length : d.r.length;
+
+  function renderRules(){
+    if(!d.r.length){ return '<div class="pd-empty">本页未单独挂规则条目。<br>可切到「本页改动」查看 2.0 变动范围与最新逻辑。</div>'; }
+    var h = '<div class="pd-tip">编号与《营销画布 2.0 规则清单》一致（#210–#228 为最新深度评审定案，优先于历史条文）。</div>';
+    d.r.forEach(function(x){
+      h += '<div class="pd-r"><span class="pd-no">' + x[0] + '</span><div class="pd-rt">'
+         + '<span class="pdk pdk-' + x[1] + '">' + (KM[x[1]] || x[1]) + '</span>' + esc(x[2]) + '</div></div>';
+    });
+    return h;
+  }
+  function renderPchg(){
+    if(!d.m || !d.m.length){ return '<div class="pd-empty">本页暂无 2.0 新增变动范围（保持 1.0 现状）。<br>可切到「本页规则」查看现行逻辑。</div>'; }
+    var h = '<div class="pd-tip">聚焦本页 1.0 → 2.0 产生的变动范围、最新定版逻辑与测试要点（最新定案置顶）。</div>';
+    d.m.forEach(function(g, gi){
+      h += '<div class="pd-g"><div class="pd-gt"><span class="pdk pdk-opt">范围 ' + (gi + 1) + '</span>' + esc(g[0]) + '</div>';
+      if(g[1]) h += '<div class="pd-gs">位置：' + esc(g[1]) + '</div>';
+      h += '<ul class="pd-gl">' + (g[2] || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if(g[4] && g[4].length){
+        h += '<div class="pd-spec"><div class="pd-spech">完整逻辑说明<span>数据口径 / 公式与阈值 / 展示与交互 / 边界处理</span></div>';
+        g[4].forEach(function(sec){
+          h += '<div class="pd-sp"><div class="pd-sph">' + esc(sec.h) + '</div><ul class="pd-spl">'
+             + (sec.items || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        });
+        h += '</div>';
+      }
+      if(g[3]) h += '<div class="pd-gtest"><b>测试要点</b>' + esc(g[3]) + '</div>';
+      h += '</div>';
+    });
+    return h;
+  }
+  function renderChg(){
+    if(!d.c.length){ return '<div class="pd-empty">本页在 2.0 暂无变动台账记录。</div>'; }
+    var h = '<div class="pd-tip">仅列落点在本页的 1.0 → 2.0 改动条目，按版本倒序展示（改前 / 改后 / 为什么）。</div>';
+    d.c.forEach(function(r){
+      h += '<div class="pd-v"><span class="v">v' + r.v + '</span><span class="d">' + r.dt + '</span>'
+         + '<span class="t">' + esc(r.t) + '</span></div>';
+      r.it.forEach(function(it){
+        h += '<div class="pd-c"><div class="pd-co"><span class="pdk pdk-' + it[0] + '">' + (TM[it[0]] || it[1]) + '</span>'
+           + esc(it[2]) + '</div>'
+           + '<div class="pd-l"><b>改前</b><span>' + esc(it[3]) + '</span></div>'
+           + '<div class="pd-l af"><b>改后</b><span>' + esc(it[4]) + '</span></div>'
+           + '<div class="pd-l wh"><b>为什么</b><span>' + esc(it[5]) + '</span></div></div>';
+      });
+    });
+    return h;
+  }
+  var cur = d.m && d.m.length ? 'pchg' : 'rule';
+  function paint(){
+    bd.innerHTML = cur === 'rule' ? renderRules() : (cur === 'pchg' ? renderPchg() : renderChg());
+    bd.scrollTop = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+      b.classList.toggle('on', b.dataset.t === cur);
+    });
+  }
+  function open(t){
+    if(t) cur = t;
+    paint(); dw.classList.add('on'); mk.classList.add('on'); fab.classList.add('on');
+  }
+  function close(){ dw.classList.remove('on'); mk.classList.remove('on'); fab.classList.remove('on'); }
+  var fabMoved = false;
+  (function(){
+    var KEY = 'pdFabPos_v1', dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    function place(x, y){
+      var w = fab.offsetWidth, h = fab.offsetHeight;
+      x = Math.max(6, Math.min(x, window.innerWidth - w - 6));
+      y = Math.max(6, Math.min(y, window.innerHeight - h - 6));
+      fab.style.left = x + 'px'; fab.style.top = y + 'px';
+      fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    }
+    try{
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(saved && typeof saved.x === 'number' && typeof saved.y === 'number'){
+        if(saved.vw === window.innerWidth && saved.vh === window.innerHeight) place(saved.x, saved.y);
+      }
+    }catch(e){}
+    window.addEventListener('resize', function(){
+      if(fab.style.left !== '') place(parseFloat(fab.style.left), parseFloat(fab.style.top));
+    });
+    fab.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      var r = fab.getBoundingClientRect();
+      dragging = true; fabMoved = false; sx = e.clientX; sy = e.clientY;
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      try{ fab.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    fab.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      if(!fabMoved && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 4) return;
+      if(!fabMoved) fab.classList.add('dragging');
+      fabMoved = true; e.preventDefault();
+      place(e.clientX - ox, e.clientY - oy);
+    });
+    function endDrag(){
+      if(!dragging) return;
+      dragging = false; fab.classList.remove('dragging');
+      if(fabMoved){
+        try{ localStorage.setItem(KEY, JSON.stringify({ x: parseFloat(fab.style.left), y: parseFloat(fab.style.top), vw: window.innerWidth, vh: window.innerHeight })); }catch(err){}
+      }
+    }
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+  })();
+  fab.addEventListener('click', function(){ if(fabMoved){ fabMoved = false; return; } dw.classList.contains('on') ? close() : open(); });
+  fab.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  document.getElementById('pdX').addEventListener('click', close);
+  mk.addEventListener('click', close);
+  Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+    b.addEventListener('click', function(){ cur = b.dataset.t; paint(); });
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  paint();
+})();
+</script>
+<!-- PD_END -->
+</body>
+</html>

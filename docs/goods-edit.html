@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品编辑 - 晓柚ROS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --orange-50:#FFF7ED; --orange-100:#FFEDD5; --orange-200:#FED7AA; --orange-300:#FDBA74;
+    --orange-500:#F97316; --orange-600:#EA580C; --orange-700:#C2410C;
+    --grey-50:#F9FAFB; --grey-100:#F3F4F6; --grey-200:#E5E7EB; --grey-300:#D1D5DB;
+    --grey-400:#9CA3AF; --grey-500:#6B7280; --grey-600:#4B5563; --grey-900:#1F2937;
+    --green:#16A34A; --red:#DC2626;
+  }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+    background:#F4F5F7; color:var(--grey-900); font-size:14px; line-height:1.5; }
+  a { color:var(--orange-600); text-decoration:none; cursor:pointer; }
+
+  .topbar { height:44px; background:#2B2F36; display:flex; align-items:center; padding:0 16px 0 14px; gap:6px;
+    position:sticky; top:0; z-index:50; }
+  .brand { display:flex; align-items:center; gap:7px; color:#fff; font-size:15px; font-weight:600; padding-right:14px; }
+  .brand-logo{display:flex;align-items:center;flex:none;line-height:0;}
+  .mainnav { display:flex; align-items:center; gap:2px; flex:1; height:100%; overflow:hidden; }
+  .mainnav a { color:rgba(255,255,255,.72); font-size:13.5px; height:44px; display:inline-flex; align-items:center;
+    padding:0 12px; text-decoration:none; transition:.15s; }
+  .mainnav a:hover { color:#fff; }
+  .mainnav a.active { color:#fff; font-weight:600; background:rgba(255,255,255,.10); box-shadow:inset 0 -2px 0 #FF8A1F; }
+  .topright { display:flex; align-items:center; gap:16px; color:rgba(255,255,255,.78); font-size:13px; }
+
+  .wrap { display:flex; min-height:calc(100vh - 44px); }
+  .sidenav {
+    width: 220px; background: #FFFFFF; border-right: 1px solid #E5E7EB;
+    flex-shrink: 0; padding: 12px 0 26px 23px; overflow-y: auto;
+  }
+  .nav-group { padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1px solid #EFF1F4; }
+  .nav-group:last-child { border-bottom: none; }
+  .nav-group-title {
+    display: flex; align-items: center; gap: 8px; padding: 20px 0 15px;
+    font-size: 14px; color: #9A9FA6; font-weight: 400; letter-spacing: .2px;
+  }
+  .nav-group-title .gi { width: 17px; height: 17px; color: #C6CCD4; display: inline-flex; align-items: center; }
+  .nav-grid { display: grid; grid-template-columns: 90px auto; }
+  .nav-item {
+    display: inline-flex; align-items: center; gap: 5px; padding: 11px 0;
+    color: #333333; font-size: 14px; cursor: pointer; line-height: 1.35;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nav-item:hover { color: #EA580C; }
+  .nav-item.active { color: #EA580C; font-weight: 600; }
+
+  .main { flex:1; min-width:0; padding:20px 26px 48px; background:#F4F5F7; }
+  .page-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+  .page-title { font-size:19px; font-weight:700; }
+  .page-desc { font-size:13px; color:var(--grey-500); margin:8px 0 18px; }
+
+  /* ===== 页签 ===== */
+  .gt-tabs { display:flex; gap:2px; border-bottom:1px solid var(--grey-200); margin:4px 0 18px; }
+  .gt-tab { padding:9px 18px; font-size:13.5px; color:var(--grey-600); cursor:pointer;
+    border-bottom:2px solid transparent; margin-bottom:-1px; user-select:none; }
+  .gt-tab:hover { color:var(--orange-700); }
+  .gt-tab.on { color:var(--orange-700); font-weight:600; border-bottom-color:var(--orange-500); }
+
+  /* ===== 表单 ===== */
+  .card { background:#fff; border:1px solid var(--grey-200); border-radius:10px; margin-bottom:14px; }
+  .card-body { padding:24px 28px 10px; }
+  .form-row { display:flex; align-items:flex-start; gap:12px; margin-bottom:20px; }
+  .form-lab { width:112px; flex:none; text-align:right; padding-top:8px; font-size:13px; color:var(--grey-600); }
+  .form-lab .req { color:var(--red); margin-right:3px; }
+  .form-ctl { flex:1; min-width:0; max-width:680px; }
+  .form-ctl .inp { width:100%; height:34px; padding:0 10px; border:1px solid var(--grey-300); border-radius:4px;
+    font-size:13px; color:var(--grey-900); outline:none; background:#fff; font-family:inherit; }
+  .form-ctl .inp:focus { border-color:var(--orange-500); }
+  .form-ctl textarea { width:100%; min-height:76px; padding:8px 10px; border:1px solid var(--grey-300); border-radius:4px;
+    font-size:13px; color:var(--grey-900); outline:none; background:#fff; font-family:inherit; resize:vertical; }
+  .form-ctl textarea:focus { border-color:var(--orange-500); }
+  .form-hint { font-size:12px; color:var(--grey-400); margin-top:6px; line-height:1.7; }
+  .form-hint a { color:var(--orange-600); font-weight:600; }
+  .counter { float:right; font-size:12px; color:var(--grey-400); margin-top:6px; }
+
+  /* 商品分组（只读展示 + 选择入口） */
+  .grp-view { display:flex; align-items:center; gap:12px; min-height:34px; }
+  .grp-path { height:34px; line-height:32px; padding:0 12px; border:1px solid var(--grey-200); border-radius:4px;
+    background:var(--grey-50); color:var(--grey-900); font-size:13px; }
+
+  /* 商品波段（新增） */
+  .wave-ctl { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .wave-sel { min-width:260px; height:34px; padding:0 30px 0 10px; border:1px solid var(--grey-300); border-radius:4px;
+    font-size:13px; color:var(--grey-900); background:#fff; outline:none; font-family:inherit;
+    appearance:none; -webkit-appearance:none; cursor:pointer;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A6ADBB' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center; }
+  .wave-sel:focus { border-color:var(--orange-500); }
+  .wave-sel:disabled { background:#F7F8FA; color:#A6ADBB; cursor:not-allowed; }
+  .wave-sel.wave-year { min-width:130px; }
+  .wave-sel.wave-wave { min-width:220px; }
+  .wave-tag { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:3px;
+    background:#FFF1E3; border:1px solid #FBD8AE; color:#C2410C; font-size:11.5px; }
+
+  /* 商品波段选择：搜索下拉单选（r2.0.33） */
+  .wave-ss { position:relative; }
+  .wave-ss .ss-in { display:flex; align-items:center; width:220px; min-height:34px; box-sizing:border-box;
+    padding:0 30px 0 10px; border:1px solid var(--grey-300); border-radius:4px; background:#fff;
+    font-size:13px; color:var(--grey-900); cursor:pointer; position:relative; }
+  .wave-ss .ss-in:hover { border-color:#FD9024; }
+  .wave-ss.open .ss-in { border-color:#FD9024; }
+  .wave-ss.disabled .ss-in { background:#F7F8FA; color:#A6ADBB; cursor:not-allowed; }
+  .wave-ss.disabled .ss-in:hover { border-color:var(--grey-300); }
+  .wave-ss .ss-txt { font-size:13px; color:#86909C; line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .wave-ss .ss-txt.has { color:var(--grey-900); }
+  .wave-ss.disabled .ss-txt { color:#A6ADBB; }
+  .wave-ss .ss-arrow { position:absolute; right:9px; top:50%; margin-top:-6px; color:#A6ADBB; display:inline-flex; transition:transform .18s; }
+  .wave-ss.open .ss-arrow { transform:rotate(180deg); }
+  .wave-ss .ss-pop { position:absolute; left:0; top:38px; z-index:120; width:260px; box-sizing:border-box;
+    background:#fff; border:1px solid #E9ECF1; border-radius:6px; box-shadow:0 8px 24px rgba(16,24,40,.12);
+    padding:8px; display:none; }
+  .wave-ss.open .ss-pop { display:block; }
+  .wave-ss .ss-pop::before { content:""; position:absolute; left:16px; top:-5px; width:8px; height:8px;
+    background:#fff; border-left:1px solid #E9ECF1; border-top:1px solid #E9ECF1; transform:rotate(45deg); }
+  .wave-ss .ss-search { position:relative; margin-bottom:6px; }
+  .wave-ss .ss-search input { width:100%; height:30px; box-sizing:border-box; border:1px solid #DCDFE6; border-radius:4px;
+    padding:0 8px 0 26px; font-size:12.5px; font-family:inherit; outline:none; color:var(--grey-900); }
+  .wave-ss .ss-search input:focus { border-color:#FD9024; }
+  .wave-ss .ss-search .ic { position:absolute; left:8px; top:8px; color:#A6ADBB; display:inline-flex; }
+  .wave-ss .ss-list { max-height:216px; overflow-y:auto; }
+  .wave-ss .ss-sec { display:flex; align-items:center; gap:6px; height:24px; padding:0 8px; margin-top:2px;
+    font-size:11.5px; color:#86909C; user-select:none; }
+  .wave-ss .ss-sec .dot { width:6px; height:6px; border-radius:50%; flex:none; }
+  .wave-ss .ss-opt { display:flex; align-items:center; gap:8px; height:32px; padding:0 8px 0 18px; border-radius:4px;
+    font-size:12.5px; color:#333; cursor:pointer; }
+  .wave-ss .ss-opt:hover, .wave-ss .ss-opt.act { background:#F5F6F8; }
+  .wave-ss .ss-opt.on { color:#C2410C; font-weight:600; background:#FFF8F1; }
+  .wave-ss .ss-opt .ck { width:16px; height:16px; border:1px solid #C9CDD4; border-radius:3px; background:#fff; flex:none; position:relative; }
+  .wave-ss .ss-opt.on .ck { background:#FD9024; border-color:#FD9024; }
+  .wave-ss .ss-opt.on .ck::after { content:""; position:absolute; left:5px; top:1px; width:4px; height:8px;
+    border:2px solid #fff; border-top:0; border-left:0; transform:rotate(42deg); }
+  .wave-ss .ss-empty { padding:18px 8px; text-align:center; color:#98A1AE; font-size:12px; }
+
+  /* ===== 改动点直接标示：橙色虚线框 + 角标（悬停角标看 改前 → 改后） ===== */
+  .chg-legend { display:inline-flex; align-items:center; gap:6px; margin-top:7px; padding:2px 10px; border-radius:11px;
+    background:#FFF4E6; border:1px dashed #FB923C; color:#C2410C; font-size:11.5px; }
+  .chg-legend i { width:14px; height:0; border-top:1.5px dashed #F97316; }
+  .chg-pt { position:relative; background:#FFFBF6; border:1.5px dashed #FB923C; border-radius:8px; }
+  .chg-flag { position:absolute; z-index:6; top:-11px; left:14px; display:inline-flex; align-items:center; height:21px;
+    padding:0 9px; border-radius:11px; background:#F97316; color:#fff; font-size:11px; font-weight:600; line-height:21px;
+    white-space:nowrap; box-shadow:0 2px 6px rgba(249,115,22,.32); cursor:help; }
+  .chg-flag::before { content:""; width:5px; height:5px; border-radius:50%; background:#fff; margin-right:5px; }
+  .chg-flag:hover::after { content:attr(data-tip); position:absolute; left:0; top:26px; width:330px; padding:9px 12px;
+    background:#2B2F36; color:#fff; font-size:12px; font-weight:400; line-height:1.65; border-radius:6px; white-space:pre-line;
+    box-shadow:0 8px 24px rgba(16,24,40,.25); z-index:99; }
+  .chg-flag.inline { position:static; margin-left:8px; vertical-align:middle; }
+  .chg-flag.inline:hover::after { left:auto; right:0; }
+  .form-row.chg-pt { padding:16px 16px 12px 2px; margin:10px -16px 12px; }
+
+  /* 商品属性（灰底下拉网格） */
+  .attr-panel { background:#F5F6F8; border:1px solid #E8EAEE; border-radius:6px; padding:14px 16px; width:100%; }
+  .attr-row { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px 14px; }
+  .attr-row + .attr-row { margin-top:12px; }
+  .attr-sel { width:100%; height:32px; padding:0 28px 0 10px; border:1px solid #DCDFE6; border-radius:4px;
+    font-size:12.5px; color:#86909C; background-color:#fff; outline:none; font-family:inherit; cursor:pointer;
+    appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A6ADBB' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center; }
+  .attr-sel:hover { border-color:#FD9024; }
+  .attr-sel.set { color:#1D2129; border-color:#C9CDD4; }
+
+  /* ===== 底部操作栏 ===== */
+  .footer-bar { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--grey-200);
+    padding:13px 26px 13px 26px; display:flex; align-items:center; justify-content:center; gap:10px; margin:0 -26px -48px; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 16px; border-radius:6px; font-size:13px;
+    cursor:pointer; border:1px solid transparent; transition:.15s; font-family:inherit; }
+  .btn-primary { background:var(--orange-600); color:#fff; }
+  .btn-primary:hover { background:var(--orange-700); }
+  .btn-default { background:#fff; border-color:var(--grey-300); color:var(--grey-600); }
+  .btn-default:hover { border-color:var(--orange-500); color:var(--orange-700); }
+
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:rgba(31,41,55,.92); color:#fff;
+    padding:10px 18px; border-radius:8px; font-size:13px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:300; }
+  .toast.show { opacity:1; }
+
+  /* ===== 波段配置弹窗 ===== */
+  .wc-mask { position:fixed; inset:0; background:rgba(17,24,39,.45); display:none; align-items:center;
+    justify-content:center; z-index:200; }
+  .wc-mask.show { display:flex; }
+  .wc-box { width:860px; max-width:94vw; max-height:88vh; background:#fff; border-radius:10px;
+    display:flex; flex-direction:column; overflow:hidden; box-shadow:0 18px 48px rgba(16,24,40,.24); }
+  .wc-head { height:54px; flex:none; display:flex; align-items:center; justify-content:space-between;
+    padding:0 20px; border-bottom:1px solid var(--grey-200); }
+  .wc-head .t { font-size:15px; font-weight:600; }
+  .wc-close { cursor:pointer; color:#B4BBC6; font-size:16px; }
+  .wc-close:hover { color:var(--grey-600); }
+  .wc-body { flex:1; overflow-y:auto; padding:16px 20px 8px; }
+  .wc-tip { background:#FFF9F4; border:1px dashed #FBD8AE; border-radius:8px; padding:10px 13px;
+    font-size:12.5px; color:#8A6D3B; line-height:1.85; margin-bottom:14px; }
+  .wc-tip b { color:#B45309; }
+  .wc-yrow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .wc-yrow.chg-pt { padding:15px 14px 11px; }
+  .wc-ylab { font-size:13px; font-weight:600; color:var(--grey-600); }
+  .wc-copy { height:32px; padding:0 12px; border:1px solid #F8C988; border-radius:6px; background:#FFF9F3;
+    color:var(--orange-700); font-size:12.5px; font-weight:600; font-family:inherit; cursor:pointer; }
+  .wc-copy:hover { background:#FFF1E3; border-color:var(--orange-500); }
+  .wc-sel { position:relative; }
+  .wc-sel-btn { display:inline-flex; align-items:center; justify-content:space-between; gap:22px; min-width:168px; height:32px;
+    padding:0 10px 0 12px; border:1px solid #DCDFE6; border-radius:6px; background:#fff; font-size:13px;
+    color:var(--grey-900); cursor:pointer; font-family:inherit; }
+  .wc-sel-btn:hover { border-color:var(--orange-500); }
+  .wc-sel.open .wc-sel-btn { border-color:var(--orange-500); box-shadow:0 0 0 2px rgba(249,115,22,.12); }
+  .wc-sel-caret { color:#9AA3B2; font-size:11px; transition:transform .15s; }
+  .wc-sel.open .wc-sel-caret { transform:rotate(180deg); }
+  .wc-ypanel { display:none; position:absolute; top:36px; left:0; width:292px; background:#fff; border:1px solid #E5E7EB;
+    border-radius:8px; box-shadow:0 10px 28px rgba(16,24,40,.16); z-index:40; overflow:hidden; }
+  .wc-sel.open .wc-ypanel { display:block; }
+  .wc-ysearch-wrap { padding:8px; border-bottom:1px solid var(--grey-200); }
+  .wc-ysearch { width:100%; height:30px; border:1px solid #DCDFE6; border-radius:5px; padding:0 9px; font-size:12.5px;
+    font-family:inherit; outline:none; box-sizing:border-box; }
+  .wc-ysearch:focus { border-color:var(--orange-500); }
+  .wc-yopts { max-height:216px; overflow-y:auto; padding:4px; }
+  .wc-yopt { display:flex; align-items:center; gap:8px; height:32px; padding:0 8px; border-radius:5px; font-size:12.5px;
+    color:var(--grey-900); cursor:pointer; }
+  .wc-yopt:hover { background:#FFF7EE; }
+  .wc-yopt.on { background:var(--orange-50); color:var(--orange-700); font-weight:600; }
+  .wc-yopt .yn { width:48px; flex:none; font-weight:600; }
+  .wc-yopt .ys { flex:1; font-size:11.5px; color:#9AA3B2; font-weight:400; }
+  .wc-yopt.cfg .ys { color:#16A34A; }
+  .wc-yopt .yx { width:18px; height:18px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center;
+    color:#B4BBC6; font-size:11px; flex:none; }
+  .wc-yopt .yx:hover { background:#FDECEC; color:var(--red); }
+  .wc-yempty { padding:14px 8px; text-align:center; font-size:12px; color:var(--grey-400); }
+  .wc-yhint { font-size:11.5px; color:var(--grey-400); }
+  .wc-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-bottom:8px; }
+  .wc-season { border:1px solid var(--grey-200); border-radius:8px; padding:12px 14px; background:var(--grey-50); }
+  .wc-season .st { font-size:13px; font-weight:700; margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .wc-season .st .sd { width:8px; height:8px; border-radius:50%; }
+  .wc-wrow { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+  .wc-wname { flex:1; height:32px; line-height:30px; padding:0 9px; border:1px solid #E8EAEE; border-radius:4px;
+    background:#FAFBFC; font-size:12.5px; color:var(--grey-900); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wc-win { flex:1; height:32px; border:1px solid var(--orange-500); border-radius:4px; padding:0 9px; font-size:12.5px;
+    font-family:inherit; color:var(--grey-900); outline:none; background:#fff; box-shadow:0 0 0 2px rgba(249,115,22,.10); }
+  .wc-win:focus { border-color:var(--orange-500); }
+  .wc-wedit, .wc-wdel { width:26px; height:26px; border:1px solid transparent; background:transparent; border-radius:6px;
+    cursor:pointer; color:#B4BBC6; font-size:13px; flex:none; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+  .wc-wedit:hover { border-color:#F8C988; background:#FFF4E5; color:var(--orange-700); }
+  .wc-wdel:hover { border-color:#F6CFCB; background:#FDECEC; color:var(--red); }
+  .wc-wok, .wc-wcancel { width:26px; height:26px; border-radius:6px; cursor:pointer; font-size:12px; flex:none;
+    display:inline-flex; align-items:center; justify-content:center; line-height:1; font-family:inherit; }
+  .wc-wok { border:1px solid #6BBF8A; background:#EAF8EF; color:#15803D; font-weight:700; }
+  .wc-wok:hover { background:#D4F1DE; }
+  .wc-wcancel { border:1px solid #E5E7EB; background:#fff; color:#9AA3B2; }
+  .wc-wcancel:hover { border-color:#D1D5DB; color:var(--grey-600); }
+  .wc-wadd { border:1px dashed var(--orange-300); background:#FFF9F3; color:var(--orange-700); border-radius:6px;
+    padding:5px 12px; font-size:12px; cursor:pointer; font-weight:600; font-family:inherit; }
+  .wc-wadd:hover { background:var(--orange-50); border-color:var(--orange-500); }
+  .wc-empty { font-size:12px; color:var(--grey-400); padding:2px 0 8px; }
+  .wc-foot { flex:none; display:flex; align-items:center; justify-content:flex-end; gap:10px;
+    padding:13px 20px; border-top:1px solid var(--grey-200); background:#FAFBFC; }
+  .wc-msg { margin-right:auto; font-size:12px; color:var(--red); min-height:16px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-logo"><svg width="22" height="22" viewBox="0 0 32 32"><defs><linearGradient id="xrosLogG" x1="7" y1="5" x2="25" y2="27" gradientUnits="userSpaceOnUse"><stop offset=".06" stop-color="#F7CE22"/><stop offset=".5" stop-color="#F79A20"/><stop offset="1" stop-color="#EE6A1C"/></linearGradient></defs><path d="M26.1 15.8A11.2 11.2 0 1 1 19.9 6.9" fill="none" stroke="url(#xrosLogG)" stroke-width="4.2" stroke-linecap="round"/><path d="M19.8 7.2C20 4.4 21.9 2.6 24.7 2.7C24.7 5.6 22.8 7.4 19.8 7.2Z" fill="#3E9E45"/></svg></span>晓柚ROS</div>
+  <nav class="mainnav">
+    <a href="javascript:;">首页</a>
+    <a href="marketing-canvas-list.html">营销</a>
+    <a href="goods-edit.html" class="active">商城</a>
+    <a href="order-detail.html">订单</a>
+    <a href="member-lifecycle-ops.html">会员</a>
+    <a href="sales-lead.html">导购</a>
+    <a href="javascript:;">数据</a>
+    <a href="javascript:;">分账</a>
+    <a href="javascript:;">财务</a>
+    <a href="javascript:;">设置</a>
+  </nav>
+  <div class="topright">
+    <span>帮助中心</span>
+    <span>消息中心</span>
+    <span style="display:inline-flex;align-items:center;gap:6px;">
+      <span style="width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;">超</span>
+      超级管理员
+    </span>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="sidenav">
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4v10l8 4 8-4z"/><path d="M4 7l8 4 8-4"/><path d="M12 21V11"/></svg></span>商品管理</div>
+      <div class="nav-grid">
+        <div class="nav-item active">商品列表</div>
+        <div class="nav-item">规格属性</div>
+        <div class="nav-item">商品分组</div>
+        <div class="nav-item">品牌管理</div>
+        <div class="nav-item">商品标签</div>
+        <div class="nav-item">门店商品</div>
+        <div class="nav-item">保养信息</div>
+        <div class="nav-item">供应商管理</div>
+        <div class="nav-item">商品页模板</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.3"/><path d="M7.6 15.2l3.2-4.1 2.5 2.5 3.3-4.6"/></svg></span>个性装修</div>
+      <div class="nav-grid">
+        <div class="nav-item">地址大全</div>
+        <div class="nav-item">系统页面</div>
+        <div class="nav-item">小程序装修</div>
+        <div class="nav-item">微页面</div>
+        <div class="nav-item">图片管理</div>
+        <div class="nav-item">视频管理</div>
+        <div class="nav-item">会员圈内容</div>
+        <div class="nav-item">微信图文</div>
+        <div class="nav-item">协议管理</div>
+        <div class="nav-item">种草管理</div>
+        <div class="nav-item">素材管理</div>
+        <div class="nav-item">H5商城装修</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg></span>商城设置</div>
+      <div class="nav-grid">
+        <div class="nav-item">基础设置</div>
+        <div class="nav-item">服务保障</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div><div class="page-title">编辑商品</div>
+        <div class="page-desc">商品管理 / 商品列表 / 编辑商品　·　商品编码 SKU-2603-01</div>
+        <div class="chg-legend"><i></i>橙色虚线框为本页改动点，悬停角标查看「改前 → 改后」</div></div>
+    </div>
+
+    <div class="gt-tabs" id="gtTabs">
+      <div class="gt-tab on" data-t="base">基本信息</div>
+      <div class="gt-tab" data-t="sale">销售信息</div>
+      <div class="gt-tab" data-t="img">图文详情</div>
+      <div class="gt-tab" data-t="ship">配送信息</div>
+      <div class="gt-tab" data-t="other">其他信息</div>
+      <div class="gt-tab" data-t="split">商品分账</div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <!-- 商品C端名称 -->
+        <div class="form-row">
+          <div class="form-lab">商品C端名称</div>
+          <div class="form-ctl">
+            <input class="inp" id="geName" maxlength="100" value="2026春季 显瘦直筒牛仔裤">
+            <div class="form-hint">最多 100 字符<span class="counter"><span id="geNameLen">14</span>/100</span></div>
+          </div>
+        </div>
+        <!-- 商品描述 -->
+        <div class="form-row">
+          <div class="form-lab">商品描述</div>
+          <div class="form-ctl">
+            <textarea id="geDesc" placeholder="请输入商品描述">高腰显瘦，垂坠面料，四季可穿。</textarea>
+          </div>
+        </div>
+        <!-- 商品分组 -->
+        <div class="form-row">
+          <div class="form-lab"><span class="req">*</span>商品分组</div>
+          <div class="form-ctl">
+            <div class="grp-view">
+              <span class="grp-path">女装 &gt; 裤子 &gt; 短裤</span>
+              <a onclick="toast('打开「选择分组」弹窗（系统已有交互）')">选择分组</a>
+            </div>
+          </div>
+        </div>
+        <!-- 商品备注 -->
+        <div class="form-row">
+          <div class="form-lab">商品备注</div>
+          <div class="form-ctl">
+            <input class="inp" id="geMemo" value="" placeholder="请输入备注（仅后台可见）">
+          </div>
+        </div>
+        <!-- ===== 商品波段（新增字段，插在商品属性之前）：先选年份，再选具体波段 ===== -->
+        <div class="form-row chg-pt" id="geWaveRow">
+          <span class="chg-flag" data-tip="改动：商品波段选择改为两级 + 波段搜索下拉单选&#10;· 先选「年份」（只列已配置波段的年份）&#10;· 再选该年份下的「具体波段」：搜索下拉单选（可输入季节 / 波段名过滤，按季节分组，单选）&#10;未选年份时波段选择禁用；切换年份会清空已选波段">改动 · 先选年份再选波段</span>
+          <div class="form-lab">商品波段</div>
+          <div class="form-ctl">
+            <div class="wave-ctl">
+              <select class="wave-sel wave-year" id="geWaveYear"><option value="">选择年份</option></select>
+              <div class="ss wave-ss" id="ssWave"></div>
+              <input type="hidden" id="geWave" value="">
+              <a onclick="openWaveCfg()">配置波段</a>
+              <span class="wave-tag" id="geWaveTag" style="display:none"></span>
+            </div>
+            <div class="form-hint">非必填。取值来自「配置波段」中已维护的波段（一年一套：年 — 季节（春夏秋冬）— 波段，名称可自定义）；
+              年份默认当前年份（可切换），再从该年份下的波段中搜索选择（支持按季节 / 波段名过滤，单选，按季节分组）。选中的波段将作为营销画布商品分析「上新波段」的取值来源。</div>
+          </div>
+        </div>
+        <!-- 商品属性 -->
+        <div class="form-row">
+          <div class="form-lab">商品属性</div>
+          <div class="form-ctl" style="max-width:760px">
+            <div class="attr-panel">
+              <div class="attr-row">
+                <select class="attr-sel"><option value="">请选择</option><option>00</option><option>009977</option><option>883311</option><option>0099</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>00</option><option>009977</option><option>883311</option><option>0099</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>00</option><option>009977</option><option>883311</option><option>0099</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>00</option><option>009977</option><option>883311</option><option>0099</option></select>
+              </div>
+              <div class="attr-row">
+                <select class="attr-sel"><option value="">请选择</option><option>测试0910</option><option>不显示但筛选</option><option>测试属性yt</option><option>显示和筛选</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>测试0910</option><option>不显示但筛选</option><option>测试属性yt</option><option>显示和筛选</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>测试0910</option><option>不显示但筛选</option><option>测试属性yt</option><option>显示和筛选</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>测试0910</option><option>不显示但筛选</option><option>测试属性yt</option><option>显示和筛选</option></select>
+              </div>
+              <div class="attr-row">
+                <select class="attr-sel"><option value="">请选择</option><option>dwedwe</option><option>333311</option><option>你好1</option><option>gdsfvg s</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>dwedwe</option><option>333311</option><option>你好1</option><option>gdsfvg s</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>dwedwe</option><option>333311</option><option>你好1</option><option>gdsfvg s</option></select>
+                <select class="attr-sel"><option value="">请选择</option><option>dwedwe</option><option>333311</option><option>你好1</option><option>gdsfvg s</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div>
+        <button class="btn btn-default" onclick="toast('已取消本次编辑')">取消</button>
+        <button class="btn btn-primary" onclick="saveGoods()">保存</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 波段配置弹窗 ===== -->
+<div class="wc-mask" id="wcMask">
+  <div class="wc-box">
+    <div class="wc-head">
+      <div class="t">波段配置<span class="chg-flag inline" data-tip="新增：波段配置弹窗&#10;按「一年一套」维护：年 → 季节（春 / 夏 / 秋 / 冬）→ 波段名称（可自定义）&#10;商品编辑页「商品波段」与营销画布「上新波段」共用这份配置">新增 · 波段配置弹窗</span></div>
+      <span class="wc-close" onclick="closeWaveCfg()">✕</span>
+    </div>
+    <div class="wc-body">
+      <div class="wc-tip">一年一套波段规则：按 <b>年 — 季节（春 / 夏 / 秋 / 冬）— 波段</b> 三级配置，波段名称可自定义。</div>
+      <div class="wc-yrow chg-pt" id="wcYearRow">
+        <span class="chg-flag" data-tip="改动：年份改为搜索下拉管理与选择&#10;· 顶部不再平铺展示全部已配置年份，改为「年份」搜索下拉，默认展示当前年份（2026 年）&#10;· 点击「年份」下拉 → 展开可搜索的年份面板（2000 – 2099，可输入搜索，点未配置年份即新增）&#10;· 已配置年份：点击切换编辑、右侧 ✕ 可删除（二次确认）；未配置年份：点击即新增该年并切换编辑&#10;· 年份行新增【重复上一年】：点击把上一年已保存的波段配置直接带入当前年份（覆盖前二次确认）">改动 · 年份搜索下拉</span>
+        <span class="wc-ylab">年份</span>
+        <div class="wc-sel" id="wcYearSel">
+          <button type="button" class="wc-sel-btn" id="wcYearBtn">
+            <span id="wcYearTxt">2026 年</span><span class="wc-sel-caret">▾</span>
+          </button>
+          <div class="wc-ypanel">
+            <div class="wc-ysearch-wrap"><input class="wc-ysearch" id="wcYearSearch" placeholder="搜索年份（2000 – 2099）" autocomplete="off"/></div>
+            <div class="wc-yopts" id="wcYearOpts"></div>
+          </div>
+        </div>
+        <button type="button" class="wc-copy" id="wcCopyPrev" title="把上一年的波段配置带入当前年份">重复上一年</button>
+      </div>
+      <div class="wc-grid" id="wcGrid"></div>
+    </div>
+    <div class="wc-foot">
+      <div class="wc-msg" id="wcMsg"></div>
+      <button class="btn btn-default" onclick="closeWaveCfg()">取消</button>
+      <button class="btn btn-primary" onclick="saveWaveCfg()">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   波段配置（一年一套：年 — 季节(春夏秋冬) — 自定义波段名）
+   localStorage: xros_wave_cfg_v1
+   结构：{ "2026": { "春": ["早春","正春"], "夏": [...], "秋": [...], "冬": [...] }, ... }
+   商品编辑页「商品波段」与营销画布「上新波段」共用此配置。
+   ========================================================= */
+const WAVE_KEY = 'xros_wave_cfg_v1';
+const WAVE_SEASONS = ['春', '夏', '秋', '冬'];
+const WAVE_SEASON_COLOR = { '春': '#22C55E', '夏': '#F97316', '秋': '#D97706', '冬': '#3B82F6' };
+const WAVE_SEED = {
+  '2026': { '春': ['早春', '正春', '春末'], '夏': ['初夏', '盛夏', '夏末'], '秋': ['初秋', '正秋', '深秋'], '冬': ['初冬', '隆冬', '岁末'] }
+};
+function waveClone(o){ return JSON.parse(JSON.stringify(o)); }
+function waveLoad(){
+  try{
+    const v = JSON.parse(localStorage.getItem(WAVE_KEY) || 'null');
+    if(v && typeof v === 'object' && Object.keys(v).length) return v;
+  }catch(_){}
+  return waveClone(WAVE_SEED);
+}
+function waveSave(cfg){ localStorage.setItem(WAVE_KEY, JSON.stringify(cfg)); }
+
+/* ---------- 商品波段下拉：先选年份，再选该年份下的具体波段（按季节分组，取值来自配置） ---------- */
+/* r2.0.34：判断某年份是否已配置波段（四季中至少 1 个非空波段名） */
+function waveYearHasBands(y, cfg){
+  const c = (cfg || {})[y];
+  if(!c || typeof c !== 'object') return false;
+  return WAVE_SEASONS.some(s => (c[s] || []).some(w => String(w).trim()));
+}
+/* r2.0.34：仅返回已配置波段的年份（按年份升序） */
+function waveCfgYears(cfg){
+  return Object.keys(cfg || {}).filter(y => waveYearHasBands(y, cfg)).sort();
+}
+function renderWaveSel(){
+  const ySel = document.getElementById('geWaveYear');
+  const curY = ySel.value;
+  const cfg = waveLoad();
+  /* r2.0.34：年份下拉只展示已配置波段的年份（四季均为空的年份不列出） */
+  const years = waveCfgYears(cfg);
+  ySel.innerHTML = '<option value="">选择年份</option>' + years.map(y => '<option value="' + y + '">' + y + ' 年</option>').join('');
+  /* r2.0.27：默认展示当前年份（配置中存在该年份时）；否则保留已选年份 / 未选状态 */
+  const cy = String(new Date().getFullYear());
+  if(curY && years.indexOf(curY) > -1) ySel.value = curY;
+  else if(years.indexOf(cy) > -1) ySel.value = cy;
+  renderWaveOpts();
+}
+/* ---------- 商品波段选择：搜索下拉单选（r2.0.33，支持按季节 / 波段名过滤，单选） ---------- */
+const WAVE_DD_ICON = {
+  caret: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+  mag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.4 4.4"/></svg>'
+};
+const WAVE_DD = { open:false, kw:'', act:-1, list:[] };
+function waveDDInit(){
+  const host = document.getElementById('ssWave');
+  host.innerHTML = '<div class="ss-in"><span class="ss-txt"></span><span class="ss-arrow">' + WAVE_DD_ICON.caret + '</span></div>'
+    + '<div class="ss-pop"><div class="ss-search"><span class="ic">' + WAVE_DD_ICON.mag + '</span>'
+    + '<input type="text" placeholder="搜索季节 / 波段名" autocomplete="off"></div><div class="ss-list"></div></div>';
+  host.querySelector('.ss-in').addEventListener('click', e => { e.stopPropagation(); waveDDToggle(); });
+  const inp = host.querySelector('.ss-search input');
+  inp.addEventListener('input', () => { WAVE_DD.kw = inp.value; WAVE_DD.act = -1; waveDDRenderList(); });
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ e.preventDefault(); waveDDClose(); return; }
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      if(!WAVE_DD.list.length) return;
+      const n = WAVE_DD.list.length;
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      WAVE_DD.act = WAVE_DD.act < 0 ? (step > 0 ? 0 : n - 1) : (WAVE_DD.act + step + n) % n;
+      waveDDHighlight();
+      return;
+    }
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      const pick = WAVE_DD.act >= 0 ? WAVE_DD.list[WAVE_DD.act] : WAVE_DD.list[0];
+      if(pick) waveDDChoose(pick.v);
+    }
+  });
+  host.querySelector('.ss-list').addEventListener('click', e => {
+    const opt = e.target.closest ? e.target.closest('.ss-opt') : null;
+    if(!opt) return;
+    e.stopPropagation();
+    waveDDChoose(opt.dataset.o);
+  });
+  document.addEventListener('click', e => {
+    if(WAVE_DD.open && !host.contains(e.target)) waveDDClose();
+  });
+}
+function waveDDAll(){
+  const y = document.getElementById('geWaveYear').value;
+  const cfg = waveLoad();
+  const out = [];
+  if(!y) return out;
+  WAVE_SEASONS.forEach(s => {
+    ((cfg[y] || {})[s] || []).forEach(w => out.push({ v: y + '|' + s + '|' + w, s: s, w: w }));
+  });
+  return out;
+}
+function waveDDClose(){
+  const host = document.getElementById('ssWave');
+  if(!host) return;
+  WAVE_DD.open = false;
+  host.classList.remove('open');
+}
+function waveDDToggle(){
+  const host = document.getElementById('ssWave');
+  if(host.classList.contains('disabled')) return;
+  if(WAVE_DD.open){ waveDDClose(); return; }
+  const inp = host.querySelector('.ss-search input');
+  WAVE_DD.open = true;
+  WAVE_DD.kw = '';
+  WAVE_DD.act = -1;
+  if(inp) inp.value = '';
+  host.classList.add('open');
+  waveDDRenderList();
+  if(inp){ try{ inp.focus(); }catch(_){} }
+}
+function waveDDChoose(v){
+  const inp = document.getElementById('geWave');
+  inp.value = v || '';
+  waveDDClose();
+  renderWaveOpts();
+  inp.dispatchEvent(new Event('change'));
+}
+function renderWaveOpts(){
+  const host = document.getElementById('ssWave');
+  const y = document.getElementById('geWaveYear').value;
+  const inp = document.getElementById('geWave');
+  if(!y) inp.value = '';
+  else if(inp.value && !waveDDAll().some(o => o.v === inp.value)) inp.value = '';
+  host.classList.toggle('disabled', !y);
+  if(!y) waveDDClose();
+  waveDDRenderText();
+  if(WAVE_DD.open) waveDDRenderList();
+  syncWaveTag();
+}
+function waveDDRenderText(){
+  const host = document.getElementById('ssWave');
+  const txt = host.querySelector('.ss-txt');
+  if(!txt) return;
+  const y = document.getElementById('geWaveYear').value;
+  const v = document.getElementById('geWave').value;
+  if(!y){ txt.className = 'ss-txt'; txt.textContent = '请先选择年份'; return; }
+  if(v){
+    const p = v.split('|');
+    txt.className = 'ss-txt has';
+    txt.textContent = p[1] + ' · ' + p[2];
+  } else {
+    txt.className = 'ss-txt';
+    txt.textContent = '请选择波段';
+  }
+}
+function waveDDRenderList(){
+  const host = document.getElementById('ssWave');
+  const listEl = host.querySelector('.ss-list');
+  if(!listEl) return;
+  const kw = WAVE_DD.kw.trim();
+  const raw = waveDDAll();
+  const all = kw ? raw.filter(o => (o.s + '季').indexOf(kw) > -1 || o.s.indexOf(kw) > -1 || o.w.indexOf(kw) > -1 || (o.s + ' · ' + o.w).indexOf(kw) > -1) : raw;
+  WAVE_DD.list = all;
+  if(WAVE_DD.act >= all.length) WAVE_DD.act = all.length - 1;
+  if(!all.length){
+    listEl.innerHTML = '<div class="ss-empty">' + (raw.length ? '无匹配的波段' : '该年份暂无可选波段') + '</div>';
+    return;
+  }
+  const cur = document.getElementById('geWave').value;
+  let html = '', lastS = '';
+  all.forEach((o, idx) => {
+    if(o.s !== lastS){
+      lastS = o.s;
+      html += '<div class="ss-sec"><span class="dot" style="background:' + (WAVE_SEASON_COLOR[o.s] || '#A6ADBB') + '"></span>' + o.s + '季</div>';
+    }
+    html += '<div class="ss-opt' + (o.v === cur ? ' on' : '') + (idx === WAVE_DD.act ? ' act' : '') + '" data-o="' + o.v + '">'
+      + '<span class="ck"></span><span>' + o.w + '</span></div>';
+  });
+  listEl.innerHTML = html;
+}
+function waveDDHighlight(){
+  const listEl = document.querySelector('#ssWave .ss-list');
+  if(!listEl) return;
+  const opts = listEl.querySelectorAll('.ss-opt');
+  for(let i = 0; i < opts.length; i++){
+    const on = i === WAVE_DD.act;
+    opts[i].classList.toggle('act', on);
+    if(on && opts[i].scrollIntoView) opts[i].scrollIntoView({ block:'nearest' });
+  }
+}
+function syncWaveTag(){
+  const sel = document.getElementById('geWave');
+  const tag = document.getElementById('geWaveTag');
+  if(!sel.value){ tag.style.display = 'none'; tag.textContent = ''; return; }
+  const p = sel.value.split('|');
+  tag.style.display = 'inline-flex';
+  tag.textContent = '已选：' + p[0] + ' · ' + p[1] + ' · ' + p[2];
+}
+
+/* ---------- 波段配置弹窗（年份：搜索下拉管理 / 新增，范围 2000 – 2099，默认当前年份） ---------- */
+const WAVE_YEAR_MIN = 2000, WAVE_YEAR_MAX = 2099;
+let WC_CFG = null;      /* 弹窗内的工作副本（仅保存已确认/已保存的波段） */
+let WC_ROWS = null;     /* 行状态：{ y: { s: [{name, orig, editing, isNew}] } } */
+let WC_YEAR = '';       /* 当前编辑的年份 */
+let WC_YP_OPEN = false; /* 年份搜索面板是否展开 */
+let WC_YP_LIST = [];    /* 当前过滤后的年份选项 */
+function wcCurYear(){ return String(new Date().getFullYear()); }
+function wcBlankYear(){ return { '春': [], '夏': [], '秋': [], '冬': [] }; }
+function wcRowsFromCfg(y){
+  const src = WC_CFG[y] || {};
+  const out = {};
+  WAVE_SEASONS.forEach(s => {
+    out[s] = (src[s] || []).map(w => ({ name: String(w), orig: String(w), editing: false, isNew: false }));
+  });
+  return out;
+}
+function wcCfgCount(y){
+  const r = WC_ROWS && WC_ROWS[y];
+  if(!r) return 0;
+  return WAVE_SEASONS.reduce((n, s) => n + (r[s] || []).filter(x => !x.editing).length, 0);
+}
+/* 把某年某季的行写回 WC_CFG（只写已确认的行；编辑中的草稿不计入） */
+function wcSyncCfg(y, s){
+  if(!WC_CFG[y]) WC_CFG[y] = wcBlankYear();
+  WC_CFG[y][s] = ((WC_ROWS[y] || {})[s] || []).filter(x => !x.editing).map(x => x.name.trim());
+}
+function openWaveCfg(){
+  WC_CFG = waveLoad();
+  const cy = wcCurYear();
+  if(!WC_CFG[cy] || typeof WC_CFG[cy] !== 'object') WC_CFG[cy] = wcBlankYear();
+  WC_ROWS = {};
+  Object.keys(WC_CFG).forEach(y => { WC_ROWS[y] = wcRowsFromCfg(y); });
+  WC_YEAR = cy;  /* 默认展示当前年份 */
+  document.getElementById('wcYearSel').classList.remove('open');
+  WC_YP_OPEN = false;
+  document.getElementById('wcMsg').textContent = '';
+  renderWaveCfg();
+  document.getElementById('wcMask').classList.add('show');
+}
+function closeWaveCfg(){
+  wcClosePanel();
+  document.getElementById('wcMask').classList.remove('show');
+}
+function renderWaveCfg(){
+  /* 顶部「年份」搜索下拉：显示当前编辑年份（默认当前年份） */
+  document.getElementById('wcYearTxt').textContent = WC_YEAR + ' 年';
+  const cpBtn = document.getElementById('wcCopyPrev');
+  if(cpBtn) cpBtn.title = '带入上一年（' + (Number(WC_YEAR) - 1) + ' 年）已保存的波段配置到 ' + WC_YEAR + ' 年';
+  if(WC_YP_OPEN) renderWcYearOpts();
+
+  /* 四季波段编辑区（已保存：只读展示 + 编辑/删除；新增或编辑中：输入框 + 确认/取消） */
+  const rows = WC_ROWS[WC_YEAR] || (WC_ROWS[WC_YEAR] = wcRowsFromCfg(WC_YEAR));
+  document.getElementById('wcGrid').innerHTML = WAVE_SEASONS.map(s => {
+    const wl = rows[s] || [];
+    return '<div class="wc-season"><div class="st"><span class="sd" style="background:' + WAVE_SEASON_COLOR[s] + '"></span>' + s + '季波段</div>'
+      + (wl.length ? wl.map((r, i) => {
+          if(r.editing){
+            return '<div class="wc-wrow is-edit"><input class="wc-win" data-s="' + s + '" data-i="' + i + '" value="' + String(r.name).replace(/"/g, '&quot;') + '" placeholder="请输入波段名称" maxlength="15" autocomplete="off"/>'
+              + '<button type="button" class="wc-wok" data-s="' + s + '" data-i="' + i + '" title="确认保存（Enter）">✓</button>'
+              + '<button type="button" class="wc-wcancel" data-s="' + s + '" data-i="' + i + '" title="取消（Esc）">✕</button></div>';
+          }
+          return '<div class="wc-wrow"><span class="wc-wname" title="' + String(r.name).replace(/"/g, '&quot;') + '">' + String(r.name) + '</span>'
+            + '<button type="button" class="wc-wedit" data-s="' + s + '" data-i="' + i + '" title="编辑波段名称">✎</button>'
+            + '<button type="button" class="wc-wdel" data-s="' + s + '" data-i="' + i + '" title="删除该波段">✕</button></div>';
+        }).join('')
+        : '<div class="wc-empty">暂未配置波段</div>')
+      + '<button type="button" class="wc-wadd" data-s="' + s + '">+ 添加波段</button></div>';
+  }).join('');
+}
+function renderWcYearOpts(){
+  const q = (document.getElementById('wcYearSearch').value || '').trim();
+  const cy = wcCurYear();
+  const all = [];
+  for(let y = WAVE_YEAR_MIN; y <= WAVE_YEAR_MAX; y++) all.push(String(y));
+  /* r2.0.27：当前年份置顶；其余按年份升序展示（不再把已配置年份整体置顶）；输入关键词按包含过滤 */
+  const sorted = all.sort((a, b) => {
+    if(a === cy && b !== cy) return -1;
+    if(b === cy && a !== cy) return 1;
+    return Number(a) - Number(b);
+  });
+  const list = sorted.filter(y => !q || y.indexOf(q) > -1);
+  WC_YP_LIST = list;
+  const box = document.getElementById('wcYearOpts');
+  if(!list.length){ box.innerHTML = '<div class="wc-yempty">未找到匹配的年份（可选范围 2000 – 2099）</div>'; return; }
+  const cfgN = Object.keys(WC_CFG).length;
+  box.innerHTML = list.map(y => {
+    const cfg = !!WC_CFG[y], cnt = cfg ? wcCfgCount(y) : 0;
+    const status = cfg
+      ? (y === cy ? '当前年份 · 已配置 ' + cnt + ' 个波段' : '已配置 · ' + cnt + ' 个波段')
+      : '未配置 · 点击新增';
+    return '<div class="wc-yopt' + (cfg ? ' cfg' : '') + (y === WC_YEAR ? ' on' : '') + '" data-y="' + y + '">'
+      + '<span class="yn">' + y + ' 年</span><span class="ys">' + status + '</span>'
+      + (cfg && cfgN > 1 ? '<span class="yx" data-ydel="' + y + '" title="删除该年份配置">✕</span>' : '')
+      + '</div>';
+  }).join('');
+}
+function wcOpenPanel(focusSearch){
+  WC_YP_OPEN = true;
+  document.getElementById('wcYearSel').classList.add('open');
+  const inp = document.getElementById('wcYearSearch');
+  inp.value = '';
+  renderWcYearOpts();
+  const cur = document.querySelector('#wcYearOpts .wc-yopt.on');
+  if(cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+  if(focusSearch) setTimeout(() => inp.focus(), 0);
+}
+function wcClosePanel(){
+  WC_YP_OPEN = false;
+  document.getElementById('wcYearSel').classList.remove('open');
+  const inp = document.getElementById('wcYearSearch');
+  if(inp) inp.value = '';
+}
+function wcPickYear(y){
+  if(!WC_CFG[y]){
+    WC_CFG[y] = wcBlankYear();
+    if(!WC_ROWS[y]) WC_ROWS[y] = wcRowsFromCfg(y);
+    WC_YEAR = y;
+    wcClosePanel();
+    renderWaveCfg();
+    toast('已新增 ' + y + ' 年，请为各季节配置波段');
+    return;
+  }
+  WC_YEAR = y;
+  wcClosePanel();
+  renderWaveCfg();
+}
+/* 2.0 规则（3-1）：商品按不可变 wave_id 绑定波段；被商品绑定的波段禁止硬删（不设停用态），未被绑定的波段允许直接硬删 */
+const WAVE_DEMO_BOUND = {
+  '2026|春|早春': 12,
+  '2026|秋|初秋': 8,
+  '2026|冬|初冬': 5,
+};
+function wcBoundCount(y, s, nm){
+  const key = y + '|' + s + '|' + nm;
+  let cnt = WAVE_DEMO_BOUND[key] || 0;
+  const curSel = (document.getElementById('geWave') || {}).value || '';
+  if(curSel === key) cnt = Math.max(cnt, 1);
+  return cnt;
+}
+function wcDelYear(y){
+  const msg = document.getElementById('wcMsg');
+  if(Object.keys(WC_CFG).length <= 1){ msg.textContent = '至少保留 1 个年份的配置'; return; }
+  const boundList = [];
+  WAVE_SEASONS.forEach(s => {
+    ((WC_CFG[y] || {})[s] || []).forEach(nm => {
+      const n = wcBoundCount(y, s, nm);
+      if(n > 0) boundList.push(s + '·' + nm + '（' + n + ' 款）');
+    });
+  });
+  if(boundList.length){
+    const tip = '禁止删除 ' + y + ' 年：以下波段已被商品绑定：' + boundList.join('、') + '（已绑定波段禁止硬删，不提供停用态；仅未绑定商品的波段允许删除）';
+    msg.textContent = tip;
+    alert(tip);
+    return;
+  }
+  if(!confirm('该年份下暂无商品绑定，确定永久删除 ' + y + ' 年的全部波段配置？')) return;
+  delete WC_CFG[y];
+  delete WC_ROWS[y];
+  if(WC_YEAR === y){
+    const ys = Object.keys(WC_CFG).sort();
+    WC_YEAR = ys.indexOf(wcCurYear()) > -1 ? wcCurYear() : ys[ys.length - 1];
+  }
+  waveSave(WC_CFG);
+  renderWaveCfg();
+  renderWaveSel();
+}
+/* r2.0.34：重复上一年——把上一年（当前编辑年份 - 1）已保存的波段配置直接带入当前年份 */
+function wcCopyPrevYear(){
+  const msg = document.getElementById('wcMsg');
+  msg.textContent = '';
+  const cur = String(WC_YEAR);
+  /* 当前年份存在未确认的编辑行时先拦截 */
+  for(const s of WAVE_SEASONS){
+    if(((WC_ROWS[cur] || {})[s] || []).some(r => r.editing)){
+      msg.textContent = cur + ' 年 · ' + s + '季存在未确认的波段，请先确认或取消后再重复上一年';
+      return;
+    }
+  }
+  const prev = String(Number(cur) - 1);
+  if(Number(prev) < WAVE_YEAR_MIN){
+    msg.textContent = '上一年（' + prev + ' 年）不在可选年份范围（' + WAVE_YEAR_MIN + ' – ' + WAVE_YEAR_MAX + '），无法重复';
+    return;
+  }
+  if(!WC_CFG[prev] || wcCfgCount(prev) === 0){
+    msg.textContent = '上一年（' + prev + ' 年）尚未配置波段，无法重复上一年';
+    return;
+  }
+  const curN = wcCfgCount(cur);
+  if(curN > 0 && !confirm('确定用 ' + prev + ' 年的波段配置覆盖 ' + cur + ' 年？\n当前 ' + cur + ' 年已配置 ' + curN + ' 个波段，将被全部替换。')) return;
+  const src = WC_CFG[prev];
+  const clone = {};
+  WAVE_SEASONS.forEach(s => {
+    clone[s] = (src[s] || []).map(w => String(w).trim()).filter(w => w);
+  });
+  WC_CFG[cur] = clone;
+  WC_ROWS[cur] = wcRowsFromCfg(cur);
+  waveSave(WC_CFG);
+  renderWaveCfg();
+  renderWaveSel();
+  toast('已带入 ' + prev + ' 年的波段配置（共 ' + wcCfgCount(cur) + ' 个波段）');
+}
+document.getElementById('wcCopyPrev').addEventListener('click', e => { e.stopPropagation(); wcCopyPrevYear(); });
+/* 年份下拉：展开可搜索年份面板（2000 – 2099，选年份即新增或切换） */
+document.getElementById('wcYearBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  if(WC_YP_OPEN) wcClosePanel(); else wcOpenPanel(true);
+});
+document.getElementById('wcYearSearch').addEventListener('input', renderWcYearOpts);
+document.getElementById('wcYearSearch').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    const v = (e.target.value || '').trim();
+    if(/^\d{4}$/.test(v) && Number(v) >= WAVE_YEAR_MIN && Number(v) <= WAVE_YEAR_MAX){ wcPickYear(v); return; }
+    if(WC_YP_LIST.length) wcPickYear(WC_YP_LIST[0]);
+  } else if(e.key === 'Escape'){ wcClosePanel(); }
+});
+document.getElementById('wcYearOpts').addEventListener('click', e => {
+  const del = e.target.closest ? e.target.closest('[data-ydel]') : null;
+  if(del){
+    e.stopPropagation();
+    wcDelYear(del.dataset.ydel);
+    return;
+  }
+  const opt = e.target.closest ? e.target.closest('.wc-yopt') : null;
+  if(opt && opt.dataset.y) wcPickYear(opt.dataset.y);
+});
+document.addEventListener('click', e => {
+  if(!WC_YP_OPEN) return;
+  if(e.target.closest && e.target.closest('#wcYearSel')) return;
+  wcClosePanel();
+});
+
+/* ---------- 波段行：新增 / 编辑需确认保存（按不可变 wave_id 保留绑定），删除区分已绑定/未绑定 ---------- */
+function wcRow(s, i){ return ((WC_ROWS[WC_YEAR] || {})[s] || [])[i]; }
+function wcFocusRow(s, i){
+  const inp = document.querySelector('.wc-win[data-s="' + s + '"][data-i="' + i + '"]');
+  if(inp){ inp.focus(); inp.select(); }
+}
+function wcCommitRow(s, i){
+  const row = wcRow(s, i);
+  const msg = document.getElementById('wcMsg');
+  msg.textContent = '';
+  if(!row) return;
+  const v = String(row.name || '').trim();
+  const list = (WC_ROWS[WC_YEAR] || {})[s] || [];
+  if(!v){ msg.textContent = s + '季存在未填写的波段名称，请补全或删除'; return; }
+  const vlen = Array.from(v).length;
+  if(vlen > 15){ msg.textContent = '波段名称最多 15 个字（当前 ' + vlen + ' 个字），请精简'; return; }
+  if(list.some((r, idx) => idx !== i && !r.editing && r.name.trim() === v)){ msg.textContent = s + '季已存在同名波段「' + v + '」，请修改'; return; }
+  if(list.some((r, idx) => idx !== i && r.editing && r.name.trim() === v)){ msg.textContent = s + '季已存在同名波段「' + v + '」，请修改'; return; }
+  row.name = v; row.orig = v; row.editing = false; row.isNew = false;
+  wcSyncCfg(WC_YEAR, s);
+  waveSave(WC_CFG);
+  renderWaveCfg();
+  renderWaveSel();
+  toast('✓ 已保存波段「' + v + '」（wave_id 绑定关系保持不变）');
+  setTimeout(() => { const m = document.getElementById('wcMsg'); if(m) m.textContent = ''; }, 1800);
+}
+function wcCancelRow(s, i){
+  const list = (WC_ROWS[WC_YEAR] || {})[s] || [];
+  const row = list[i];
+  if(!row) return;
+  if(row.isNew){ list.splice(i, 1); }
+  else { row.name = row.orig; row.editing = false; }
+  document.getElementById('wcMsg').textContent = '';
+  renderWaveCfg();
+}
+function wcStartEdit(s, i){
+  const row = wcRow(s, i);
+  if(!row) return;
+  row.orig = row.name;
+  row.editing = true;
+  renderWaveCfg();
+  wcFocusRow(s, i);
+}
+function wcConfirmDelete(s, i){
+  const list = (WC_ROWS[WC_YEAR] || {})[s] || [];
+  const row = list[i];
+  if(!row) return;
+  const nm = row.name;
+  const msg = document.getElementById('wcMsg');
+  const boundN = wcBoundCount(WC_YEAR, s, nm);
+  if(boundN > 0){
+    const tip = '波段「' + WC_YEAR + ' ' + s + ' · ' + nm + '」已被 ' + boundN + ' 款商品绑定，禁止删除（不提供停用态）。如需调整展示名称，请点 ✎ 编辑改名，改名不影响已有绑定关系。';
+    msg.textContent = tip;
+    alert(tip);
+    return;
+  }
+  if(!confirm('波段「' + nm + '」当前未被任何商品绑定，确定永久删除？')) return;
+  list.splice(i, 1);
+  wcSyncCfg(WC_YEAR, s);
+  waveSave(WC_CFG);
+  renderWaveCfg();
+  renderWaveSel();
+  toast('已永久删除未绑定波段「' + nm + '」');
+}
+document.getElementById('wcGrid').addEventListener('click', e => {
+  const t = e.target;
+  if(t.classList && t.classList.contains('wc-wadd')){
+    const s = t.dataset.s;
+    if(!WC_ROWS[WC_YEAR]) WC_ROWS[WC_YEAR] = wcRowsFromCfg(WC_YEAR);
+    WC_ROWS[WC_YEAR][s] = WC_ROWS[WC_YEAR][s] || [];
+    WC_ROWS[WC_YEAR][s].push({ name:'', orig:'', editing:true, isNew:true });
+    document.getElementById('wcMsg').textContent = '';
+    renderWaveCfg();
+    const inputs = document.querySelectorAll('.wc-win[data-s="' + s + '"]');
+    if(inputs.length) inputs[inputs.length - 1].focus();
+    return;
+  }
+  if(t.classList && t.classList.contains('wc-wedit')){ wcStartEdit(t.dataset.s, Number(t.dataset.i)); return; }
+  if(t.classList && t.classList.contains('wc-wok')){ wcCommitRow(t.dataset.s, Number(t.dataset.i)); return; }
+  if(t.classList && t.classList.contains('wc-wcancel')){
+    const s = t.dataset.s, i = Number(t.dataset.i), row = wcRow(s, i);
+    if(row && !row.isNew){ wcStartEditCancel(s, i); } else { wcCancelRow(s, i); }
+    return;
+  }
+  if(t.classList && t.classList.contains('wc-wdel')){ wcConfirmDelete(t.dataset.s, Number(t.dataset.i)); return; }
+});
+function wcStartEditCancel(s, i){
+  const row = wcRow(s, i);
+  if(!row) return;
+  row.name = row.orig; row.editing = false;
+  renderWaveCfg();
+}
+document.getElementById('wcGrid').addEventListener('input', e => {
+  const t = e.target;
+  if(t.classList && t.classList.contains('wc-win')){
+    const row = wcRow(t.dataset.s, Number(t.dataset.i));
+    if(row) row.name = t.value;
+    const m = document.getElementById('wcMsg');
+    if(m && m.textContent) m.textContent = '';
+  }
+});
+document.getElementById('wcGrid').addEventListener('keydown', e => {
+  const t = e.target;
+  if(!(t.classList && t.classList.contains('wc-win'))) return;
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    wcCommitRow(t.dataset.s, Number(t.dataset.i));
+  } else if(e.key === 'Escape'){
+    e.preventDefault();
+    const row = wcRow(t.dataset.s, Number(t.dataset.i));
+    if(row && !row.isNew){ wcStartEditCancel(t.dataset.s, Number(t.dataset.i)); } else { wcCancelRow(t.dataset.s, Number(t.dataset.i)); }
+  }
+});
+function saveWaveCfg(){
+  /* 校验：不得存在未确认的新增 / 编辑行；波段名去首尾空格、同一季节内不重名、空名提示 */
+  const msg = document.getElementById('wcMsg');
+  for(const y of Object.keys(WC_ROWS || {})){
+    for(const s of WAVE_SEASONS){
+      if((WC_ROWS[y][s] || []).some(r => r.editing)){
+        WC_YEAR = y;
+        renderWaveCfg();
+        msg.textContent = y + ' · ' + s + ' 存在未确认的波段（请输入名称后点 ✓ 确认，或点 ✕ 取消）';
+        return;
+      }
+    }
+  }
+  for(const y of Object.keys(WC_ROWS || {})){
+    if(!WC_CFG[y]) WC_CFG[y] = wcBlankYear();
+    for(const s of WAVE_SEASONS){
+      const wl = (WC_ROWS[y][s] || []).map(r => String(r.name).trim());
+      WC_CFG[y][s] = wl;
+      if(wl.some(w => !w)){ msg.textContent = y + ' · ' + s + ' 存在未填写的波段名称，请补全或删除'; return; }
+      if(wl.some(w => Array.from(w).length > 15)){ msg.textContent = y + ' · ' + s + ' 存在超过 15 个字的波段名称，请修改'; return; }
+      if(new Set(wl).size !== wl.length){ msg.textContent = y + ' · ' + s + ' 存在重复的波段名称，请修改'; return; }
+    }
+  }
+  waveSave(WC_CFG);
+  renderWaveSel();
+  closeWaveCfg();
+  toast('✓ 波段配置已保存（一年一套：年 — 季节 — 波段）');
+}
+
+/* ---------- 其它页面交互 ---------- */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function saveGoods(){
+  const wv = document.getElementById('geWave').value;
+  const wy = document.getElementById('geWaveYear').value;
+  const wtxt = wv ? wv.split('|')[2] : (wy ? (wy + ' 年 · 未选择波段') : '未选择');
+  toast('✓ 商品已保存（商品波段：' + wtxt + '）');
+}
+document.getElementById('geName').addEventListener('input', e => {
+  document.getElementById('geNameLen').textContent = e.target.value.length;
+});
+document.getElementById('geWave').addEventListener('change', syncWaveTag);
+document.getElementById('geWaveYear').addEventListener('change', () => {
+  document.getElementById('geWave').value = '';
+  waveDDClose();
+  renderWaveOpts();
+});
+document.querySelectorAll('#gtTabs .gt-tab').forEach(tb => {
+  tb.addEventListener('click', () => {
+    if(tb.dataset.t === 'base') return;
+    toast('原型聚焦「基本信息」页签（含商品波段），其余页签保持系统现状');
+  });
+});
+document.querySelectorAll('.attr-sel').forEach(sl => {
+  sl.addEventListener('change', () => sl.classList.toggle('set', !!sl.value));
+});
+
+/* 初始化 */
+waveDDInit();
+renderWaveSel();
+</script>
+<!-- C2_MARKS_BEGIN 2.0 改动点虚线标示（原型展示用，勿手改） -->
+<script>
+window.CHG_MARKS = [
+  {
+    "sel": "#geWaveYear",
+    "label": "新增 · 商品波段（两级联动）",
+    "tip": "改前（1.0）：商品基本信息无「商品波段」字段，营销分析只能按粗颗粒度上货季节统计\n改后（2.0）：新增「商品波段」字段，先选年份（仅列已配波段年份）再搜索单选该年季节·波段；后端按不可变 wave_id 绑定，改名不影响已绑定商品"
+  },
+  {
+    "sel": "#wcCopyPrev",
+    "label": "新增 · 重复上一年",
+    "tip": "2.0 新增：在「配置波段」弹窗内支持一键复制上一年波段结构至当前年份；被商品绑定的波段禁止硬删（不提供停用态），未绑定波段可直接硬删"
+  }
+];
+</script>
+<script src="chg-marks.js"></script>
+<!-- C2_MARKS_END -->
+<!-- PD_BEGIN 产品说明 / 页面改动（build 脚本生成，勿手改） -->
+<style>
+.pd-fab{position:fixed;right:22px;bottom:22px;z-index:12900;height:38px;padding:0 14px 0 12px;
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E6E8EC;border-radius:19px;
+  box-shadow:0 6px 18px rgba(17,24,39,.14);cursor:pointer;transition:all .18s;user-select:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:12.5px;line-height:1;color:#4B5563}
+.pd-fab:hover{border-color:#FD9026;color:#B45309;box-shadow:0 6px 20px rgba(253,144,38,.22)}
+.pd-fab i{width:7px;height:7px;border-radius:50%;background:#FD9026;display:block;box-shadow:0 0 0 3px rgba(253,144,38,.14)}
+.pd-fab .ct{font-size:10.5px;color:#B45309;background:#FFF4E5;border:1px solid #F8C988;border-radius:9px;
+  padding:1px 5px;line-height:1;margin-left:1px}
+.pd-fab.on{border-color:#FD9026;background:#FFF9F3}
+.pd-fab{cursor:grab;touch-action:none;transition:border-color .18s,color .18s,box-shadow .18s,background .18s}
+.pd-fab.dragging{cursor:grabbing;transition:none;box-shadow:0 8px 22px rgba(17,24,39,.22)}
+.pd-mask{position:fixed;inset:0;background:rgba(17,24,39,.26);z-index:12990;opacity:0;pointer-events:none;
+  transition:opacity .22s}
+.pd-mask.on{opacity:1;pointer-events:auto}
+.pd-dw{position:fixed;top:0;right:0;bottom:0;width:468px;max-width:94vw;background:#fff;z-index:13000;
+  border-radius:12px 0 0 12px;box-shadow:-10px 0 36px rgba(17,24,39,.16);transform:translateX(102%);
+  transition:transform .26s cubic-bezier(.32,.72,.28,1);display:flex;flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:13px;line-height:1.65;color:#1F2937;text-align:left}
+.pd-dw.on{transform:none}
+.pd-hd{padding:17px 20px 13px;border-bottom:1px solid #F0F1F3;display:flex;align-items:flex-start;gap:10px}
+.pd-h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.pd-sub{margin-top:4px;font-size:11.5px;color:#9CA3AF}
+.pd-x{margin-left:auto;flex:none;width:28px;height:28px;border:0;background:#F5F6F8;border-radius:7px;
+  color:#6B7280;cursor:pointer;font-size:13px;line-height:1;font-family:inherit}
+.pd-x:hover{background:#EDEFF2;color:#1F2937}
+.pd-tabs{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid #F0F1F3;flex:none}
+.pd-tab{position:relative;border:0;background:0;padding:11px 0;font-size:13px;color:#6B7280;cursor:pointer;
+  display:flex;align-items:center;gap:6px;font-family:inherit}
+.pd-tab.on{color:#B45309;font-weight:600}
+.pd-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#FD9026;border-radius:2px}
+.pd-tab .c{font-size:11px;color:#9CA3AF;background:#F5F6F8;border-radius:8px;padding:0 5px;line-height:15px}
+.pd-tab.on .c{color:#B45309;background:#FFF4E5}
+.pd-bd{flex:1;overflow-y:auto;padding:14px 20px 24px;overscroll-behavior:contain}
+.pd-bd::-webkit-scrollbar{width:6px}
+.pd-bd::-webkit-scrollbar-thumb{background:#E3E5E8;border-radius:3px}
+.pd-tip{font-size:11.5px;color:#9CA3AF;line-height:1.7;margin-bottom:10px}
+.pd-r{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #F2F3F5;align-items:flex-start}
+.pd-r:last-child{border-bottom:0;padding-bottom:2px}
+.pd-no{flex:none;width:28px;text-align:right;font-family:ui-monospace,Menlo,monospace;
+  font-size:11.5px;line-height:1.85;color:#C3C7CE}
+.pd-rt{font-size:12.5px;color:#374151;line-height:1.75}
+.pdk{display:inline-block;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:3px;
+  margin-right:6px;vertical-align:1px;white-space:nowrap;font-weight:400}
+.pdk-add{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-later{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.pdk-ui{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-rule{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-fix{background:#FEF2F2;color:#B91C1C;border:1px solid #FBD5D5}
+.pdk-doc{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
+.pdk-data{background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE}
+.pd-v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 9px}
+.pd-v:first-child{margin-top:2px}
+.pd-v .v{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:600;color:#B45309;
+  background:#FFF4E5;padding:4px 7px;border-radius:5px;line-height:1}
+.pd-v .d{font-size:11px;color:#9CA3AF;font-family:ui-monospace,Menlo,monospace}
+.pd-v .t{font-size:12px;color:#4B5563;font-weight:600;width:100%;line-height:1.6}
+.pd-c{background:#FAFBFC;border:1px solid #F0F1F3;border-radius:8px;padding:11px 12px;margin-bottom:9px}
+.pd-co{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;margin-bottom:7px;
+  display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-l{display:flex;gap:7px;font-size:12px;line-height:1.72;color:#4B5563;margin-top:3px}
+.pd-l b{flex:none;width:36px;color:#9CA3AF;font-weight:400}
+.pd-l.af{color:#166534}
+.pd-l.af b{color:#15803D}
+.pd-l.wh{color:#6B7280}
+.pd-ft{display:flex;gap:9px;padding:12px 20px;border-top:1px solid #F0F1F3;background:#FCFCFD;flex:none}
+.pd-ft a{flex:1;text-align:center;font-size:12px;color:#B45309;background:#fff;border:1px solid #F1E4D6;
+  border-radius:6px;padding:7px 0;text-decoration:none}
+.pd-ft a:hover{border-color:#FD9026;background:#FFF9F3}
+.pd-empty{font-size:12.5px;color:#9CA3AF;padding:34px 0;text-align:center}
+.pd-g{border:1px solid #F0F1F3;border-radius:8px;padding:10px 12px;margin-bottom:9px;background:#fff}
+.pd-gt{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-gs{font-size:11.5px;color:#9CA3AF;line-height:1.6;margin-top:3px}
+.pd-gl{margin:7px 0 0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-gl li{margin-bottom:3px}
+.pd-gtest{margin-top:8px;padding:6px 8px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;font-size:11.5px;color:#166534;line-height:1.65}
+.pd-gtest b{color:#15803D;margin-right:4px}
+.pd-spec{margin-top:9px;border-top:1px dashed #F1E4D6;padding-top:9px}
+.pd-spech{font-size:11.5px;font-weight:600;color:#B45309;line-height:1.5;margin-bottom:7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pd-spech span{font-weight:400;font-size:10.5px;color:#9CA3AF}
+.pd-sp{margin-bottom:9px}
+.pd-sp:last-child{margin-bottom:0}
+.pd-sph{font-size:12px;font-weight:600;color:#374151;line-height:1.55;margin-bottom:3px;padding-left:7px;border-left:2px solid #FD9026}
+.pd-spl{margin:0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-spl li{margin-bottom:3px}
+@media (max-width:760px){.pd-fab{right:14px;bottom:14px}}
+</style>
+<div class="pd-fab" id="pdFab" role="button" tabindex="0" aria-label="打开产品说明"><i></i><span>产品说明</span><span class="ct" id="pdFabCt">0</span></div>
+<div class="pd-mask" id="pdMask"></div>
+<aside class="pd-dw" id="pdDw" role="dialog" aria-modal="false" aria-label="产品说明与页面改动">
+  <div class="pd-hd">
+    <div><div class="pd-h1">产品说明（营销画布 2.0）</div><div class="pd-sub" id="pdSub"></div></div>
+    <button class="pd-x" id="pdX" aria-label="关闭">&#10005;</button>
+  </div>
+  <div class="pd-tabs">
+    <button class="pd-tab on" data-t="pchg">本页改动<span class="c" id="pdC3">0</span></button>
+    <button class="pd-tab" data-t="rule">本页规则<span class="c" id="pdC1">0</span></button>
+    <button class="pd-tab" data-t="chg">1.0→2.0 台账<span class="c" id="pdC2">0</span></button>
+  </div>
+  <div class="pd-bd" id="pdBd"></div>
+  <div class="pd-ft">
+    <a href="docs/rules.html" target="_blank" rel="noopener">营销画布规则清单 136 条</a>
+    <a href="docs/changes.html" target="_blank" rel="noopener">1.0→2.0 完整变更台账</a>
+  </div>
+</aside>
+<script>
+var PD = {"n":"商品编辑（商品波段配置）","r":[["222","opt","【2.0 定案 3-1】商品波段不可变 ID 绑定与删除保护：商品后端按不可变 `wave_id` 绑定波段（改名不影响已绑定关系）；已被商品绑定的波段禁止硬删且不提供停用态，未被任何商品绑定的波段允许直接硬删；跨年同比严格按「同季节 + 同名波段」精确匹配，无匹配则同比为空。"],["190","opt","商品编辑页「基本信息」在「商品属性」前新增「商品波段」字段（非必填）：两级联动——先选年份（只列已配置波段的年份，默认选中当前年份，如 2026；配置中无当前年份时保持未选），再选该年份下的具体波段（搜索下拉单选，按春 / 夏 / 秋 / 冬 分组，选项回显「季节 · 波段」，占位「请选择波段」）；未选年份时波段选择禁用并提示「请先选择年份」；切换年份清空已选波段并重载该年波段选项；右侧保留【配置波段】入口；不选可保存，选中显示「已选：年 · 季节 · 波段」；该字段作为营销画布商品分析「上新波段」的取值来源"],["191","opt","商品波段配置按「一年一套」规则：年 → 季节（春 / 夏 / 秋 / 冬）→ 波段名称（可自定义）；弹窗顶部只保留「一年一套波段规则：按 年 — 季节（春 / 夏 / 秋 / 冬）— 波段 三级配置，波段名称可自定义。」（去除同源取值说明与年份范围提示）；年份通过搜索下拉管理：打开弹窗默认展示当前年份（2026 年），点击「年份」下拉展开可搜索年份面板（年份行不再提供「+ 新增年份」按钮，新增年份统一在下拉面板内点未配置年份完成）（范围 2000 – 2099，搜索框按数字包含过滤、输入 4 位年份回车选定、Esc / 点击面板外关闭、无匹配提示）；年份顺序为「当前年份置顶、其余年份按年份升序」，已配置年份标「已配置 · N 个波段」（当前年标「当前年份 · 已配置 N 个波段」）、未配置标「未配置 · 点击新增」；点未配置年份即新增并切换（toast 提示），已配置年份右侧 ✕ 可删除该年（二次确认、至少保留 1 年）；四季各波段行：已保存波段只读展示 +【✎ 编辑】+【✕ 删除】，点✎进入编辑态（输入框 + ✓ 确认保存 + ✕ 取消，Enter 确认 / Esc 取消，取消恢复原名）；「+ 添加波段」新增行直接为可编辑输入框，输入后点 ✓（或回车）确认保存、取消则移除该未保存行；确认保存校验空名、不超过 15 个字与同季节重名，通过后立即写入 localStorage xros_wave_cfg_v1（预置 2026 年四季各 3 个示例）；改名仅改变展示名称、不影响已绑定该波段的商品；删除波段需二次确认并提示「删除后已绑定该波段的商品，其商品波段值可能为空」；存在未确认的编辑行时点【保存配置】拦截并提示先确认或取消；年份行右侧新增【重复上一年】按钮（详见第 209 条）"],["194","opt","商品编辑页「商品波段」为两级联动选择：先选年份（只列已配置波段的年份，默认选中当前年份，如 2026；无当前年配置时保持未选）→ 再选该年份下的具体波段（搜索下拉单选：点击展开面板，顶部搜索框按季节 / 波段名包含过滤，无匹配提示「无匹配的波段」，选项按春 / 夏 / 秋 / 冬 分组、单选，默认未选、占位「请选择波段」；支持 ↑ / ↓ 移动高亮、Enter 选定、Esc / 点击面板外收起）；未选年份时波段选择禁用（请先选择年份）；切换年份清空已选波段并重载该年份的波段选项；不选可保存，选中回显「季节 · 波段」并显示「已选：年 · 季节 · 波段」，保存提示带上已选/未选状态"],["195","opt","页面改动点直接标示（全站 2.0）：2.0 涉及的全部 12 个原型页面的改动区域用橙色虚线框圈出，悬停显示「改前 → 改后」说明；页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；覆盖页面与区域见第 197 条；动态渲染内容自动补标，标示仅视觉展示，不改变原有交互与数据"],["196","opt","波段配置弹窗年份选择改为 2000 – 2099 的搜索下拉：顶部「年份」下拉展开可搜索面板（原「+ 新增年份」按钮已删除，新增年份统一在面板内点未配置年份完成）——搜索框按年份数字包含过滤（无匹配提示「未找到匹配的年份（可选范围 2000 – 2099）」），面板列 2000 – 2099 全部年份，顺序为当前年份置顶、其余年份按年份升序（2000 → 2099）；点未配置年份即新增该年空配置并切换（toast 提示）、点已配置年份切换；支持在搜索框直接输入 4 位年份回车选定（或回车选首个匹配项），Esc / 点击面板外关闭；打开弹窗默认定位当前年份（2026 年）"],["197","opt","2.0 全站改动点虚线标示覆盖范围（12 页）：①画布管理列表：筛选画布名称 / 工具条去目标管理 / 画布名称去图标 / 触发事件列 / 创建时间精确到秒 / 新增开始时间列 / 结束时间可排序 / 触达数无数据展示 0 / 营销活动目标列文字色 / 操作列（不可用暂停启用默认隐藏、未开始与进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统模板与自定义模板页签、来源角标、新建自定义模板入口、自定义模板编辑/删除、触发事件筛选、自定义模板弹窗（仅保留 4 项、去除活动效果与触发事件字段 / 画布要求校验面板 / 两处说明、营销目标同新建画布、条件总数达上限置灰分类）；③数据分析：默认自动执行一次分析、商品分析页签修复、AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 排名列、AI 卡片头；⑤画布编辑器：条件判断会员状态类型与高于/低于比较方式、标签筛选节点、未开始与进行中可编辑及编辑记录、只读页空白条修复；⑥新建画布：条件总数达上限置灰分类、智能推荐匹配自定义模板并标识来源、创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份 2000–2099 搜索下拉）沿用原标示。统一为橙色虚线框（outline 不占布局）+ 悬停「改前 → 改后」+ 页面图例；角标文字与详细改前/改后可在页面悬停或产品说明抽屉查看"],["199","opt","【已由 2.0 定案 #222 更新：已绑定商品的波段禁止硬删（无停用态），未绑定波段可直接硬删】 商品波段行编辑与删除：已保存波段默认只读展示，需点【✎ 编辑】手动进入编辑态，编辑完成后点【✓ 确认保存】保存（取消 / Esc 恢复原名）；新增波段（+ 添加波段）直接进入可编辑输入态，输入名称后点【✓】或回车确认保存、取消则移除该未保存行；确认保存校验名称非空、长度不超过 15 个字与同季节不重名（超过 15 字提示并保持编辑态），通过后立即写入 localStorage xros_wave_cfg_v1 并刷新页面波段下拉；仅改名不影响已绑定该波段的商品（只是展示名称变化）；删除波段（含删除年份）需二次确认，并提示删除后已绑定该波段的商品其商品波段值可能为空；存在未确认的编辑行时【保存配置】先拦截提示确认或取消"],["200","opt","产品说明抽屉新增「本页改动」页签（位于「本页规则」与「页面改动」之间）：只展示本页 2.0 产生的变动范围与变动后的详细逻辑（供开发对照实现、测试编写用例）——按变动区域分组列出区域名称、位置（页面区块 / 选择器）、改后逻辑要点与测试要点；未纳入 2.0 变动范围的页面显示空态提示；数据源 docs/_page_changes.json，随 _build_page_docs.py 重建注入各页 PD 数据（m 字段），页签计数为变动范围组数；变动组可附「完整逻辑说明」小节（spec，见第 206 条），供开发按完整逻辑重建"],["201","opt","波段配置弹窗年份行删除「+ 新增年份」按钮：年份的新增 / 切换 / 删除统一由顶部「年份」搜索下拉面板完成（展开面板点未配置年份即新增该年并切换、已配置年份右侧 ✕ 删除该年、搜索框输入 4 位年份回车选定）；年份行仅保留「年份」标签 + 年份搜索下拉，不再有与下拉重复的新增入口；弹窗内所有入口与提示文案不再出现「+ 新增年份」"],["202","opt","波段名称最多 15 个字：波段配置弹窗内波段名称输入框（新增行 / 编辑行）限制最多输入 15 个字符（maxlength=15，按字符计，超出部分无法继续输入 / 粘贴截断）；确认保存时再次校验「去首尾空格后长度 ≤ 15」，超出不落库并提示「波段名称最多 15 个字（当前 N 个字），请精简」且保持编辑态；点【保存配置】整份校验时同样拦截任一超过 15 个字的波段名"],["208","opt","商品编辑页「商品波段」的波段选择为搜索下拉单选控件（替代原生下拉 select）：收起态显示「请选择波段」，已选显示「季节 · 波段」，未选年份时置灰禁用并显示「请先选择年份」；点击展开面板，顶部搜索框占位「搜索季节 / 波段名」，按季节名或波段名包含过滤（输入「春」命中春季全部波段、输入「早春」仅命中早春），无匹配提示「无匹配的波段」，该年未配置波段时提示「该年份暂无可选波段」；选项按春 / 夏 / 秋 / 冬 分组（季节标题带色点），每项单选、当前选中项高亮打勾，点击选项或按 Enter（有高亮取高亮，否则取首项）选定并收起，↑ / ↓ 移动高亮，Esc / 点击面板外收起；选中后写入隐藏域 #geWave（年|季|波段），右上「已选：年 · 季节 · 波段」标签与保存提示同步；切换年份清空已选并重载该年选项；配置弹窗删除波段后，已选项不在列表时自动清空回占位"],["209","opt","商品编辑页年份下拉与波段配置弹窗【重复上一年】（r2.0.34）：①商品编辑页「商品波段」的年份下拉（#geWaveYear）只展示「已配置波段」的年份——该年四季中至少 1 个波段名非空才列出（仅新增但四季均为空的年份不列出），仍保留「选择年份」占位并默认选中当前年份（当前年份无波段时保持未选）；配置弹窗保存 / 删除后即时刷新，若已选年份不再有波段则回落；②波段配置弹窗年份行在年份搜索下拉右侧新增【重复上一年】按钮：点击把「当前编辑年份 − 1」已保存的波段配置（四季全部波段逐项复制）直接带入当前年份，并立即写入 localStorage xros_wave_cfg_v1、刷新四季卡片与商品编辑页年份 / 波段下拉，toast 提示「已带入 YYYY 年的波段配置（共 N 个波段）」；当前年份已有波段时先二次确认（提示将被全部替换）；当前年份存在未确认的编辑行时拦截并提示先确认或取消；上一年（当前年份 − 1）未配置波段或超出 2000 – 2099 范围时提示无法重复；当前年份为空配置时无需确认直接带入；按钮悬停 title 动态显示目标上一年份"]],"m":[["【2.0 定案】波段不可变 wave_id 绑定与删除保护（已绑定禁删、未绑定可硬删）","【配置波段】弹窗的波段编辑 / 删除与年份删除",["商品后端按不可变 `wave_id` 绑定商品波段，修改波段名称仅变更展示名，不影响已有绑定关系。","已被商品绑定的波段禁止硬删且不提供停用态，点击删除弹出明确提示；未被任何商品绑定的波段二次确认后允许直接硬删。","整年删除同样先校验该年份是否存在已被商品绑定的波段，有绑定则阻断删除。"],"① 删除演示已绑定波段（如 2026 春·早春 / 当前商品已选波段）验证被拦截并提示绑定数；② 新增未绑定波段并删除验证可直接硬删。",[]],["商品波段字段（基本信息）","基本信息页签 · 商品属性上方「商品波段」行（geWaveRow）",["「商品波段」为非必填字段，位于「商品属性」之前；左侧标签「商品波段」，控件依次为：年份下拉（#geWaveYear）、波段搜索下拉单选（#ssWave，隐藏域 #geWave 存「年|季|波段」）、【配置波段】入口，选中后显示「已选：年 · 季节 · 波段」标签。","年份下拉选项只列「配置波段」中已配置波段的年份（该年四季中至少 1 个波段名非空；仅新增但四季全空的年份不列出；文案「YYYY 年」），并保留占位「选择年份」；进入页面默认选中当前年份（如 2026，该年已配置波段时），不存在或未配置波段时保持未选；配置弹窗保存 / 删除后即时刷新，已选年份不再有波段时回落。","波段选择为搜索下拉单选控件（r2.0.33）：收起态占位「请选择波段」，已选回显「季节 · 波段」；点击展开面板，顶部搜索框（占位「搜索季节 / 波段名」）按季节名 / 波段名包含过滤（输入「春」命中春季全部波段、输入「早春」仅命中早春），无匹配提示「无匹配的波段」，该年未配置波段时提示「该年份暂无可选波段」；选项按 春 / 夏 / 秋 / 冬 分组（季节标题带色点）、每项单选，当前选中项高亮打勾；点击选项或按 Enter（有高亮取高亮，否则取首项）选定并收起，↑ / ↓ 移动高亮、Esc / 点击面板外收起；不选可保存（非必填，留空可保存）。","若当前未选年份：波段选择置灰禁用并显示「请先选择年份」，点击不展开。切换年份时：关闭面板、清空已选波段并按新年份重载选项（当前值不在新列表中则回到占位）。","保存：toast 显示「✓ 商品已保存（商品波段：年 · 季节 · 波段）」；未选波段但选了年份显示「X 年 · 未选择波段」，均未选显示「未选择」。","「配置波段」弹窗内保存后，商品编辑页的年份 / 波段选择即时刷新（不重载页面）；若已选波段被删除则自动清空并回到占位。"],"默认进入应为「2026 年」+「请选择波段」；点击展开可见搜索框与春 / 夏 / 秋 / 冬 4 组（2026 年共 12 项）；输入「早」仅剩「早春」、输入「春」命中春季 3 项；点击选定后回显「春 · 早春」并显示「已选：2026 · 春 · 早春」；↑ / ↓ + Enter 可选定；Esc / 点击外部收起；切换年份后已选波段清空；未选年份时禁用并显示「请先选择年份」；配置弹窗删除已选波段后自动清空回占位；配置里存在仅新增、四季全空的年份（如 2027）时，年份下拉不展示该年。",[]],["波段配置弹窗 · 年份管理","波段配置弹窗顶部「年份」行（#wcYearRow）",["打开弹窗：读取 localStorage `xros_wave_cfg_v1`（无配置时预置 2026 年四季各 3 个示例波段）；默认定位并展示当前年份（2026 年）的四季配置。","顶部「年份」为搜索下拉（收起态仅显示当前编辑年份「2026 年」）。点击下拉按钮展开可搜索年份面板：顶部搜索框（占位「搜索年份（2000 – 2099）」），下方列 2000–2099 全部年份；年份行不再提供「+ 新增年份」按钮（已删除），年份的新增 / 切换 / 删除统一在下拉面板内完成。","年份列表顺序：当前年份（2026）置顶；其余年份按年份数字升序（2000 → 2099）——不再把已配置年份整体置顶。搜索框按年份数字「包含」过滤，无匹配显示「未找到匹配的年份（可选范围 2000 – 2099）」。","每行状态：已配置年份右侧标「已配置 · N 个波段」（当前年标「当前年份 · 已配置 N 个波段」），未配置年份标「未配置 · 点击新增」；已配置年份（且年份数 > 1）右侧有 ✕ 删除入口。","点击未配置年份 → 新增该年空配置并切换到该年（toast「已新增 YYYY 年，请为各季节配置波段」）；点击已配置年份 → 切换到该年编辑；搜索框输入 4 位合法年份（2000–2099）回车直接选定；回车无 4 位数字时选当前列表首个匹配项；Esc / 点击面板外收起面板。","删除年份：二次确认（提示「已绑定该年份波段的商品，其商品波段值可能为空」），至少保留 1 个年份；删除当前年时回落到当前年份（若仍在）或剩余最后一年。","弹窗顶部提示只保留「一年一套波段规则：按 年 — 季节（春 / 夏 / 秋 / 冬）— 波段 三级配置，波段名称可自定义。」；年份行右侧原「可选 2000 – 2099 年…」提示已去除；年份行仅保留「年份」标签与年份搜索下拉。","年份行在年份搜索下拉右侧新增【重复上一年】按钮：点击把「当前编辑年份 − 1」已保存的波段配置（四季全部波段逐项复制）直接带入当前年份，并立即写入 localStorage xros_wave_cfg_v1、刷新四季卡片与商品编辑页年份 / 波段下拉，toast 提示「已带入 YYYY 年的波段配置（共 N 个波段）」；当前年份已有波段时先二次确认（提示当前已配置 N 个波段将被全部替换）；当前年份存在未确认的编辑行时拦截并提示先确认或取消；上一年（当前年份 − 1）未配置波段或超出 2000 – 2099 范围时提示无法重复；当前年份为空配置时无需确认直接带入；按钮悬停 title 动态显示目标上一年份。"],"展开面板第一项必须是 2026（当前年），随后 2000、2001、2002… 升序；输入 2025 应过滤出对应项；点击 2025 应新增并切换；删除年份需确认；弹窗内不应再出现「+ 新增年份」按钮；在 2026 年点【重复上一年】应二次确认并以 2025 年配置覆盖 2026 年（12 个波段被替换）；新增空年份 2027 后点【重复上一年】直接带入 2026 年配置且不弹确认；在 2000 年点【重复上一年】提示 1999 超出范围。",[]],["波段行：新增 / 编辑 / 删除","波段配置弹窗四季卡片（春 / 夏 / 秋 / 冬）内每个波段行",["已保存波段行：只读展示名称（灰底文本，不可直接输入）+【✎ 编辑】+【✕ 删除】。点【✎】进入编辑态：输入框（聚焦并选中原文）+【✓ 确认保存】+【✕ 取消】；取消（或 Esc）恢复原名称并退出编辑态。","新增波段：点「+ 添加波段」立即追加一条编辑态输入行并聚焦（占位「请输入波段名称」）；点击【✓】或按 Enter 确认保存；点击【✕】或按 Esc 丢弃该未保存行；输入框限制最多 15 个字（maxlength=15）。","确认保存校验（✎ 改名与新增一致）：名称去首尾空格后不能为空；长度不超过 15 个字（超出提示「波段名称最多 15 个字（当前 N 个字），请精简」并保持编辑态）；同一季节内不能与其它已保存或编辑中的波段重名；未通过时弹窗底部红字提示（如「春季已存在同名波段「X」，请修改」）并保持编辑态，不落库。","校验通过后：行回到只读展示、写入 localStorage `xros_wave_cfg_v1`（立即生效）、商品编辑页波段下拉同步刷新、toast「✓ 已保存波段「X」」。","改名仅改变展示名称，不影响已绑定该波段的商品（绑定关系与后台逻辑不变）；删除已有波段需二次确认，确认框明确提示「删除后，已绑定该波段的商品，其商品波段值可能为空」。","「保存配置」：若仍存在未确认的编辑行（新增未点 ✓ / 编辑未点 ✓）→ 拦截并提示先确认或取消；否则再校验各年各季无空名、无重名，整份写入 localStorage 并刷新下拉、关闭弹窗（toast「✓ 波段配置已保存」）。"],"新增行点击 ✓ 后立即写入 localStorage；重名 / 空名应被拦截并提示；取消编辑应还原原名；删除已有波段必须出现二次确认；存在未确认行时点「保存配置」应被拦截；输入超过 15 个字应被截断或拦截并提示。",[]],["页面底部操作栏","商品编辑页底部操作栏（footer-bar）",["去除左侧说明文案「「商品波段」为非必填字段，可在「配置波段」中维护一年一套的波段规则」。","【取消】【保存】按钮组在操作栏内水平居中（不再靠右）。"],"底部栏无说明文字，取消 / 保存按钮居中显示。",[]]],"c":[{"v":"2.1.0","dt":"2026-12-28","t":"营销画布 2.0 深度评审 19 项最终定案（1.0 → 2.0 变动点与最新逻辑定版）","it":[["rule","规则","商品编辑 · 波段 wave_id 绑定 + 已绑定禁删 / 未绑定可硬删 + 同比规则（定案 3-1）","旧版删除波段仅做提示即删除，会导致已绑定商品波段悬空；未明确同比匹配方式","商品按不可变 wave_id 绑定波段（改名不丢绑定）；已绑定商品的波段禁止硬删且不提供停用态，未绑定波段可直接硬删；跨年同比严格按「同季节 + 同名波段」匹配","防止误删破坏商品档案与历史刚需分析，同时保持未用波段清理零负担"]]},{"v":"2.0.34","dt":"2026-12-22","t":"商品波段年份下拉只展示已配置波段的年份；波段配置弹窗新增「重复上一年」","it":[["chg","交互","商品编辑页 · 年份下拉仅展示已配置波段的年份","商品编辑页「商品波段」的年份下拉直接取配置对象的全部年份键，仅新增但未填任何波段的空年份也会出现在下拉里，选中后没有任何可选波段。","年份下拉只展示已配置波段的年份——该年四季中至少 1 个波段名非空才列出（四季全空的年份不列出）；仍保留「选择年份」占位并默认选中当前年份（当前年份无波段时保持未选）；配置弹窗保存 / 删除后即时刷新，已选年份不再有波段时回落。","波段配置弹窗里点击未配置年份即新增该年，会留下空年份；年份下拉只应给出真正可选波段的年份，避免选到空年份后波段列表为空。"],["add","新增","波段配置弹窗 · 新增「重复上一年」带入上一年波段配置","波段配置弹窗每个年份都要从零逐季逐个添加波段，新一年波段安排与上一年相同（或相近）时重复录入成本高。","年份行在年份搜索下拉右侧新增【重复上一年】按钮：点击把「当前编辑年份 − 1」已保存的波段配置（四季全部波段逐项复制）直接带入当前年份并立即写入 localStorage、刷新四季卡片与商品编辑页年份 / 波段下拉，toast「已带入 YYYY 年的波段配置（共 N 个波段）」；当前年份已有波段时先二次确认覆盖；当前年份存在未确认编辑行时拦截；上一年未配置波段或超出 2000–2099 时提示无法重复；当前年份为空配置时无需确认直接带入；按钮 title 动态显示目标上一年份。","实际运营中下一年的波段安排常沿用上一年，提供一键带入可省去重复录入，并在覆盖已有配置前二次确认避免误覆盖。"]]},{"v":"2.0.33","dt":"2026-12-22","t":"商品编辑页「商品波段」的波段选择改为搜索下拉单选控件","it":[["chg","交互","商品编辑页 · 商品波段改为搜索下拉单选","商品编辑页「商品波段」的波段选择为原生 select 下拉，按春 / 夏 / 秋 / 冬 optgroup 分组，单年波段多时只能滚动逐项查找，不能输入关键字过滤；","改为搜索下拉单选控件（复用站内 .ss 样式，#ssWave）：收起态显示「请选择波段」或已选「季节 · 波段」，未选年份时置灰禁用并显示「请先选择年份」；点击展开面板，顶部搜索框按季节名 / 波段名包含过滤（输入「春」命中春季全部波段、「早春」仅命中早春），无匹配提示「无匹配的波段」，该年无波段提示「该年份暂无可选波段」；选项按春 / 夏 / 秋 / 冬 分组、每项单选，当前选中项高亮打勾；点击选项或按 Enter（有高亮取高亮，否则取首项）选定并收起，↑ / ↓ 移动高亮、Esc / 点击面板外收起；选中后同步隐藏域 #geWave、回显「季节 · 波段」与「已选：年 · 季节 · 波段」标签及保存提示；切换年份清空已选并重载选项，配置弹窗删除波段后已选项不存在自动清空回占位；","一年一套波段规则下单个年份可达 12 个以上波段，按季节分组逐项滚动效率低；波段选择应为可输入关键字过滤的搜索下拉单选控件，与系统同类控件一致。"]]},{"v":"2.0.28","dt":"2026-12-18","t":"波段配置弹窗删除「+ 新增年份」按钮；波段名称限 15 个字","it":[["chg","界面","波段配置弹窗 · 删除「+ 新增年份」按钮","波段配置弹窗年份行在「年份」搜索下拉右侧另有一个「+ 新增年份」按钮，点击后展开的仍是同一个年份搜索面板，与「年份」下拉入口重复；","删除「+ 新增年份」按钮（含无用的 .wc-yadd 样式与事件绑定），年份行只保留「年份」标签与「年份」搜索下拉；年份的新增 / 切换 / 删除统一在下拉面板内完成：点未配置年份即新增该年并切换、已配置年份右侧 ✕ 删除年份、搜索框输入 4 位年份回车选定；相关提示文案与角标说明同步去除「+ 新增年份」表述；","「+ 新增年份」与「年份」下拉展开的是同一个 2000–2099 搜索面板，两个入口功能完全重复，属冗余按钮；保留下拉一个入口即可完成新增、切换与删除"],["chg","交互","波段配置弹窗 · 波段名称最多 15 个字","波段名称输入框（新增行 / 编辑行）不限制输入长度，可输入任意长文本，确认保存时只校验空名与同季节重名；","波段名称输入框加 maxlength=15（按字符计，超出部分无法继续输入 / 粘贴被截断）；点 ✓ 或回车确认保存时再次校验去首尾空格后长度 ≤ 15，超出不落库、底部红字提示「波段名称最多 15 个字（当前 N 个字），请精简」并保持编辑态；点【保存配置】整份校验时同样拦截超过 15 个字的波段名；","波段名称会出现在商品编辑页波段下拉、营销画布「上新波段」筛选与 SKU 底表等窄列位置，过长会被截断影响辨识与筛选，统一限制 15 个字以内"]]},{"v":"2.0.27","dt":"2026-12-18","t":"进行中画布可改除开始时间外全部内容并支持返回上一级配置；商品波段确认式编辑与删除二次确认；产品说明新增「本页改动」页签","it":[["chg","交互","商品波段 · 已保存波段手动进入编辑并确认保存；新增波段直接编辑后确认；删除需二次确认","波段名称以输入框平铺，任意击键即改工作副本；删除波段直接移除无二次确认；改名与删除对已绑定该波段的商品影响未说明；","已保存波段默认只读展示（灰底名称 +【✎ 编辑】+【✕ 删除】），点✎手动进入编辑态（输入框 + ✓ 确认保存 + ✕ 取消，Enter 确认 / Esc 取消，取消恢复原名）；「+ 添加波段」新增行直接为编辑态输入框，点 ✓（或回车）确认保存、取消则移除；确认保存校验空名与同季节重名，通过后立即写入 localStorage xros_wave_cfg_v1 并刷新页面波段下拉；仅改名不影响已绑定商品（展示名称变化）；删除已有波段（含删除年份）需二次确认并提示「已绑定该波段的商品其商品波段值可能为空」；存在未确认编辑行时【保存配置】拦截提示；","波段名称改动直接影响已绑定商品的展示与下游取值，需明确“新增 / 改名需确认保存、改名不影响绑定、删除需二次确认并告知商品波段可能为空”的风险边界，避免误删误改"],["chg","改动","商品编辑页 · 商品波段年份默认展示当前年份","商品波段年份下拉默认停在占位「选择年份」，波段下拉禁用并提示「请先选择年份」，每次都要先手选年份；","商品编辑页打开时年份下拉默认选中当前年份（2026，配置中存在该年时），波段下拉直接可用、按季节分组展示该年波段，默认「请选择波段」；若配置中不存在当前年份则回落到「选择年份」且波段下拉禁用（请先选择年份）；切换年份仍清空已选并按新年份重载选项；","运营维护的主要是当前年份波段，默认展示当前年份可少一次选择，避免误以为波段不可选"],["chg","界面","波段配置弹窗 · 去除同源说明与年份范围提示；年份列表按年份升序且当前年份置顶","弹窗顶部说明含第二句「此处配置同时作为商品「商品波段」与营销画布商品分析「上新波段」的取值来源（同源）。」；年份行右侧有「可选 2000 – 2099 年，支持输入搜索；默认展示当前年份」提示；年份面板把已配置年份整体置顶后再按年份升序；","弹窗顶部只保留「一年一套波段规则：按 年 — 季节（春 / 夏 / 秋 / 冬）— 波段 三级配置，波段名称可自定义。」；去除年份行右侧提示；年份面板顺序改为：当前年份（2026）置顶，其余全部年份按年份数字升序（2000 → 2099），已配置 / 未配置仅作为行内状态标注，不再改变排序；","说明文字冗余且越过弹窗直述范围；按年份排序更符合时间顺序预期，当前年份置顶便于快速定位"],["ui","界面","产品说明抽屉 · 新增「本页改动」页签（本页变动范围 + 改后详细逻辑）","右下角【产品说明】抽屉只有「本页规则」与「页面改动」两个页签：本页规则是规则条文，页面改动是逐轮台账（改前 / 改后 / 为什么），开发与测试需跨多个轮次自行拼出本页最终逻辑；","页签顺序改为「本页规则 / 本页改动 / 页面改动」：新增「本页改动」页签按变动区域分组只展示本页 2.0 产生的变动范围（区域名称 + 位置）与变动后的详细逻辑要点 + 测试要点（供开发对照实现、测试编写用例）；未纳入 2.0 变动的页面显示空态；数据源 docs/_page_changes.json（12 页 34 组），随 _build_page_docs.py 注入 PD.m 字段；","开发与测试需要一页看清「本页改到哪些区域、改完后的完整逻辑是什么、怎么验」，逐轮台账不利于直接对照实现与写用例"]]},{"v":"2.0.26","dt":"2026-12-18","t":"全站 2.0 改动点原型内虚线标示（覆盖 12 个 2.0 涉及页面）","it":[["ui","界面","原型全站 · 2.0 改动点页面内虚线标示（覆盖 12 个页面）","仅 r2.0.24 的商品编辑页（商品波段字段 / 波段配置弹窗）与营销画布商品分析页（上新波段筛选）有橙色虚线框；其余 2.0 涉及的 10 个页面（画布列表 / 模板 / 单画布分析 / 编辑器 / 新建画布 / 会员列表 / 节点总览 / 投产分析 / 全景看板 / 生命周期主页）页面内看不到改动点，只能回翻 docs/changes.html 或右下角【产品说明】抽屉","2.0 涉及的全部 12 个原型页面统一在对应改动区域加橙色虚线框（outline 不占布局）+ 悬停显示「改前 → 改后」说明，页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；动态渲染内容（列表行 / 模板卡片 / AI 卡片 / 条件配置 / 弹窗）自动补标。覆盖：①画布列表：筛选仅按画布名称、工具条去【目标管理】、画布名称去图标、触发事件列主次、创建时间精确到秒、新增开始时间列、结束时间可排序、触达数无数据展示 0、营销活动目标列文字色、操作列（不可用暂停/启用隐藏、未开始/进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统/自定义模板页签、来源角标与自定义操作、【+ 新建自定义模板】、触发事件筛选、自定义模板弹窗（仅保留 4 项 / 已去除活动效果·触发事件字段·画布要求校验面板与两处说明 / 营销目标同新建画布 / 条件总数达上限置灰分类）；③数据分析：分析范围默认自动执行一次分析、商品分析页签修复、全部 AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 新增排名列、AI 卡片头；⑤画布编辑器：条件判断新增会员状态类型与高于/低于比较方式、流程控制新增标签筛选节点、未开始/进行中可编辑与编辑记录、只读页左侧留白修复；⑥新建画布：条件总数达上限置灰分类卡片、智能推荐匹配自定义模板并标识来源、写入创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头统一为「晓柚大模型计算结果」并默认展示；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份搜索下拉 2000–2099）保持原标示","评审与开发对照任意 2.0 页面时，都能直接看到该页 2.0 改过哪些区域、改前与改后分别是什么，不必回翻台账或产品说明抽屉；沿用 r2.0.24 的橙色虚线框/悬停说明机制并扩展到全部 2.0 涉及页面，仅在页面视觉层标示，不改原有交互与数据"]]},{"v":"2.0.25","dt":"2026-12-18","t":"波段配置弹窗：新增年份改为 2000–2099 搜索下拉选择；年份管理改为搜索下拉并默认展示当前年份","it":[["chg","改动","波段配置弹窗 · 「+ 新增年份」改为年份搜索下拉选择（2000–2099）","点击「+ 新增年份」直接按已有最大年份 +1 自动新增一条年份（如 2026 → 2027），用户无法指定年份，也不能搜索","点击「+ 新增年份」展开年份搜索下拉面板：顶部搜索框可输入年份搜索，下方列出 2000 – 2099 全部年份（已配置年份置顶并标注「已配置 · N 个波段」，当前年标「当前年份」），未配置年份标「未配置 · 点击新增」；点未配置年份即新增该年并切换编辑、点已配置年份切换编辑；可在搜索框输入 4 位年份回车直接选定；无匹配提示「未找到匹配的年份（可选范围 2000 – 2099）」","一年一套波段规则下需要直接指定目标年份（如 2027、2028、2030），自动 +1 无法跳过或回补；年份范围 2000–2099 较大，需可搜索下拉快速定位"],["chg","改动","波段配置弹窗 · 年份管理改为搜索下拉（默认展示当前年份）","顶部以年份标签平铺展示全部已配置年份（如 2026 ✕ / 2027 ✕ / 2028 ✕），逐个点击切换、逐个 ✕ 删除；打开弹窗默认选中最大配置年份","顶部年份管理改为「年份」搜索下拉（收起态只显示当前编辑年份，默认当前年份 2026 年）：展开同一可搜索年份面板（2000 – 2099），已配置年份置顶且右侧 ✕ 可删除（二次确认，至少保留 1 个年份），未配置年份点击即新增并切换；打开弹窗默认展示当前年份的四季波段配置","已配置年份多时平铺标签占位且难查找；改用搜索下拉统一管理切换 / 新增 / 删除，并默认落在当前年份，减少误选"]]},{"v":"2.0.24","dt":"2026-12-18","t":"商品波段改为先选年份再选波段；页面改动点直接标示","it":[["chg","改动","商品编辑页 · 商品波段改为「先选年份，再选具体波段」两级选择","「商品波段」为单个下拉，按「年 · 季节」optgroup 平铺列出所有年份下的全部波段，年份与季节混在同一个下拉里","改为两级联动：先选「年份」下拉（只列已配置波段的年份，含「选择年份」占位，默认未选）；再选该年份下的具体波段（波段下拉按春/夏/秋/冬 分组，显示「季节 · 波段」），未选年份时波段下拉禁用并提示「请先选择年份」；切换年份清空已选波段并重载选项；选中后显示「已选：年 · 季节 · 波段」","一年一套波段规则下多个年份的波段会混在同一个下拉里，先定年份再选该年份下的波段更贴合实际选择路径，避免误选到其他年份的波段"],["add","新增","页面改动点直接标示（橙色虚线框 + 角标）","改动点只记录在 docs/changes.html 与页面右下角【产品说明】中，页面上看不出哪些区域是本轮改动","页面内直接标示：改动区域加橙色虚线框，左上角挂橙色角标（商品编辑页「改动 · 先选年份再选波段」、「新增 · 波段配置弹窗」；商品分析「新增 · 上新波段筛选」），悬停角标显示「改前 → 改后」说明；商品编辑页标题下与商品分析配置区标题行附「橙色虚线框为本页改动点」图例；仅视觉标示，不改原有交互与数据","评审与开发对照页面时能直接看到本轮改到哪里，不用来回翻台账"]]},{"v":"2.0.22","dt":"2026-12-18","t":"商品编辑新增「商品波段」字段与波段配置；营销画布商品分析接入「上新波段」","it":[["add","新增","商品编辑页 · 在商品属性前新增「商品波段」字段","系统商品编辑页「基本信息」页签表单依次为：商品C端名称 / 商品描述 / *商品分组 / 商品备注 / 商品属性（灰色属性下拉网格），没有商品波段字段","复刻系统商品编辑页并在「商品属性」之前新增「商品波段」字段（非必填）：从「配置波段」中已维护的波段里单选，下拉按「年 · 季节」分组展示自定义波段名；字段右侧提供【配置波段】入口与说明，选中后显示「已选：年 · 季节 · 波段」并随保存提示；不选也可保存","商品档案需要有受控的上新波段来源，且由用户自行按一年一套（年—季节—波段）配置，商品选择时只从已配置的波段中取，避免自由填写造成的口径不一致"],["add","新增","商品波段配置 · 一年一套（年 — 季节 — 自定义波段）","系统中没有商品波段配置入口与波段字典，波段的取值无来源","新增「波段配置」弹窗：按 年 → 季节（春 / 夏 / 秋 / 冬）→ 波段名称 三级维护，波段名称可自定义；年份可新增 / 删除（删年份二次确认），四季各自可增删多个波段；保存校验空名与同季节重名，配置写入 localStorage `xros_wave_cfg_v1`（预置 2026 年四季各 3 个示例波段）；该配置同时作为商品编辑页「商品波段」与营销画布商品分析「上新波段」的同一份取值来源","满足一年一套的波段规则，并让商品档案与营销画布共用同一套波段字典，避免两处各维护一套"]]},{"v":"2.0.0","dt":"2026-12-03","t":"2.0 基线建立","it":[["ui","界面","原型站 18 页（会员旅程 4 页 + 营销画布 11 页 + 会员标签 / 订单 / 销售线索 3 页）","页面右下角挂「规则速查」悬浮按钮与 171 条规则面板；底部有「原型工具」浮窗（可隐藏二期内容）；部分分析区块列为二期","三类元素全部移除，页面只剩界面本身；二期功能区块保留，不再加开发阶段标注（2.0.3 起以每页右下角【产品说明】只读抽屉替代，见 2.0.3）","2.0 的原型是「系统现状 + 待迭代界面」的干净基线，说明性内容外移到文档，避免把 1.0 的改造痕迹带进新一轮设计"]]}]};
+(function(){
+  var d = PD, dw = document.getElementById('pdDw'), mk = document.getElementById('pdMask'),
+      bd = document.getElementById('pdBd'), fab = document.getElementById('pdFab');
+  var KM = {add:'新增', opt:'优化', later:'待定'};
+  var TM = {ui:'界面', rule:'规则', fix:'修复', doc:'文档', data:'数据', add:'新增', chg:'改动'};
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var nChg = d.c.reduce(function(a, x){ return a + x.it.length; }, 0);
+  document.getElementById('pdSub').textContent = d.n + ' · 2.0 最新定版 2026-12-28';
+  document.getElementById('pdC1').textContent = d.r.length;
+  document.getElementById('pdC2').textContent = nChg;
+  document.getElementById('pdC3').textContent = d.m.length;
+  document.getElementById('pdFabCt').textContent = d.m.length ? d.m.length : d.r.length;
+
+  function renderRules(){
+    if(!d.r.length){ return '<div class="pd-empty">本页未单独挂规则条目。<br>可切到「本页改动」查看 2.0 变动范围与最新逻辑。</div>'; }
+    var h = '<div class="pd-tip">编号与《营销画布 2.0 规则清单》一致（#210–#228 为最新深度评审定案，优先于历史条文）。</div>';
+    d.r.forEach(function(x){
+      h += '<div class="pd-r"><span class="pd-no">' + x[0] + '</span><div class="pd-rt">'
+         + '<span class="pdk pdk-' + x[1] + '">' + (KM[x[1]] || x[1]) + '</span>' + esc(x[2]) + '</div></div>';
+    });
+    return h;
+  }
+  function renderPchg(){
+    if(!d.m || !d.m.length){ return '<div class="pd-empty">本页暂无 2.0 新增变动范围（保持 1.0 现状）。<br>可切到「本页规则」查看现行逻辑。</div>'; }
+    var h = '<div class="pd-tip">聚焦本页 1.0 → 2.0 产生的变动范围、最新定版逻辑与测试要点（最新定案置顶）。</div>';
+    d.m.forEach(function(g, gi){
+      h += '<div class="pd-g"><div class="pd-gt"><span class="pdk pdk-opt">范围 ' + (gi + 1) + '</span>' + esc(g[0]) + '</div>';
+      if(g[1]) h += '<div class="pd-gs">位置：' + esc(g[1]) + '</div>';
+      h += '<ul class="pd-gl">' + (g[2] || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if(g[4] && g[4].length){
+        h += '<div class="pd-spec"><div class="pd-spech">完整逻辑说明<span>数据口径 / 公式与阈值 / 展示与交互 / 边界处理</span></div>';
+        g[4].forEach(function(sec){
+          h += '<div class="pd-sp"><div class="pd-sph">' + esc(sec.h) + '</div><ul class="pd-spl">'
+             + (sec.items || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        });
+        h += '</div>';
+      }
+      if(g[3]) h += '<div class="pd-gtest"><b>测试要点</b>' + esc(g[3]) + '</div>';
+      h += '</div>';
+    });
+    return h;
+  }
+  function renderChg(){
+    if(!d.c.length){ return '<div class="pd-empty">本页在 2.0 暂无变动台账记录。</div>'; }
+    var h = '<div class="pd-tip">仅列落点在本页的 1.0 → 2.0 改动条目，按版本倒序展示（改前 / 改后 / 为什么）。</div>';
+    d.c.forEach(function(r){
+      h += '<div class="pd-v"><span class="v">v' + r.v + '</span><span class="d">' + r.dt + '</span>'
+         + '<span class="t">' + esc(r.t) + '</span></div>';
+      r.it.forEach(function(it){
+        h += '<div class="pd-c"><div class="pd-co"><span class="pdk pdk-' + it[0] + '">' + (TM[it[0]] || it[1]) + '</span>'
+           + esc(it[2]) + '</div>'
+           + '<div class="pd-l"><b>改前</b><span>' + esc(it[3]) + '</span></div>'
+           + '<div class="pd-l af"><b>改后</b><span>' + esc(it[4]) + '</span></div>'
+           + '<div class="pd-l wh"><b>为什么</b><span>' + esc(it[5]) + '</span></div></div>';
+      });
+    });
+    return h;
+  }
+  var cur = d.m && d.m.length ? 'pchg' : 'rule';
+  function paint(){
+    bd.innerHTML = cur === 'rule' ? renderRules() : (cur === 'pchg' ? renderPchg() : renderChg());
+    bd.scrollTop = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+      b.classList.toggle('on', b.dataset.t === cur);
+    });
+  }
+  function open(t){
+    if(t) cur = t;
+    paint(); dw.classList.add('on'); mk.classList.add('on'); fab.classList.add('on');
+  }
+  function close(){ dw.classList.remove('on'); mk.classList.remove('on'); fab.classList.remove('on'); }
+  var fabMoved = false;
+  (function(){
+    var KEY = 'pdFabPos_v1', dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    function place(x, y){
+      var w = fab.offsetWidth, h = fab.offsetHeight;
+      x = Math.max(6, Math.min(x, window.innerWidth - w - 6));
+      y = Math.max(6, Math.min(y, window.innerHeight - h - 6));
+      fab.style.left = x + 'px'; fab.style.top = y + 'px';
+      fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    }
+    try{
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(saved && typeof saved.x === 'number' && typeof saved.y === 'number'){
+        if(saved.vw === window.innerWidth && saved.vh === window.innerHeight) place(saved.x, saved.y);
+      }
+    }catch(e){}
+    window.addEventListener('resize', function(){
+      if(fab.style.left !== '') place(parseFloat(fab.style.left), parseFloat(fab.style.top));
+    });
+    fab.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      var r = fab.getBoundingClientRect();
+      dragging = true; fabMoved = false; sx = e.clientX; sy = e.clientY;
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      try{ fab.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    fab.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      if(!fabMoved && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 4) return;
+      if(!fabMoved) fab.classList.add('dragging');
+      fabMoved = true; e.preventDefault();
+      place(e.clientX - ox, e.clientY - oy);
+    });
+    function endDrag(){
+      if(!dragging) return;
+      dragging = false; fab.classList.remove('dragging');
+      if(fabMoved){
+        try{ localStorage.setItem(KEY, JSON.stringify({ x: parseFloat(fab.style.left), y: parseFloat(fab.style.top), vw: window.innerWidth, vh: window.innerHeight })); }catch(err){}
+      }
+    }
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+  })();
+  fab.addEventListener('click', function(){ if(fabMoved){ fabMoved = false; return; } dw.classList.contains('on') ? close() : open(); });
+  fab.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  document.getElementById('pdX').addEventListener('click', close);
+  mk.addEventListener('click', close);
+  Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+    b.addEventListener('click', function(){ cur = b.dataset.t; paint(); });
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  paint();
+})();
+</script>
+<!-- PD_END -->
+</body>
+</html>

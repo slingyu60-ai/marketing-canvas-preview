@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品刚需分析 · 完整逻辑说明</title>
+<style>
+  :root{--brand:#F97316;--tx:#243041;--tx2:#4B5563;--line:#E6E8EC;--bg:#F7F8FA;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px;}
+  header{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 26px;margin-bottom:16px;}
+  h1{margin:0 0 8px;font-size:20px;font-weight:700;}
+  .sub{color:var(--tx2);font-size:13px;}
+  .meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;}
+  .tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:#FFF4E6;border:1px solid #F8C988;color:#B45309;font-size:12px;}
+  nav{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 22px;margin-bottom:16px;}
+  nav h3{margin:0 0 8px;font-size:13px;color:var(--tx2);font-weight:600;}
+  nav ol{margin:0;padding-left:20px;columns:2;column-gap:36px;}
+  nav li{margin:2px 0;font-size:13px;}
+  nav a{color:var(--tx);text-decoration:none;}
+  nav a:hover{color:var(--brand);}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 26px 8px;margin-bottom:12px;break-inside:avoid;}
+  h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;}
+  h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#FFF4E6;color:#C2410C;font-size:12px;font-weight:700;}
+  ul{margin:0 0 10px;padding-left:20px;}
+  li{margin:5px 0;color:#374151;}
+  .foot{margin-top:16px;color:#8A93A0;font-size:12px;text-align:center;}
+  @media (max-width:760px){nav ol{columns:1}}
+  @media print{body{background:#fff}.wrap{max-width:none;padding:0}section,nav,header{break-inside:avoid;border-color:#ddd}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>商品刚需分析 · 完整逻辑说明</h1>
+    <div class="sub">营销画布 · 数据分析（marketing-canvas-analysis.html）→「商品分析」页签 →「商品刚需分析」板块 · 供开发按此重新开发与测试验收</div>
+    <div class="meta">
+      <span class="tag">2.0 新增：商品波段列维度（ysw 默认）</span>
+      <span class="tag">刚需指数统一为商品分析 5 指标</span>
+      <span class="tag">六档判定 · 7 档色阶</span>
+      <span class="tag">14 节 · 由原型产品说明「本页改动」导出</span>
+    </div>
+  </header>
+  <nav>
+    <h3>目录</h3>
+    <ol><li><a href="#s1">板块结构与位置</a></li><li><a href="#s2">数据范围（筛选口径）</a></li><li><a href="#s3">商品波段列维度（2.0 新增，默认开启）</a></li><li><a href="#s4">表头结构（随列层级）</a></li><li><a href="#s5">行与排序</a></li><li><a href="#s6">指标与刚需指数（与单画布分析同一套）</a></li><li><a href="#s7">判定（六档，顺序敏感）</a></li><li><a href="#s8">单元格渲染（8 种指标切换）</a></li><li><a href="#s9">综合列 / 判定列 / 合计行</a></li><li><a href="#s10">同比</a></li><li><a href="#s11">关键数据卡（4 张）</a></li><li><a href="#s12">交互控件</a></li><li><a href="#s13">配置项、默认值与存储</a></li><li><a href="#s14">边界与异常</a></li></ol>
+  </nav>
+  <section id="s1"><h2><span class="no">1</span>板块结构与位置</h2><ul><li>页面：营销画布数据分析（marketing-canvas-analysis.html）→「商品分析」页签 →「商品刚需分析」section，位于「商品分析配置」之后、「商品属性结构分析」之前。</li><li>结构自上而下：标题 + 副文案（随列层级变化，如「年份 × 季节 × 商品波段 × 品类 交叉口径」）+ 右侧 7 档色阶图例 → 控件行（单元格指标 / 刚需程度 / 查看年份）→「怎么读」说明（#paMetricNote）→ 刚需程度说明折叠（#paGradeFold，默认收起）→ 4 张关键数据卡（#paTotals：覆盖范围 / 总销量 / 最刚需品类 / 最刚需{年份|季节|波段}）→ 透视表（#paPivot：表头 #paPivotHead / 表体 #paPivotBody，末行「合计 / 加权」）→ 口径折叠（#paPivotNote，默认收起）。</li><li>与同页「商品属性结构分析」「SKU 细致分析」共用同一份 SKU 底表与范围过滤（paScope）。</li></ul></section>
+  <section id="s2"><h2><span class="no">2</span>数据范围（筛选口径）</h2><ul><li>底表：SKU 粒度（原型按每个「上货年 × 季节 × 品类」2 个款式生成）；字段：SKU 编码 / 商品名称 / 年份 / 季节 / 一级品类 / 二级品类 / 属性（版型、颜色、长度、面料、价格带、风格、尺码等）/ 吊牌价 / 销量 / 成交金额 / 复购率 / 连带率 / 动销率 / 退换率 / 价格抗跌 / 商品波段。</li><li>范围 = 年份 ∩ 季节 ∩ 品类 ∩ 上新波段；「属性维度」只影响商品属性结构分析与 SKU 明细列，不参与透视表范围过滤。</li><li>年份：可选 2024 至当前年份（最多 10 个年份），最多同时选 3 个（PA_YEAR_MAX_SEL = 3），默认 ['2026']；季节默认四季全选；品类默认全部二级品类；上新波段默认空（空 = 全部波段）。</li><li>上新波段：取值来自商品编辑页「配置波段」同一份配置（localStorage xros_wave_cfg_v1；无配置时用内置预置），chip 按年分组展示「季节 · 波段」，另含「未标注波段」（值 __none__，匹配波段为空的 SKU）；可多选、可全部取消。</li><li>成交与归因口径：与单画布分析同一套（进入本画布会员、进入节点后成交、末次触达归因、订单完结、SKU 粒度，见《单画布商品分析 · 产品说明》第 2 章）；本页数据由 T+1 预计算提供。</li></ul></section>
+  <section id="s3"><h2><span class="no">3</span>商品波段列维度（2.0 新增，默认开启）</h2><ul><li>「列展示层级」3 档（商品分析配置 → 列展示层级，下拉 #paColLv）：年份 · 季节 · 商品波段（ysw，默认）/ 年份 · 季节（ys）/ 年份（y）。</li><li>列键生成：y → 「年」；ys → 「年 季」；ysw → 「年 季 · 波段名」（波段为空写「未标注波段」）；同一列键的 SKU 聚合到同一格。</li><li>波段名与顺序：取商品编辑页「配置波段」同源配置（一年一套：年 → 季节 → 波段），只取当前范围内实际出现的年 · 季 · 波段组合；列排序 = 年升序 → 春 / 夏 / 秋 / 冬 → 该年 · 季配置中的波段顺序 → 未配置波段排 98 / 未标注波段固定排最后 99。</li><li>配置迁移：旧值 'ym'（年份 · 季节 · 上货月份，已下线）迁为 'ys'；非法值回退 'ysw'；老配置（无 cfgV=2）强制切到 'ysw' 并把 cfgV 写为 2；配置存 localStorage xros_canvas_analysis_prod_v1。</li><li>每个具体波段独立成列，格值 = 该「品类 × 年 · 季 · 波段」的销量加权指标（不再只汇总到季节）；未标注波段的 SKU 单独成列（「未标注波段」）排最末，不并入任何波段（与单画布分析「未标注直接剔除」不同，本页保留并单列）。</li></ul></section>
+  <section id="s4"><h2><span class="no">4</span>表头结构（随列层级）</h2><ul><li>ysw（三级表头）：第 1 行 = 行头「二级品类 / 一级品类」（rowspan=3）+ 年份分组（colspan=该年列数，如「2026 年」）+ 综合（rowspan=3）+ 判定（rowspan=3）；第 2 行 = 季节分组（colspan=该年该季列数，春 / 夏 / 秋 / 冬）；第 3 行 = 每个具体波段列一格（波段名，.g2.gbw 加粗深底 #EEF1F5），同一 年 · 季 首列加 2px 分组竖线；波段表头 title「商品波段：2026 春 · 早春」。</li><li>ys（两级表头）：第 1 行 = 行头 + 年份分组 + 综合 + 判定；第 2 行 = 各「年 季」列（季节名）。</li><li>y（一级表头）：单行 = 行头 + 各年份列（「2026 年」）+ 综合 + 判定。</li><li>综合 / 判定列表头 title：综合 =「所选单元格指标（指标名）在该品类所选全部列上的销量加权值」；判定 =「按刚需指数与阈值独立判定，与当前所选单元格指标无关」。</li></ul></section>
+  <section id="s5"><h2><span class="no">5</span>行与排序</h2><ul><li>行 = 品类：粒度可选「二级品类」（默认）/「一级品类」（商品分析配置 → 分析行粒度）；按所选排序键（rowSort，默认刚需指数）降序，可选 品类名 / 销量 / 销售额 / 复购率 / 连带率 / 动销率 / 退换率 / 价格抗跌 / 刚需指数。</li><li>行头 title「共 N 个 SKU」。</li></ul></section>
+  <section id="s6"><h2><span class="no">6</span>指标与刚需指数（与单画布分析同一套）</h2><ul><li>5 项指标（归一区间 / 方向 / 默认权重 / 展示小数）：复购率 15–55% 正向 28% 1 位；连带率 1–3 件 正向 22% 2 位；动销率 40–95% 正向 17% 1 位；退换率 3–25% 反向 17% 1 位；价格抗跌 60–100% 正向 16% 1 位。</li><li>权重可在「商品分析配置 → 刚需指标权重」修改（5 项默认合计 100；不等于 100 时按实际合计 W 归一：Σ_k (w_k ÷ W) × norm，并提示「合计 N / 100」）。</li><li>指数：index = Σ_i [ sales_i × Σ_k (w_k ÷ W) × norm(k, m_ik) ] ÷ Σ_i sales_i × 100（按销量加权，0–100，后端 2 位、界面 1 位）；销量只做加权、不进公式。</li><li>指标聚合：销量 / 销售额 = 求和；复购率 / 连带率 / 动销率 / 退换率 / 价格抗跌 = 按销量加权平均；无 SKU 的组返回 null（界面「—」）。</li><li>norm = clamp((v − lo) ÷ (hi − lo), 0, 1)；反向指标（退换率）取 1 − norm。</li><li>口径折叠里展示当前生效公式：刚需指数 = Σ(5 项指标归一值 × 权重)：复购率 28%、连带率 22%、动销率 17%、退换率 17%(反向)、价格抗跌 16%。</li></ul></section>
+  <section id="s7"><h2><span class="no">7</span>判定（六档，顺序敏感）</h2><ul><li>无 SKU →「无数据」；销量 &lt; 最小样本量（默认 60 件）→「样本不足」；指数 ≥ 70 且退换率 &gt; 上限（默认 18%）→「伪刚需」；指数 ≥ 70 且动销率 &lt; 下限（默认 60%）→「动销偏低」；指数 ≥ 70 →「刚需」；50 ≤ 指数 &lt; 70 →「潜力」；&lt; 50 →「非刚需」。</li><li>阈值是配置项（商品分析配置 → 刚需判定阈值：最小样本量 60 件 / 退换率上限 18% / 动销率下限 60%），只影响判定、不参与指数计算；单画布分析页读同一份阈值。</li><li>标签样式（.pa-g）：刚需 g1 橙底 #FFEDD5 / 字 #C2410C 加粗；潜力 g2 黄底 #FEF3C7 / 字 #92400E；非刚需、样本不足、无数据 g3 灰底 #F1F3F6 / 字 #6B7480；伪刚需、动销偏低 g4 红底 #FDECEC / 字 #C0392B 加粗；标签 title 给出判定依据（如「刚需指数 78.2 ≥ 70」「销量 45 件 &lt; 最小样本量 60 件」）。</li><li>「刚需程度说明」折叠列出 6 档定义与判定优先顺序，并显示当前筛选命中格数。</li></ul></section>
+  <section id="s8"><h2><span class="no">8</span>单元格渲染（8 种指标切换）</h2><ul><li>单元格指标（#paMetricSeg，单选，默认刚需指数）：刚需指数 / 销量 / 销售额 / 复购率 / 连带率 / 动销率 / 退换率 / 价格抗跌，共 8 种。</li><li>格值 = 该品类在该列（年 · 季 · 波段）范围内全部 SKU 的所选指标（指数按销量加权；销量 / 销售额求和；其余 5 项销量加权平均）；无 SKU 格显示「—」（.na 浅灰底 #FBFBFC / 字 #C9CFD8）。</li><li>格内三行：主值（按指标小数位，销量 / 销售额千分位整数）→ 小字「N SKU」→（满足单年条件时）同比小字。</li><li>色阶 7 档（PA_RAMP，越深越刚需）：#F6F7F9 / #FFF4E8 / #FFE7CC / #FDD3A5 / #FBB56A / #F59331 / #E9760A；档位 = round(clamp(r, 0, 1) × 6)。r 的取法：刚需指数按 0–100、复购率 8–58、连带率 1–3.2、动销率 40–97、退换率 3–26（反向）、价格抗跌 60–99 归一；销量 / 销售额按当前视图全部格子最大值归一。</li><li>悬停 title：「品类 · 列名：N 个 SKU，销量 N 件，{指标名} {值}，刚需指数 {值}，判定 {档位}」。</li><li>图例：标题右侧 7 色条 + 两端文字（非刚需 / 刚需；选销量或销售额时两端为「低 / 高」）。</li></ul></section>
+  <section id="s9"><h2><span class="no">9</span>综合列 / 判定列 / 合计行</h2><ul><li>综合列：该品类在所选全部列上的所选指标加权值（指数 = 销量加权、销量 / 销售额求和、其余加权平均），加粗显示。</li><li>判定列：对该品类在所选全部列下的全部 SKU 做刚需指数判定（与当前所选单元格指标无关）。</li><li>末行「合计 / 加权」：每列 = 该列所有品类 SKU 的所选指标；综合列 = 全部范围；判定列 = 全部范围判定。</li></ul></section>
+  <section id="s10"><h2><span class="no">10</span>同比</h2><ul><li>显示条件：只显示单一年份（列层级 ≠ y 且「查看年份」为某一年）且上一年在同一所选年份范围内、对应列有数据；否则不显示同比（多年并列不显示）。</li><li>对比对象：ysw 时与上一年「同季节 · 同一波段」列比较；ys 时与上一年同季节列比较；上一年列缺失则不计。</li><li>计算与显示：销量 / 销售额（量类）= (本期 − 上期) ÷ 上期 × 100%，显示「同比 ▲/▼ N.N%」；指数与比率类 = 本期 − 上期（差值 1 位小数），显示「同比 ▲/▼ N.N」。</li></ul></section>
+  <section id="s11"><h2><span class="no">11</span>关键数据卡（4 张）</h2><ul><li>覆盖范围：范围内 SKU 数 + 行数（N 个二级品类 / 一级品类）。</li><li>总销量：范围内销量合计（件）+ 销售额（¥ 千分位取整）。</li><li>最刚需品类：按品类刚需指数降序第 1 名 + 刚需指数。</li><li>最刚需波段 / 季节 / 年份（标题随列层级切换）：按列（该列全部品类合计）刚需指数降序第 1 列的列名 + 指数；ysw 时列名为「2026 冬 · 岁末」完整值。</li></ul></section>
+  <section id="s12"><h2><span class="no">12</span>交互控件</h2><ul><li>单元格指标：8 选 1（默认刚需指数），切换后全表格值、色阶、综合、合计、图例两端文案同步重算。</li><li>刚需程度（全部 / 刚需 / 潜力 / 非刚需 / 伪刚需 / 动销偏低 / 样本不足）：选中后命中格高亮描边（inset 0 0 0 1.5px #fff, inset 0 0 0 3.5px #C2410C + 加粗）、未命中格淡化 opacity .15；说明折叠显示命中格数与前 3 个示例。</li><li>查看年份（仅多年时出现，#paYearSeg）：全部年份 + 各年（倒序）；由单年切到多年默认「最近一年」；选全部年份时多年并排、不显示同比。</li><li>透视表格子不支持点击下钻（点击无事件）；悬停仅原生 title；刚需程度说明与口径说明默认收起、点【展开】。</li></ul></section>
+  <section id="s13"><h2><span class="no">13</span>配置项、默认值与存储</h2><ul><li>存储：localStorage 键 xros_canvas_analysis_prod_v1（PA_CFG）；改动即时生效并自动记住；【保存配置】保存当前配置；【恢复默认】回到默认值。</li><li>默认值：years ['2026']、seasons 春夏秋冬、cats 全部二级品类、dims 前 10 个属性维度、weights {rep:28, mix:22, sell:17, ret:17, hold:16}、minSample 60、maxRet 18、minSell 60、granularity 'cat'、colLevel 'ysw'、metric 'index'、cross 'cat'、cfgV 2、newWaves []、rowSort {k:'index', dir:-1}。</li><li>可配项：年份（2024–当前年，最多同时 3 个）、季节、上新波段、品类、属性维度（≤10）、刚需指标权重（5 项）、刚需判定阈值（3 项）、分析行粒度、列展示层级。</li><li>任一配置变更后：商品刚需分析透视表、关键数据卡、商品属性结构分析、SKU 细致分析、选品建议与导出全部同步重算。</li></ul></section>
+  <section id="s14"><h2><span class="no">14</span>边界与异常</h2><ul><li>范围为空 / 某组合无数据：格显示「—」，组合判定为「无数据」；整表无数据时表体为空、合计行显示「—」/「无数据」。</li><li>某年 · 季未配置任何波段时该季不出波段列；范围里全部 SKU 都无波段时只出「未标注波段」一列。</li><li>列数多时透视表外层横向滚动（overflow:auto），表头不折行（nowrap）。</li><li>原型演示数据为前端确定性伪随机生成（以 SKU 编码与字段为种子的 FNV-1a，跨刷新稳定），上货年 × 季节 × 品类分布按服装常识写死（如羽绒服仅冬季、T恤仅春夏）；正式实现以后端档案与 T+1 预计算结果为准。</li></ul></section>
+  <div class="foot">数据来源：晓柚ROS 原型 2.0 · docs/_page_changes.json（数据分析「商品刚需分析」完整逻辑说明） · 2026-12-18</div>
+</div>
+</body>
+</html>

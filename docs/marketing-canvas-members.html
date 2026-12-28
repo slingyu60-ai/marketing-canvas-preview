@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>会员列表 · 晓柚ROS</title>
+<style>
+:root{
+  --el-color-primary:#fd9026; --brand:#fd9026; --brand-dark:#fda650; --brand-light:#fff4e9;
+  --brand-line:#fed3a7; --num-orange:var(--brand);
+  --text:#333; --text-2:#666; --text-3:#999;
+  --line:#ebeef5; --line-2:#dcdfe6;
+  --bg:#f5f8fa; --white:#fff;
+  --green:#67c23a; --green-bg:#f0f9eb;
+  --amber:#e6a23c; --amber-bg:#fdf6ec;
+  --shadow:0 0 10px #f0f2f7;
+  --text-primary:#333; --text-regular:#666; --text-tip:#999; --text-placeholder:#c0c4cc;
+  --link-color:#1677ff; --link-danger-color:#f5222d; --danger:#f5222d;
+  --bg-page:#f5f8fa; --bg-subtle:#fafafa; --bg-inset:#f9f9f9; --bg-stripe:#f5f5f5;
+  --color-primary-bg-soft:#fff4ea; --color-primary-bg-hover:#fff3e8;
+  --table-header-bg:#fafafa; --table-header-color:#333; --table-border-color:#ebeef5;
+  --table-row-hover-bg:#f5f7fa; --table-row-current-bg:#fff4e9; --table-striped-bg:#f7f7f7;
+  --pager-hover-bg:#f5f7fa; --empty-color:#999;
+  --el-font-size-extra-large:20px; --el-font-size-large:18px; --el-font-size-medium:16px;
+  --el-font-size-base:14px; --el-font-size-extra-small:12px; --font-size-xs:10px;
+  --lh-compact:16px; --lh-tight:18px; --lh-base:20px; --lh-title:22px; --lh-lg:24px;
+  --lh-xl:28px; --lh-control:32px; --lh-header:40px; --lh-tab:48px;
+  --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-20:20px; --sp-24:24px; --sp-32:32px;
+  --el-border-radius-small:2px; --el-border-radius-base:4px; --el-border-radius-large:8px;
+  --shadow-sm:0 0 10px #f0f2f7; --shadow-md:0 2px 10px rgba(0,0,0,.12);
+  --layout-aside-width:14rem; --layout-header-height:4rem; --layout-min-width:1280px;
+  --nav-item-h:2rem; --aside-menu-item-w:5.25rem; --aside-menu-item-h:1.25rem;
+  --aside-shadow:0 0 4px rgba(0,0,0,.1); --header-nav-opacity:.7; --header-account-opacity:.85;
+  --aside-title-gap-after:22px; --aside-group-margin-top:28px;
+  --table-header-height:48px; --table-cell-padding-x:10px; --table-cell-padding-y:8px;
+  --table-cell-line-height:23px; --table-header-note-line-height:12px; --table-op-min-height:22px;
+  --aside-menu-gap-x:9px;
+  --header-bg:#2c2920; --z-local-sticky:99; --z-fixed-nav:1000; --z-popper:2000;
+  --el-transition-duration-fast:.2s; --el-transition-function-ease-in-out-bezier:cubic-bezier(.645,.045,.355,1);
+  --el-color-primary-light-2:#fda650; --el-color-success:#67c23a;
+  --red:var(--danger);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);font-size:13px;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+a{color:inherit;text-decoration:none;}
+
+/* ===== Top bar ===== */
+.topbar{height:44px;background:#2B2F36;display:flex;align-items:center;padding:0 16px 0 14px;gap:6px;position:sticky;top:0;z-index:20;}
+.brand{display:flex;align-items:center;gap:7px;color:#fff;font-size:15px;font-weight:600;padding-right:14px;}
+.brand-logo{display:flex;align-items:center;flex:none;line-height:0;}
+.mainnav{display:flex;align-items:center;gap:2px;flex:1;height:100%;overflow:hidden;}
+.mainnav a{height:100%;display:flex;align-items:center;padding:0 13px;color:#CFD3DA;font-size:13px;}
+.mainnav a:hover{color:#fff;}
+.mainnav a.active{color:#fff;font-weight:600;position:relative;}
+.mainnav a.active::after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;background:var(--brand);border-radius:2px;}
+.topright{display:flex;align-items:center;gap:16px;flex:none;}
+.assist{display:flex;align-items:center;gap:6px;color:#E7E9ED;font-size:13px;}
+.assist .ico{width:20px;height:20px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;}
+.assist .chev{color:#9AA3AF;font-size:9px;}
+.user{display:flex;align-items:center;gap:8px;}
+.user .avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#FFB067,#F0781A);display:flex;align-items:center;justify-content:center;color:#fff;}
+.user .uname{display:flex;align-items:center;gap:8px;font-size:13px;}
+.user .uname b{color:#fff;font-weight:500;}
+.user .uname span{color:#9AA3AF;font-size:12px;}
+
+/* ===== Layout ===== */
+.layout{display:flex;min-height:calc(100vh - 44px);}
+.sidenav{width:212px;flex:none;background:var(--white);border-right:1px solid var(--line-2);padding:4px 0 28px;}
+.nav-group{padding:10px 0 12px;}
+.nav-group + .nav-group{border-top:1px solid #EFF1F4;margin-left:16px;padding-top:12px;}
+.nav-group-title{display:flex;align-items:center;gap:7px;padding:4px 16px 10px;font-size:13px;color:#434B57;font-weight:500;}
+.nav-group-title .gi{width:15px;height:15px;color:#B0B7C1;display:inline-flex;align-items:center;}
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;}
+.nav-item{padding:7px 0 7px 15px;color:#4A525E;font-size:13px;cursor:pointer;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-item:hover{color:var(--brand);}
+.nav-item.active{color:var(--brand);font-weight:600;}
+
+/* ===== Content ===== */
+.content{flex:1;min-width:0;padding:14px 18px 34px;}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--text-3);font-size:13px;margin-bottom:12px;}
+.crumb .sep{color:#CFD5DD;}
+.crumb .now{color:var(--text-2);}
+
+/* canvas info card */
+.info-card{position:relative;background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:16px 18px;margin-bottom:14px;}
+.info-card h1{font-size:15px;font-weight:600;margin-bottom:10px;}
+.info-meta{display:flex;flex-wrap:wrap;gap:22px;color:var(--text-2);font-size:13px;}
+.info-meta b{font-weight:600;color:var(--text);}
+/* 营销目标（可多个）：chip + 达成率 */
+.goal-line{display:flex;align-items:flex-start;gap:8px;margin-top:13px;padding-top:13px;border-top:1px dashed var(--line);}
+.goal-line .gl-lb{color:var(--text-2);font-size:13px;white-space:nowrap;padding-top:4px;}
+.gl-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.gl-chip{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 11px;border-radius:14px;background:#FFF7EF;border:1px solid #FBD8AE;color:#B45309;font-size:12.5px;}
+.gl-chip i{font-style:normal;font-weight:600;color:#C2410C;}
+.gl-chip .gl-bar{display:block;width:46px;height:5px;border-radius:3px;background:#FFE7CE;overflow:hidden;}
+.gl-chip .gl-bar span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF8A1F,#FFC53D);}
+.gl-chip.wait{background:#F7F8FA;border-color:#E4E7EC;color:#6B7480;}
+.gl-chip.wait i{color:#98A1AE;font-weight:500;}
+.gl-more{align-self:center;color:#A6AEBA;font-size:12px;}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.kpi{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;}
+.kpi .lb{color:var(--text-2);font-size:12px;margin-bottom:8px;}
+.kpi .vl{font-size:22px;font-weight:700;letter-spacing:.2px;line-height:1.1;}
+.kpi .dl{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;color:var(--green);}
+.kpi .dl .tx{color:var(--text-3);}
+.kpi.hl{background:#FFF7EF;border-color:var(--brand-line);}
+.kpi.hl .vl{color:var(--brand);}
+
+/* section */
+.section{background:var(--white);border:1px solid var(--line-2);border-radius:6px;padding:16px 18px;margin-bottom:14px;}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec-head .bar{width:3px;height:15px;background:var(--brand);border-radius:2px;}
+.sec-head h2{font-size:14px;font-weight:600;flex:none;white-space:nowrap;}
+.sec-head .spacer{flex:1;}
+/* 章节头的操作按钮不参与压缩，避免中文被折成两行 */
+.sec-head .mf-export{flex:none;white-space:nowrap;}
+.tabs{display:flex;align-items:center;gap:6px;}
+.tab{padding:4px 12px;border-radius:4px;font-size:12px;color:var(--text-2);cursor:pointer;}
+.tab:hover{color:var(--brand);}
+.tab.active{background:var(--brand);color:#fff;font-weight:500;}
+
+/* flow chain */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 2px 2px;}
+.flow-node{width:152px;flex:none;border:1px solid var(--line-2);border-radius:6px;padding:10px 12px;background:var(--white);}
+.flow-node .tag{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:3px;font-size:11px;margin-bottom:8px;}
+.flow-node .nm{font-size:12px;color:var(--text);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.flow-node .vv{font-size:17px;font-weight:700;margin-bottom:4px;}
+.flow-node .sb{font-size:11px;color:var(--text-3);}
+.flow-node .sb .warn{color:var(--red);}
+.flow-node.hl-o{border-color:var(--brand);background:#FFF9F3;}
+.flow-node.hl-a{border-color:#F5D08A;background:#FFFCF3;}
+.flow-arrow{width:34px;flex:none;display:flex;align-items:center;justify-content:center;color:#F0B27A;}
+.flow-arrow svg{display:block;}
+
+/* funnel + rank */
+.two-col{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;}
+.funnel-wrap{display:flex;gap:14px;align-items:stretch;}
+.funnel-labels{width:46px;flex:none;display:flex;flex-direction:column;justify-content:space-around;padding:0;}
+.funnel-labels div{font-size:12px;color:var(--text-2);}
+.funnel{flex:1;min-width:0;}
+.funnel svg{display:block;width:100%;height:auto;}
+.funnel-note{margin-top:10px;font-size:12px;color:var(--text-2);}
+.funnel-note b{color:var(--brand);}
+.rank-row{margin-bottom:12px;}
+.rank-row .rl{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:6px;}
+.rank-row .rl .pc{color:var(--text);}
+.rank-track{height:10px;border-radius:5px;background:#F1F3F6;overflow:hidden;}
+.rank-fill{display:block;height:100%;border-radius:5px;}
+.insight{margin-top:14px;padding:10px 12px;background:#FFF7EF;border:1px solid var(--brand-line);border-radius:6px;
+  color:#B45309;font-size:12px;line-height:1.6;}
+.insight b{color:#C2410C;}
+
+/* trend chart */
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--text-2);margin-bottom:6px;}
+.chart-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;}
+
+/* tables */
+table{width:100%;border-collapse:collapse;}
+/* 2026-10-20（r66）一人多画布：同时参与的其他画布标签 */
+.mc-wrap{display:flex;align-items:center;gap:4px;overflow:hidden}
+.mc-tag{display:inline-block;max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:1px 6px;border-radius:4px;background:#F3F6FB;color:#5A6B85;font-size:11.5px;border:1px solid #E4EAF2}
+.mc-tag.more{max-width:none;background:#EEF2F8;color:#7A879A;font-weight:600}
+thead th{background:#FAFBFC;color:#6B7480;font-weight:500;font-size:12px;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;}
+tbody td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;color:#39414D;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#FCFCFD;}
+.ttag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;white-space:nowrap;}
+.rate{display:flex;align-items:center;gap:8px;}
+.rate .mini{width:74px;height:5px;border-radius:3px;background:#F1F3F6;overflow:hidden;flex:none;}
+.rate .mini i{display:block;height:100%;border-radius:3px;}
+.state{display:inline-block;padding:1px 9px;border-radius:3px;font-size:12px;}
+.state.ok{background:#E8F8EE;color:var(--green);}
+.state.run{background:#FFF3E6;color:var(--brand);}
+.link{color:var(--brand);font-size:12px;}
+.link:hover{text-decoration:underline;}
+
+/* flow branch connectors */
+.flow-conn{flex:none;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 6px;min-width:46px;}
+.fc-row{display:flex;align-items:center;gap:6px;}
+.fc-row .br{flex:none;font-size:11px;line-height:1;padding:3px 6px;border-radius:3px;border:1px solid;font-weight:600;}
+.br.yes{color:#15803D;border-color:#A7E3C6;background:#EAF9F0;}
+.br.no{color:#6B7480;border-color:#E1E5EA;background:#F7F8FA;}
+.br.a{color:#B45309;border-color:#F5D08A;background:#FFF8EC;}
+.br.b{color:#3E5FBF;border-color:#B9C8F5;background:#EFF3FE;}
+.fc-term{font-size:11px;color:#98A1AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding:3px 8px;border:1px dashed #DDE1E7;border-radius:3px;background:#FCFCFD;}
+.fc-branch{display:flex;flex-direction:column;gap:8px;}
+
+/* 执行历史弹窗 */
+.hi-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:10000;}
+.hi-modal{width:980px;max-width:94vw;max-height:88vh;background:var(--white);border-radius:4px;box-shadow:0 10px 30px rgba(16,24,40,.18);
+  display:flex;flex-direction:column;overflow:hidden;}
+.hi-head{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--line-2);}
+.hi-head .t{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;}
+.hi-head .t .bar{width:3px;height:15px;background:var(--brand);border-radius:2px;}
+.hi-head .x{color:var(--text-3);font-size:19px;line-height:1;cursor:pointer;}
+.hi-head .x:hover{color:var(--text);}
+.hi-body{flex:1;overflow-y:auto;padding:6px 18px 4px;}
+.hi-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--line-2);}
+.hi-pager{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);}
+.hi-pg{min-width:26px;height:26px;padding:0 6px;border:1px solid var(--line-2);border-radius:3px;background:var(--white);color:var(--text-2);font-size:12px;}
+.hi-pg:hover:not(:disabled){border-color:var(--brand-line);color:var(--brand);}
+.hi-pg:disabled{color:#C9CED6;cursor:not-allowed;}
+.hi-pg.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.hi-close{height:32px;padding:0 20px;background:var(--white);border:1px solid var(--line-2);border-radius:3px;font-size:13px;color:var(--text-2);}
+.hi-close:hover{color:var(--brand);border-color:var(--brand-line);}
+
+/* audience */
+.aud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;}
+.aud h3{font-size:12px;color:var(--text-2);font-weight:500;text-align:center;margin-bottom:12px;}
+.aud-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--text-2);}
+.aud-row .an{width:62px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.aud-row .at{flex:1;height:12px;border-radius:3px;background:#F5F6F8;overflow:hidden;}
+.aud-row .at i{display:block;height:100%;border-radius:3px;}
+.aud-row .av{width:44px;flex:none;text-align:right;color:var(--text);}
+
+/* ===== 会员列表（与执行历史共用表结构） ===== */
+/* ===== 字段配置弹窗 ===== */
+.cfg-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:12000;}
+.cfg-box{width:760px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;background:var(--white);border-radius:6px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.cfg-hd{display:flex;align-items:center;gap:9px;padding:15px 20px;border-bottom:1px solid var(--line-2);}
+.cfg-hd h3{font-size:15px;font-weight:600;}
+.cfg-hd .cfg-sub{font-size:12px;color:#98A1AE;}
+.cfg-hd .spacer{flex:1;}
+.cfg-x{width:26px;height:26px;border:none;background:none;color:#98A1AE;font-size:19px;line-height:1;cursor:pointer;border-radius:4px;}
+.cfg-x:hover{background:#F3F4F6;color:#4B5563;}
+.cfg-bd{padding:14px 20px 4px;overflow:auto;}
+.cfg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;}
+.cfg-gp{grid-column:1 / -1;display:flex;align-items:center;gap:7px;margin:9px 0 1px;padding-top:8px;
+  border-top:1px solid var(--line);font-size:12px;font-weight:600;color:#4B5563;}
+.cfg-gp:first-child{margin-top:0;padding-top:0;border-top:0;}
+.cfg-gp em{font-style:normal;font-weight:400;font-size:11px;color:#9AA3AF;}
+.cfg-it{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4B5563;padding:6px 8px;border-radius:4px;cursor:pointer;}
+.cfg-it:hover{background:#FAFBFC;}
+.cfg-it input{width:14px;height:14px;accent-color:var(--brand);cursor:pointer;flex:none;}
+.cfg-it.on{color:#1F2937;font-weight:600;}
+.cfg-it.fixed{color:#98A1AE;background:#FAFBFC;cursor:not-allowed;}
+.cfg-ft{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line-2);}
+.cfg-ft .spacer{flex:1;}
+.cfg-lk{font-size:12.5px;color:var(--brand);cursor:pointer;user-select:none;}
+.cfg-lk:hover{text-decoration:underline;}
+.cfg-btn{height:30px;padding:0 16px;border-radius:4px;border:1px solid var(--line-2);background:var(--white);font-size:12.5px;color:#4B5563;}
+.cfg-btn:hover{border-color:var(--brand-line);color:var(--brand);}
+.cfg-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+.cfg-btn.primary:hover{background:var(--brand-dark);color:#fff;}
+
+.mtable{width:100%;min-width:1000px;border-collapse:collapse;table-layout:fixed;}
+.tbl-scroll{overflow-x:auto;}
+.mtable tbody tr:hover td{background:#FCFCFD;}
+/* 生命周期阶段标签：颜色与后台「会员旅程」配置保持一致（后台改色后同步 M_STAGE_COLOR 即可） */
+.stage-chip{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;white-space:nowrap;}
+.stage-up{display:inline-block;margin-left:4px;font-size:12px;color:#1F8A62;font-weight:700;cursor:help;}
+.node-cnt{font-size:14px;font-weight:700;color:#2A3140;}
+.node-cnt small{font-size:11.5px;color:#A6AEBA;font-weight:400;margin-left:2px;}
+.goal-cell{display:flex;align-items:center;gap:10px;}
+.goal-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
+.goal-chip{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;background:#FFF1E3;color:#C2410C;border:1px solid #FBD8AE;white-space:nowrap;}
+.goal-none{font-size:12px;color:#B4BBC6;}
+.goal-ratio{flex:none;font-size:11.5px;color:#98A1AE;}
+.hit{font-size:12.5px;color:#4C5563;white-space:nowrap;}
+.hit.miss{color:#B4BBC6;}
+.hit.hold{color:#B45309;}
+.dlt{font-size:11px;color:#A6AEBA;margin-top:2px;white-space:nowrap;}
+.state.idle{background:#F1F3F6;color:#8A93A0;}
+.state.paused{background:#FDECEC;color:#C0392B;}
+.cost{font-size:13px;color:#39414D;white-space:nowrap;}
+.cost.hold{color:#B45309;font-size:12px;}
+.vt{display:inline-block;padding:1px 9px;border-radius:3px;font-size:12px;white-space:nowrap;cursor:help;}
+.vt.t1{background:#FFF1E3;color:#C2410C;font-weight:600;}
+.vt.t2{background:#EAF1FE;color:#2F6BD8;}
+.vt.t3{background:#E9F7F1;color:#1F8A62;}
+.vt.t4{background:#F1F3F6;color:#7A828E;}
+/* 行内操作 */
+.op-cell{display:flex;align-items:center;gap:8px;}
+.op-link{font-size:12.5px;color:#2F7FBF;white-space:nowrap;}
+.op-link:hover{color:var(--brand);text-decoration:underline;}
+.op-link.pause{color:#C0392B;}
+.op-link.cont{color:#1F8A62;}
+.op-done{color:#C9CED6;font-size:12.5px;}
+/* 二次确认弹窗 */
+.mc-mask{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;z-index:10000;}
+.mc-modal{width:432px;max-width:92vw;background:var(--white);border-radius:6px;box-shadow:0 10px 30px rgba(16,24,40,.18);overflow:hidden;}
+.mc-head{display:flex;align-items:center;gap:9px;padding:15px 20px 13px;font-size:15px;font-weight:600;border-bottom:1px solid var(--line-2);}
+.mc-head .bar{width:3px;height:15px;background:var(--brand);border-radius:2px;}
+.mc-body{padding:16px 20px;font-size:13px;color:#4C5563;line-height:1.75;}
+.mc-body b{color:#2A3140;}
+.mc-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px 16px;}
+.mc-cancel,.mc-ok{height:32px;padding:0 20px;border-radius:3px;font-size:13px;cursor:pointer;}
+.mc-cancel{background:var(--white);border:1px solid var(--line-2);color:#5A6472;}
+.mc-cancel:hover{color:var(--brand);border-color:var(--brand);}
+.mc-ok{border:none;color:#fff;background:var(--brand);}
+.mc-ok:hover{filter:brightness(.95);}
+.mc-ok.warn{background:#D93B2B;}
+.mc-ok.ok{background:#1F8A62;}
+/* 轻提示 */
+.m-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;
+  padding:9px 18px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:10001;}
+.m-toast.show{opacity:1;}
+
+/* ===== 会员列表筛选栏 ===== */
+.mf-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:#FAFBFC;border:1px solid var(--line-2);border-radius:6px;margin-bottom:14px;}
+.mf-bar .lb{color:#5A6472;font-size:13px;white-space:nowrap;flex:none;}
+/* 筛选项成组：标签与控件始终同一行，不因换行被拆开 */
+.mf-field{display:inline-flex;align-items:center;gap:10px;flex:none;white-space:nowrap;}
+.mf-bar .spacer{flex:1;}
+.mf-text{width:190px;height:32px;border:1px solid var(--line-2);border-radius:3px;padding:0 10px;font-size:13px;background:var(--white);}
+.mf-text::placeholder{color:#B4BBC6;}
+.mf-range{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:3px;background:var(--white);}
+.mf-range input{border:none;background:transparent;font-size:13px;color:#2A3140;}
+.mf-range input[type=date]{width:126px;}
+.mf-range input[type=text],.mf-range input[type=number]{width:64px;min-width:0;text-align:center;appearance:textfield;-moz-appearance:textfield;}
+.mf-range input[type=text]::-webkit-outer-spin-button,
+.mf-range input[type=number]::-webkit-outer-spin-button,
+.mf-range input[type=text]::-webkit-inner-spin-button,
+.mf-range input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.mf-range input:focus{outline:none;}
+.mf-range .sep{color:#C9CED6;}
+.mf-bar :focus-within{outline:none;}
+.mf-text:focus,.mf-range:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px rgba(255,138,31,.12);}
+.mf-reset{height:32px;padding:0 16px;background:var(--white);border:1px solid var(--line-2);border-radius:3px;color:#5A6472;font-size:13px;cursor:pointer;}
+.mf-reset:hover{color:var(--brand);border-color:var(--brand);}
+.mf-search{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;background:var(--brand);border:none;border-radius:3px;color:#fff;font-size:13px;font-weight:500;cursor:pointer;}
+.mf-search:hover{background:var(--brand-dark);}
+
+/* 最新触达时间 */
+.lt-time{font-size:12.5px;color:#39414D;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.lt-node{font-size:11px;color:#A6AEBA;margin-top:2px;white-space:nowrap;}
+.one-row-note{color:#98A1AE;font-size:12px;white-space:nowrap;}
+
+/* 顶部统计补充（触达人数 / 人均节点数 的副信息） */
+.info-meta .meta-sub{color:#A6AEBA;font-size:12px;margin-left:3px;}
+
+/* ===== 营销目标筛选（可多选，查看已完成该目标的会员） ===== */
+.mf-goalbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--white);
+  border:1px solid var(--line-2);border-radius:6px;margin:-4px 0 14px;}
+.mf-goalbar .lb{color:#5A6472;font-size:13px;white-space:nowrap;}
+.mf-goalbar .spacer{flex:1;}
+.mf-goal{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:14px;
+  border:1px solid var(--line-2);background:var(--white);color:#4C5563;font-size:12.5px;cursor:pointer;transition:all .13s ease;}
+.mf-goal:hover{border-color:var(--brand-line);color:var(--brand);}
+.mf-goal i{font-style:normal;font-weight:600;color:#98A1AE;}
+.mf-goal.on{background:#FFF7EF;border-color:var(--brand);color:#B45309;font-weight:500;}
+.mf-goal.on i{color:#C2410C;}
+.mf-goal-tip{font-size:11.5px;color:#A6AEBA;}
+.mf-clear{font-size:12.5px;color:#6B7480;background:none;border:none;cursor:pointer;}
+.mf-clear:hover{color:var(--brand);}
+.mf-export{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 13px;border-radius:3px;
+  border:1px solid var(--brand-line);background:#FFF7EF;color:#B45309;font-size:12.5px;cursor:pointer;}
+.mf-export:hover{background:#FFEFDD;border-color:var(--brand);}
+
+/* ===== 跟进价值分层卡片 ===== */
+.cls-tip{color:#98A1AE;font-size:12px;}
+.cls-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.cls-card{display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:6px;padding:13px 15px;cursor:pointer;transition:all .14s ease;background:var(--white);}
+.cls-card:hover{box-shadow:0 2px 10px rgba(16,24,40,.06);}
+.cls-card.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset;background:#FFFBF7;}
+.cls-card .cc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.cls-card .cc-name{font-size:14px;font-weight:600;}
+.cls-card .cc-num{font-size:20px;font-weight:700;letter-spacing:.2px;}
+.cls-card .cc-pct{font-size:12px;color:#98A1AE;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.cls-card .cc-pct .cc-score{font-size:11px;color:#98A1AE;border:1px solid var(--line-2);border-radius:3px;padding:0 5px;line-height:16px;}
+.cls-card .cc-desc{font-size:12px;color:#6B7480;line-height:1.55;min-height:37px;}
+/* 分层算法：分数区间与跟进动作 */
+.cls-card .cc-algo{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line-2);}
+.cc-algo .ca-t{display:flex;align-items:center;gap:6px;font-size:11px;color:#98A1AE;margin:0 0 6px;}
+.cc-algo .ca-ls{list-style:none;margin:0 0 8px;padding:0;}
+.cc-algo .ca-ls:last-child{margin-bottom:0;}
+.cc-algo .ca-ls li{position:relative;padding-left:11px;font-size:11.5px;color:#6B7480;line-height:1.8;}
+.cc-algo .ca-ls li::before{content:'';position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:#C9CED6;}
+.cc-algo .ca-ls.deny li::before{background:#E8B4AE;}
+.cc-algo .ca-ls li b{font-weight:600;color:#1F2937;}
+.ca-lb{flex:none;height:16px;padding:0 5px;border-radius:3px;font-size:10px;font-weight:600;line-height:16px;letter-spacing:.2px;}
+.ca-lb.need{background:#EEF4FF;color:#2F6BD8;}
+.ca-lb.deny{background:#FDECEC;color:#C0392B;}
+/* 搜索 + 分页 */
+.msearch{width:200px;height:30px;border:1px solid var(--line-2);border-radius:3px;padding:0 10px;font-size:13px;}
+.msearch::placeholder{color:#B4BBC6;}
+.msearch:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px rgba(255,138,31,.12);}
+.mpager{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 2px 2px;color:#6B7480;font-size:13px;}
+.list-cap{margin-top:10px;padding:10px 12px;background:#FAFBFC;border:1px solid var(--line-1);border-radius:6px;font-size:12px;line-height:1.9;color:#6B7480;}
+.list-cap b{display:block;color:#5A6472;font-weight:600;margin-bottom:2px;}
+.list-cap span{display:block;}
+.list-cap i{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px;}
+.list-cap em{font-style:normal;color:#5A6472;font-weight:600;}
+.mpager .pages{display:flex;align-items:center;gap:6px;}
+.mpager .pg{min-width:26px;height:26px;padding:0 7px;border:1px solid var(--line-2);border-radius:3px;background:var(--white);color:#5A6472;font-size:12px;cursor:pointer;}
+.mpager .pg:hover:not(:disabled){border-color:var(--brand);color:var(--brand);}
+.mpager .pg:disabled{color:#C9CED6;cursor:not-allowed;}
+.mpager .pg.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+/* ==========================================================================
+   交付规范 · 后台公共导航壳（规范 §2 后台公共导航 + §4 标题、文字与数据）
+   适用：营销画布模块内的后台页面（列表 / 新建 / 单画布分析 / 模板 / 节点总览 /
+        投产分析 / 会员列表 / 会员详情 / 数据分析汇总）。
+   说明：本层只统一「顶部导航 + 左侧菜单 + 面包屑 + 页面底色 + 基础文字」，
+        不改各页自己的内容容器、栅格与业务样式。
+   —— 由「晓柚 ROS 营销画布样式交付包-20260924」的规范提取
+   ========================================================================== */
+html,body{min-width:var(--layout-min-width);}
+body{background:var(--bg-page);color:var(--text-primary);font-size:var(--el-font-size-base);line-height:var(--lh-base);}
+.topbar{height:var(--layout-header-height);background:var(--header-bg);padding:0 var(--sp-16);gap:0;z-index:var(--z-fixed-nav);}
+.brand{width:12.5rem;height:var(--layout-header-height);flex:none;gap:var(--sp-8);padding:0;color:#fff;font-size:var(--el-font-size-base);font-weight:600;}
+.mainnav{gap:0;}
+.mainnav a{height:var(--nav-item-h);padding:0 var(--sp-20);color:#fff;opacity:var(--header-nav-opacity);font-size:var(--el-font-size-base);line-height:var(--nav-item-h);white-space:nowrap;}
+.mainnav a:hover,.mainnav a.active{color:#fff;opacity:1;}
+.mainnav a.active::after{left:var(--sp-20);right:var(--sp-20);height:2px;border-radius:0;background:var(--el-color-primary);}
+.topright{gap:var(--sp-16);}
+.assist{color:#fff;font-size:var(--el-font-size-base);}
+.assist .ico,.user .avatar{background:var(--el-color-primary);}
+.user .uname{font-size:var(--el-font-size-base);}
+.user .uname b{color:#fff;}
+.user .uname span{color:#fff;opacity:var(--header-account-opacity);font-size:var(--el-font-size-extra-small);}
+.layout{height:calc(100dvh - var(--layout-header-height));}
+.sidenav{position:relative;width:var(--layout-aside-width);flex:none;overflow-y:auto;padding:0 0 var(--sp-24);background:var(--white);border-right:0;box-shadow:var(--aside-shadow);z-index:var(--z-local-sticky);}
+.sidenav::-webkit-scrollbar{width:0;height:0;}
+.nav-group{padding:var(--aside-group-margin-top) var(--sp-16) 0;}
+.nav-group + .nav-group{margin:0;padding:var(--aside-group-margin-top) var(--sp-16) 0;border-top:0;}
+.nav-group-title{height:var(--aside-menu-item-h);margin:0 0 var(--aside-title-gap-after);padding:0;gap:var(--sp-8);color:var(--text-tip);font-size:var(--el-font-size-base);font-weight:500;line-height:var(--aside-menu-item-h);}
+.nav-group-title .gi{width:16px;height:16px;color:var(--text-tip);}
+.nav-grid{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:var(--aside-menu-gap-x);row-gap:var(--sp-16);}
+.nav-item{display:inline-flex;width:var(--aside-menu-item-w);min-width:var(--aside-menu-item-w);height:var(--aside-menu-item-h);min-height:var(--aside-menu-item-h);align-items:center;gap:var(--sp-4);margin:0;padding:0;color:var(--text-primary);font-size:var(--el-font-size-base);font-weight:400;line-height:var(--aside-menu-item-h);}
+.nav-item:hover,.nav-item.active{background:none;color:var(--el-color-primary);}
+.nav-item.active{font-weight:500;}
+.content{min-width:0;overflow:auto;padding:0;background:var(--bg-page);}
+/* 面包屑：48px 白底。列表页用 .breadcrumb，其余后台页用 .crumb —— 统一成一套规则 */
+.breadcrumb,.crumb{height:3rem;display:flex;align-items:center;gap:var(--sp-8);padding:0 var(--sp-16);background:var(--white);box-shadow:inset 0 -1px 0 rgba(0,0,0,.1);font-size:var(--el-font-size-base);line-height:var(--lh-base);white-space:nowrap;color:rgba(0,0,0,.65);}
+.breadcrumb .crumb-link,.crumb .lk{color:rgba(0,0,0,.65);text-decoration:none;}
+.breadcrumb .crumb-link:hover,.crumb .lk:hover{color:var(--link-color);}
+.breadcrumb .crumb-sep,.crumb .sep{color:var(--text-tip);}
+.breadcrumb .crumb-current,.crumb .now{color:rgba(0,0,0,.45);}
+.crumb-acts{gap:8px;}
+.crumb-acts .tb-btn,.crumb-acts .btn{height:32px;padding:0 15px;border-radius:var(--el-border-radius-base);font-size:var(--el-font-size-base);line-height:32px;}
+/* 规范 6：所有可操作元素保留可见的键盘焦点 */
+:where(button,a,input,select,[tabindex]):focus-visible{outline:2px solid var(--el-color-primary);outline-offset:2px;}
+
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-logo"><svg width="22" height="22" viewBox="0 0 32 32"><defs><linearGradient id="xrosLogG" x1="7" y1="5" x2="25" y2="27" gradientUnits="userSpaceOnUse"><stop offset=".06" stop-color="#F7CE22"/><stop offset=".5" stop-color="#F79A20"/><stop offset="1" stop-color="#EE6A1C"/></linearGradient></defs><path d="M26.1 15.8A11.2 11.2 0 1 1 19.9 6.9" fill="none" stroke="url(#xrosLogG)" stroke-width="4.2" stroke-linecap="round"/><path d="M19.8 7.2C20 4.4 21.9 2.6 24.7 2.7C24.7 5.6 22.8 7.4 19.8 7.2Z" fill="#3E9E45"/></svg></span>晓柚ROS</div>
+  <nav class="mainnav">
+    <a href="javascript:;">首页</a>    <a href="marketing-canvas-list.html" class="active">营销</a>
+    <a href="goods-edit.html">商城</a><a href="order-detail.html">订单</a>
+    <a href="member-lifecycle-ops.html">会员</a><a href="sales-lead.html">导购</a>    <a href="javascript:;">数据</a><a href="javascript:;">分账</a><a href="javascript:;">财务</a><a href="javascript:;">设置</a>
+  </nav>
+  <div class="topright">
+    <div class="assist">
+      <span class="ico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg></span>
+      帮助中心
+    </div>
+    <div class="user">
+      <span class="avatar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4S18.1 16.4 19.5 20"/></svg></span>
+      <span class="uname"><b>超级管理员</b><span>，捷釉信息</span><span style="font-size:9px">▾</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18M3 12h18M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg></span>营销活动</div>
+      <div class="nav-grid">
+        <div class="nav-item">会员营销</div><div class="nav-item">商城营销</div>
+        <div class="nav-item">游戏营销</div><div class="nav-item">活动查询</div>
+        <div class="nav-item active" data-href="marketing-canvas-list.html" title="营销画布管理">营销画布</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M2.5 10h19"/></svg></span>卡券管理</div>
+      <div class="nav-grid">
+        <div class="nav-item">卡券管理</div><div class="nav-item">卡券领取记录</div>
+        <div class="nav-item">微信代金券</div><div class="nav-item">领取核销记录</div>
+        <div class="nav-item">卡券转赠记录</div><div class="nav-item">电商券制作</div>
+        <div class="nav-item">电商券发放</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2l8-4.4z"/><path d="M12 12l8-4.4M12 12v9.2M12 12L4 7.6"/></svg></span>电商自动化营销</div>
+      <div class="nav-grid">
+        <div class="nav-item">营销活动</div><div class="nav-item">活动模板</div>
+        <div class="nav-item">短信记录查询</div><div class="nav-item">外呼打卡记录</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.5 11.6c0 3.9-3.9 7-8.6 7-1 0-2-.1-2.9-.4L4.4 20l1.1-3.3a6.7 6.7 0 0 1-2-4.6c0-3.9 3.9-7 8.6-7s8.4 3.1 8.4 6.5z"/></svg></span>企业微信</div>
+      <div class="nav-grid">
+        <div class="nav-item">群发消息</div><div class="nav-item">群发朋友圈</div>
+        <div class="nav-item">群发客户群</div><div class="nav-item">企微客户</div>
+        <div class="nav-item">企微成员</div><div class="nav-item">欢迎语</div>
+        <div class="nav-item">基础设置</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l7.8 4.5v9.4L12 21.2 4.2 16.7V7.3L12 2.8z"/><circle cx="12" cy="12" r="3"/></svg></span>全渠道推广</div>
+      <div class="nav-grid">
+        <div class="nav-item">推广活动</div><div class="nav-item">渠道管理</div>
+        <div class="nav-item">腾讯广告</div><div class="nav-item">抖音广告</div>
+        <div class="nav-item">活码</div><div class="nav-item">公众号</div>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title"><span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7" cy="7.5" r="2.6"/><circle cx="17" cy="7.5" r="2.6"/><circle cx="12" cy="16.5" r="2.6"/><path d="M9 9.2l2 5M15 9.2l-2 5"/></svg></span>开放平台</div>
+      <div class="nav-grid"><div class="nav-item">第三方应用</div></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumb">
+      营销 <span class="sep">/</span>
+      <a href="marketing-canvas-list.html" style="color:inherit;">营销画布管理</a>
+      <span class="sep">/</span>
+      <span class="now" id="cbName">单画布分析</span>
+      <span class="sep">/</span>
+      <span class="now">会员列表</span>
+    </div>
+
+    <div class="info-card">
+      <h1 id="cvName">新人首单转化引导</h1>
+      <div class="info-meta">
+        <span>触发事件：<b>注册成功</b></span>
+        <span>触达人数：<b id="cvReach">3,842</b></span>
+        <span>人均节点数：<b id="cvAvg">6.1</b></span>
+        <span>节点数：<b id="cvNodes">8</b></span>
+        <span>执行状态：<b id="cvRun">执行中</b></span>
+      </div>
+      <div class="goal-line">
+        <span class="gl-lb">营销目标：</span>
+        <div class="gl-chips" id="cvGoals"></div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="sec-head">
+        <span class="bar"></span><h2>跟进价值分层</h2>
+        <span class="spacer"></span>
+      </div>
+      <div class="cls-cards" id="clsCards"></div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <span class="bar"></span><h2>会员列表</h2>
+        <span class="spacer"></span>
+        <span class="one-row-note" title="会员列表即执行历史：同一会员只保留最新一条执行记录，新记录覆盖旧记录">同一会员仅保留最新一条记录</span>
+        <button type="button" class="mf-export" id="btnColCfg" title="配置会员列表显示的字段（会员名称、操作为固定列），导出列与当前配置一致">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h7M15 6.5h5M4 12h3M11 12h9M4 17.5h9M17 17.5h3"/><circle cx="13" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17.5" r="2"/></svg>
+          字段配置
+        </button>
+        <button type="button" class="mf-export" id="btnExport" title="导出当前筛选条件下的会员列表（Excel），含画布信息、分层分布，明细列与当前字段配置一致">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
+          导出
+        </button>
+        <div class="tabs" id="stTabs">
+          <span class="tab active" data-st="全部">全部</span>
+          <span class="tab" data-st="结束">结束</span>
+          <span class="tab" data-st="执行中">执行中</span>
+          <span class="tab" data-st="已暂停">已暂停</span>
+          <span class="tab" data-st="未开始">未开始</span>
+        </div>
+      </div>
+      <div class="mf-bar">
+        <span class="mf-field">
+          <span class="lb">会员信息：</span>
+          <input class="mf-text" id="mSearch" placeholder="会员名称 / 会员手机号，多个用「，」隔开" title="支持用逗号隔开一次查多条，如：张三，13800001111"/>
+        </span>
+        <span class="mf-field">
+          <span class="lb">开始时间：</span>
+          <span class="mf-range"><input type="date" id="fFrom"/><span class="sep">~</span><input type="date" id="fTo"/></span>
+        </span>
+        <span class="mf-field">
+          <span class="lb">触达节点数：</span>
+          <span class="mf-range">
+            <input type="text" inputmode="numeric" id="fNodeMin" placeholder="不限" title="该会员在本画布被触达的节点数（下限）"/>
+            <span class="sep">~</span>
+            <input type="text" inputmode="numeric" id="fNodeMax" placeholder="不限" title="该会员在本画布被触达的节点数（上限）"/>
+          </span>
+        </span>
+        <span class="spacer"></span>
+        <button type="button" class="mf-search" id="fSearch">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.7" y2="16.7"/></svg>
+          搜索
+        </button>
+        <button type="button" class="mf-reset" id="fReset">重置</button>
+      </div>
+      <div class="mf-goalbar">
+        <span class="lb">营销目标：</span>
+        <span id="mfGoals" style="display:contents"></span>
+        <span class="spacer"></span>
+        <span class="mf-goal-tip" id="mfGoalHint">点击目标可查看已达成该目标的会员（可多选）</span>
+      </div>
+      <div class="tbl-scroll">
+        <table class="mtable">
+          <colgroup id="mCols"></colgroup>
+          <thead id="mHead"></thead>
+          <tbody id="mBody"></tbody>
+        </table>
+      </div>
+      <div class="mpager">
+        <span>共 <b id="mTotal">60</b> 条</span>
+        <span class="pages" id="mPages"></span>
+      </div>
+      <div class="list-cap">
+        <b>口径说明</b>
+        <span><i>①</i><em>最新触达时间 / 当前节点</em>：取会员最新一次进入本画布节点的时间与节点名称；会员已结束流转的，展示进入「结束节点」的时间与结束节点名称。</span>
+        <span><i>②</i><em>触达人数</em>：凡是进入该画布的会员均计入（去重统计），进入即计入，不要求走到某个节点。</span>
+        <span><i>③</i><em>结束后不计入</em>：会员到达结束节点（或画布结束）后，其后续行为不再计入本画布的触达、转化与成交统计；结束时点前已产生的数据保留。</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+
+/* ============ 会员数据（会员列表 / 执行历史 / 营销详情 共用同一套生成逻辑，保证三处内容一致） ============ */
+const pad2 = n => String(n).padStart(2, '0');
+const fmtDT = d => `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+const fmtDay = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+/* 最新触达时间（年月日时分秒） */
+const fmtStamp = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+const M_CANVAS = (() => { try { return decodeURIComponent(new URLSearchParams(location.search).get('name') || ''); } catch(_) { return ''; } })() || '新人首单转化引导';
+
+/* 画布节点（与「节点流转链路」一致）/ 生命周期与等级序列 */
+const M_NODES = ['注册成功','是否首单用户','等待30分钟','发放首单优惠券','微信模板消息','A/B 文案分流','首单7天下单','完成首单转化'];
+const M_NODE_TYPES = ['触发事件','条件判断','等待','营销动作','消息推送','A/B 测试','条件判断','目标'];
+const M_TOTAL = M_NODES.length;
+/* ===== 画布内各节点的「会员停留时长」（分钟）=====
+   与「节点总览 · 平均耗时」同口径：节点 k 的停留时长 = 节点 k → k+1 的时间间隔。
+   基准值取本画布真实的节点配置：条件判断的归因回传（约 2 天）、等待 30 分钟、
+   券发放到券被使用（约 3 天）、微信模板消息推送（分钟级）、7 天观察窗口内实际下单、
+   完成转化回传；再按会员逐个浮动，避免出现「几小时跑完整个画布」这类脱离实际的数据。 */
+const M_SEG_MIN = [2880, 30, 4320, 6, 3, 4608, 9];
+const M_SEG_JIT = [0.30, 0, 0.30, 0.45, 0.45, 0.35, 0.45];
+const mSegMin = (i, k) => {
+  const base = M_SEG_MIN[k] || 0, jit = M_SEG_JIT[k] || 0;
+  if(!jit) return base;
+  const v = ((i * 61 + k * 41 + i * k * 17) % 101) / 100;   // 0~1 的确定性打散，逐会员 / 逐节点都不同
+  return Math.max(1, Math.round(base * (1 + jit * (v * 2 - 1))));
+};
+/* 时长展示：< 1 小时按分钟、< 1 天按小时、≥ 1 天按天 */
+const mDur = min => {
+  if(min == null) return '—';
+  if(min < 60) return Math.round(min) + 'min';
+  if(min < 1440) return (Math.round(min / 6) / 10) + 'h';
+  const d = min / 1440;
+  return Math.round(d * 10) / 10 + '天';
+};
+const M_STAGES = ['活跃会员','潜客','高价值会员','首消会员','休眠会员','流失会员','活跃会员','潜客'];
+const M_STAGE_W = { '高价值会员':1.0, '忠诚会员':0.95, '复购会员':0.9, '活跃会员':0.85, '首消会员':0.7, '潜客':0.62, '新注册会员':0.5, '休眠会员':0.28, '流失会员':0.15 };
+const M_STAGE_ORDER = ['潜客','新注册会员','首消会员','活跃会员','复购会员','忠诚会员','高价值会员','休眠会员','流失会员'];
+/* 会员旅程阶段配色：与后台「会员旅程」配置保持一致 */
+const M_STAGE_COLOR = {
+  '潜客':        { bg:'#F1F2F4', fg:'#757E8D' },
+  '新注册会员':  { bg:'#E1F2F6', fg:'#077B97' },
+  '首消会员':    { bg:'#E0F5F2', fg:'#0B7B6C' },
+  '活跃会员':    { bg:'#E3F4E9', fg:'#138B3F' },
+  '复购会员':    { bg:'#E5ECFD', fg:'#1F54C8' },
+  '忠诚会员':    { bg:'#EFE7FD', fg:'#6931C9' },
+  '高价值会员':  { bg:'#FFF2E5', fg:'#D77A20' },
+  '休眠会员':    { bg:'#F6EAE1', fg:'#994708' },
+  '流失会员':    { bg:'#FBE5E5', fg:'#BB2020' },
+};
+const stageColor = s => M_STAGE_COLOR[s] || { bg:'#F1F3F6', fg:'#6B7480' };
+const stageChip = (s, title) => `<span class="stage-chip" style="background:${stageColor(s).bg};color:${stageColor(s).fg}" title="${title || s}">${s}</span>`;
+
+const M_LEVELS = ['普通会员','银卡会员','金卡会员','白金会员','钻石会员'];
+const M_PRODUCTS = [
+  { nm:'轻盈保湿面霜 50ml', price:299 },
+  { nm:'氨基酸洁面乳 120g',  price:129 },
+  { nm:'抗初老精华 30ml',    price:459 },
+  { nm:'会员专享礼盒',        price:699 },
+  { nm:'便携化妆包',          price:69  },
+  { nm:'轻奢护肤套装',        price:3280 },
+  { nm:'奢华臻享礼盒',        price:5999 },
+];
+/* 本营销画布的营销效果目标（会员列表「营销效果」列按该目标集合计算达成情况） */
+const M_GOALS = [
+  { key:'reg',  desc:'完成注册',        ok:m => m.hit >= 1 },
+  { key:'big',  desc:'单笔消费超3000元', ok:m => m.orders.some(o => (o.amount || o.price) > 3000) },
+  { key:'high', desc:'转化为高价值会员', ok:m => m.hit >= 1 && m.stage === '高价值会员' },
+];
+const goalHits = m => M_GOALS.filter(g => g.ok(m));
+/* 本画布在「新建画布」时配置的营销目标（与管理列表页同源；数组为 [目标文案, 达成率%]） */
+const M_CANVAS_GOALS = {
+  '新人首单转化引导':   [['下单率≥90%',47], ['完成注册（人数）≥1,000人',38], ['复购率≥25%',21]],
+  '休眠会员唤醒流程':   [['挽回率≥50%',19], ['下单金额≥200元',12]],
+  '高价值会员保级提醒': [['转化率≥90%',80], ['会员升级 ≥ 白金会员',64], ['客单价≥800元',58]],
+  '流失会员回归礼包':   [['挽回率≥5%',5]],
+  '活跃会员交叉推荐':   [['复购率≥38%',38], ['连带购买件数≥2件',31], ['累计消费金额≥1,500元',26]],
+  '积分到期提醒':       [['积分核销率≥60%',62], ['访问天数≥3天',44]],
+  '潜在会员注册引导':   [['注册转化率≥8%',8], ['完成注册（完成率）≥10%',6]],
+};
+const mCanvasGoals = () => M_CANVAS_GOALS[M_CANVAS] || M_CANVAS_GOALS['新人首单转化引导'];
+/** 营销目标 chip：多个目标全部展示，并给出各自的达成率 */
+const mGoalChips = () => {
+  const gs = mCanvasGoals();
+  return gs.map(([desc, pct]) => pct == null
+    ? `<span class="gl-chip wait" title="${desc}">${desc}<i>待运行</i></span>`
+    : `<span class="gl-chip" title="${desc}｜达成率 ${pct}%">${desc}`
+        + `<span class="gl-bar"><span style="width:${pct}%"></span></span><i>${pct}%</i></span>`).join('')
+    + (gs.length > 1 ? `<span class="gl-more">共 ${gs.length} 个营销目标</span>` : '');
+};
+/* 跟进价值四档：系统按「画布触达完成度 + 生命周期阶段 + 营销目标达成 + 会员历史行为」综合评分分层 */
+/* ===== 跟进价值分层算法（两段式：五维加权总分 → 按分数区间落档） ===== */
+/* ① 总分权重：画布触达完成度 / 生命周期阶段 / 是否走完全流程 / 会员历史行为 / 营销目标达成 */
+const TIER_SCORE_W = { reach:0.22, stage:0.12, convert:0.10, hist:0.36, goal:0.20 };
+/* ② 会员历史行为子公式（0~100）的 5 个子项 */
+const TIER_HIST_RULE = [
+  { k:'历史消费金额', w:35,  f:'min(1, 累计消费金额 ÷ 50,000)' },
+  { k:'历史消费频次', w:20,  f:'min(1, 累计消费笔数 ÷ 18)' },
+  { k:'近期活跃度 R', w:25,  f:'距最近一次消费 ≤7 天 1.0 · ≤15 天 0.8 · ≤30 天 0.6 · ≤60 天 0.4 · >60 天 0.2' },
+  { k:'历史互动活跃', w:20,  f:'min(1, 历史互动次数 ÷ 28)' },
+  { k:'负向行为扣分', w:-30, f:'min(0.30, 退单笔数 × 0.08)，按减分计，合计结果不低于 0' },
+];
+/* ③ 四档分层定义：只看总分区间，不设准入条件、不设否决条件
+   min / max ：总分区间（左闭右闭）
+   desc      ：分层说明
+   action    ：系统建议跟进动作
+   calc      ：列表 / 分析页悬浮说明用的特征描述
+   fallback  ：兜底档（< 42 分一律归入） */
+const M_TIERS = [
+  { key:'优先跟进', tone:'t1', min:92, max:100,
+    desc:'营销目标全部达成、历史消费力强且近期活跃的高价值会员，优先投入跟进',
+    action:'24 小时内 1v1 跟进 · 派发专属权益与新品试用 · 纳入高价值会员保级计划',
+    calc:'目标全部达成 · 高价值会员 · 历史消费高且近期活跃，最优跟进人群' },
+  { key:'重点培育', tone:'t2', min:70, max:91,
+    desc:'历史行为良好但尚未达成目标，值得持续培育',
+    action:'权益 / 内容催化复购 · 推送高阶权益试用 · 7 天后复盘目标达成情况',
+    calc:'有历史消费与互动，画布触达推进中，可通过权益 / 内容继续催化' },
+  { key:'常规维护', tone:'t3', min:42, max:69,
+    desc:'触达与历史行为平稳、信号中性，按流程维护即可',
+    action:'按画布流程常态维护 · 使用标准触达模板 · 每月复盘一次分层变化',
+    calc:'历史消费与互动一般，画布触达正常，保持常态运营节奏' },
+  { key:'观察暂缓', tone:'t4', min:0, max:41, fallback:true,
+    desc:'历史消费弱、近期沉寂或有退单等负向行为，建议暂缓投入',
+    action:'暂停高频触达 · 仅保留低成本渠道 · 转入长期沉睡唤醒池',
+    calc:'消费金额低 / 长期未消费 / 存在退单，触达响应弱，优先降低打扰' }
+];
+/* 分层判定：只看总分落档，自上而下命中即止，其余归入兜底「观察暂缓」
+   负向行为（退单等）不再单独设为否决项，已计入「会员历史行为」的扣分项 */
+function tierOf(o){
+  const s = o.score || 0;
+  if(s >= 92) return '优先跟进';
+  if(s >= 70) return '重点培育';
+  if(s >= 42) return '常规维护';
+  return '观察暂缓';
+}
+/* 分层维度说明（会员列表 / 数据页「介绍」统一使用） */
+const TIER_DIM = [
+  { k:'画布触达完成度', w:22, d:'会员在本画布已触达节点数 / 画布节点总数',
+    f:'已触达节点数 ÷ 画布节点总数（本画布共 8 个节点）' },
+  { k:'生命周期阶段', w:12, d:'当前所处生命周期阶段的活跃度（高价值会员 > 活跃会员 > 潜客 …）',
+    f:'按当前阶段取活跃度系数：高价值会员 1.00 · 忠诚会员 0.95 · 复购会员 0.90 · 活跃会员 0.85 · 潜客 0.62 · 潜客 0.50 · 休眠会员 0.28 · 流失会员 0.15' },
+  { k:'走完全流程', w:10, d:'是否完成画布全部流程节点',
+    f:'走完全部节点 = 1（满分），未走完 = 0' },
+  { k:'会员历史行为', w:36, d:'历史消费金额 35% + 历史消费频次 20% + 近期活跃度(R 值) 25% + 互动活跃 20% − 退单等负向行为扣分',
+    f:'见下方「会员历史行为子公式」' },
+  { k:'营销目标达成', w:20, d:'已达成营销目标数 / 画布营销目标总数',
+    f:'已达成营销目标数 ÷ 画布营销目标总数（本画布共 3 个目标）' }
+];
+const TIER_DIM_TEXT = '分层口径：系统结合画布触达完成度、生命周期阶段、流程完成情况、会员历史行为（含退单等负向行为扣分）与营销目标达成综合评分自动落档，具体权重由后台统一配置。';
+/* 一句话口径说明（章节说明行使用） */
+const TIER_FORMULA_TEXT = '综合评分参考：触达完成度 · 生命周期阶段 · 走完全流程 · 会员历史行为 · 目标达成（前端不透出具体权重配比）';
+/* 判定顺序说明（弹窗 / 导出统一使用） */
+const TIER_LOGIC_TEXT = '按综合评分自动落档为「优先跟进 / 重点培育 / 常规维护 / 观察暂缓」四档；退单等负向行为已计入会员历史行为评估，不再单独设置准入与否决条件。';
+
+/* 暂停状态持久化（详情页暂停后，列表页同步生效） */
+const M_PAUSE_KEY = 'xros_member_paused_v1';
+function mLoadPaused(){ try{ const v = JSON.parse(localStorage.getItem(M_PAUSE_KEY) || '{}'); return (v && typeof v === 'object') ? v : {}; }catch(_){ return {}; } }
+function mSavePaused(map){ try{ localStorage.setItem(M_PAUSE_KEY, JSON.stringify(map)); }catch(_){} }
+
+/* ===== 会员历史行为评分（0~100）：进入本画布之前的行为表现 ===== */
+const HIST_AMT = [12800, 5600, 2400, 680, 1980, 32500, 890, 4300];
+/* 历史消费金额 35% + 历史消费频次 20% + 近期活跃度(R 值) 25% + 历史互动活跃 20% − 退单等负向行为扣分 */
+function histScoreOf(h){
+  const amt  = Math.min(1, h.histAmt / 50000);                     // 历史消费金额（5 万元封顶）
+  const freq = Math.min(1, h.histOrders / 18);                     // 历史消费频次（18 笔封顶）
+  const r = h.lastBuyDays;                                         // 最近消费距今天数
+  const rec  = r <= 7 ? 1 : r <= 15 ? 0.8 : r <= 30 ? 0.6 : r <= 60 ? 0.4 : 0.2;
+  const act  = Math.min(1, h.histActs / 28);                       // 历史互动次数（28 次封顶）
+  const neg  = Math.min(0.3, h.refunds * 0.08);                    // 退单等负向行为扣分
+  return Math.max(0, Math.min(1, amt * 0.35 + freq * 0.20 + rec * 0.25 + act * 0.20 - neg)) * 100;
+}
+/* 历史行为四要素（用于列表 tooltip / 详情展示） */
+const histDims = m => [
+  ['历史消费金额', '¥' + m.histAmt.toLocaleString('en-US')],
+  ['历史消费频次', m.histOrders + ' 笔'],
+  ['最近消费', m.lastBuyDays + ' 天前'],
+  ['历史互动', m.histActs + ' 次'],
+];
+const histText = m => histDims(m).map(x => x[0] + ' ' + x[1]).join(' · ') + (m.refunds ? ' · 负向行为 ' + m.refunds + ' 次' : '');
+const mTierTitle = m => '系统评分 ' + m.score + '（' + M_TIERS.find(t => t.key === m.tier).calc + '）'
+  + '｜触达完成度 ' + m.hit + '/' + M_TOTAL + ' · 生命周期 ' + m.stage
+  + ' · 历史行为 ' + Math.round(m.hist) + ' 分（' + histText(m) + '）';
+
+/* ===== 会员潜在价值档（0~1）=====
+   一位会员的画布完成度、生命周期阶段、历史行为与目标达成同源于该价值档，
+   使「跟进价值」分层能够稳定筛出真正的高价值客户（各维度单调一致）。 */
+const QUALITY_BANDS = { full:[0.84, 0.99], part:[0.50, 0.80], zero:[0.06, 0.42] };
+function qOf(i, band){
+  const b = QUALITY_BANDS[band] || QUALITY_BANDS.part;
+  return b[0] + (b[1] - b[0]) * (((i * 7) % 13) / 12);         // 档内均匀打散
+}
+function stageOfQ(q){
+  if(q >= 0.93) return '高价值会员';
+  if(q >= 0.60) return '活跃会员';
+  if(q >= 0.45) return '潜客';
+  if(q >= 0.20) return '潜客';
+  return q >= 0.12 ? '休眠会员' : '流失会员';
+}
+/* 已达成营销目标数（与会员列表「营销效果」同口径） */
+const goalCountOf = (hit, orders, stage) => (hit >= 1 ? 1 : 0)
+  + (orders.some(o => (o.amount || o.price) > 3000) ? 1 : 0)
+  + ((hit >= 1 && stage === '高价值会员') ? 1 : 0);
+
+function buildMembers(){
+  const rows = [];
+  const base = new Date(2026, 6, 1, 10, 23, 45);      // 2026.07.01 10:23:45
+  for(let i = 0; i < 60; i++){
+    /* 价值档驱动：40 位走完全流程 / 12 位执行中 / 8 位未开始 */
+    const band = i < 40 ? 'full' : (i < 52 ? 'part' : 'zero');
+    const q = qOf(i, band);
+    const hit = band === 'full' ? M_TOTAL : (band === 'part' ? 3 + (i % 4) : 0);
+    const stage = stageOfQ(q);
+    const entryStage = stageOfQ(Math.max(0.04, q - 0.08));
+    const nodes = [];
+    let t = new Date(base.getTime() + i * 47 * 60000 + (i % 5) * 90000);
+    for(let k = 0; k < M_TOTAL; k++){
+      if(k >= hit){ nodes.push({ dt:null, ts:null, gap:null }); continue; }
+      if(k > 0) t = new Date(t.getTime() + mSegMin(i, k - 1) * 60000);   // 节点 k 的停留时长（分钟）
+      const prev = k === 0 ? null : nodes[k-1].ts;
+      nodes.push({
+        ts: t.getTime(),
+        dt: fmtDT(t),
+        gap: prev ? Math.round((t.getTime() - prev) / 60000) : null,               // 距上一节点耗时（分钟）
+      });
+    }
+    /* 流转过程中发生在「节点之间」的业务事件：消费订单 / 退款订单 / 生命周期变化 / 会员等级变化 */
+    const events = [];
+    const addEvent = (gapIdx, needHit, ev) => {
+      if(hit <= needHit) return null;
+      const ts = nodes[needHit].ts + (8 + ((i + gapIdx * 3) % 20)) * 60000;
+      const d = new Date(ts);
+      const item = Object.assign({ gap:gapIdx, ts, time:fmtDT(d), stamp:fmtStamp(d) }, ev);
+      events.push(item);
+      return item;
+    };
+    /* 消费订单：price = 单价，qty = 商品数量，amount = 单价 × 数量 */
+    const placed = [];
+    const addOrder = (gapIdx, needHit, seq, prodIdx) => {
+      const p = M_PRODUCTS[prodIdx];
+      const ev = addEvent(gapIdx, needHit, {
+        kind:'order', orderNo:'SO2026070' + String(i + 1).padStart(3, '0') + '0' + (seq + 1),
+        product:p.nm, price:p.price, qty:1 + ((i + seq) % 3), status:'已支付',
+      });
+      if(ev){ ev.amount = ev.price * ev.qty; placed.push(ev); }
+    };
+    addOrder(0, 0, 0, i % 5);                                    // 注册后首单
+    if(q >= 0.60) addOrder(2, 2, 1, (i + 2) % 5);                // 中高价值会员：第 2 笔订单
+    if(q >= 0.75) addOrder(4, 4, 2, 5 + (i % 2));                // 高价值会员：大额订单（用于「单笔消费超3000元」目标）
+    /* 退款订单：集中在价值偏低人群（金额计入退单金额） */
+    const refundList = [];
+    const refundCnt = ((i % 7 === 3) ? 1 : 0) + ((q < 0.50 && i % 5 === 0) ? 1 : 0);
+    for(let r = 0; r < refundCnt && placed.length; r++){
+      const src = placed[r % placed.length];
+      const rv = addEvent(3, 1, {
+        kind:'refund', orderNo:src.orderNo, refundNo:'RF2026070' + String(i + 1).padStart(3, '0') + '0' + (r + 1),
+        product:src.product, qty:src.qty, price:src.price, amount:src.amount,
+        reason: r % 2 ? '仅退款 · 未收到货' : '退货退款 · 七天无理由', status:'退款成功',
+      });
+      if(rv){
+        if(r > 0){ rv.ts += 37 * 60000; rv.time = fmtDT(new Date(rv.ts)); rv.stamp = fmtStamp(new Date(rv.ts)); }
+        refundList.push(rv);
+      }
+    }
+    /* 生命周期进阶 */
+    if(entryStage !== stage){
+      addEvent(3, 3, { kind:'stage', from:entryStage, to:stage,
+        note:'行为满足进阶条件，生命周期由「' + entryStage + '」进阶为「' + stage + '」' });
+    }
+    /* 会员等级变化 */
+    const lIdx = Math.min(M_LEVELS.length - 1, Math.round(q * (M_LEVELS.length - 1)));
+    if(lIdx > 0){
+      addEvent(5, 5, { kind:'level', from:M_LEVELS[lIdx - 1], to:M_LEVELS[lIdx],
+        note:'累计消费达到升级门槛，会员等级由「' + M_LEVELS[lIdx - 1] + '」自动升级为「' + M_LEVELS[lIdx] + '」' });
+    }
+    events.sort((a, b) => a.ts - b.ts);
+
+    const first = nodes.find(n => n.ts), last = [...nodes].reverse().find(n => n.ts);
+    /* ===== 会员历史行为（进入本画布之前的行为，用于跟进价值分层） ===== */
+    const histAmt     = Math.round(6000 + q * 44000);                        // 历史累计消费金额（元）
+    const histOrders  = 2 + Math.round(q * 16);                              // 历史消费频次（笔）
+    const lastBuyDays = Math.round(1 + (1 - q) * 60);                        // 最近一次消费距今天数（R 值）
+    const histActs    = 3 + Math.round(q * 24);                              // 历史互动次数（浏览 / 点击 / 领券）
+    const refunds     = (q < 0.55 && i % 4 === 0) ? 1 : 0;                   // 历史退单 / 负向行为
+    const memberDays  = 30 + (i * 17) % 700;                                 // 入会天数
+    const hist = histScoreOf({ histAmt, histOrders, lastBuyDays, histActs, refunds });
+    const orders = events.filter(e => e.kind === 'order');
+    const orderAmount = orders.reduce((a, e) => a + e.amount, 0);
+    const refundAmount = refundList.reduce((a, e) => a + e.amount, 0);
+    const goalCount = goalCountOf(hit, orders, stage);                       // 已达成营销目标数
+    const reach = hit / M_TOTAL;
+    const converted = hit >= M_TOTAL ? 1 : 0;
+    const score = Math.round((reach * TIER_SCORE_W.reach + (M_STAGE_W[stage] || 0.5) * TIER_SCORE_W.stage
+      + converted * TIER_SCORE_W.convert + hist / 100 * TIER_SCORE_W.hist
+      + goalCount / M_GOALS.length * TIER_SCORE_W.goal) * 100);
+    const stageEv = events.find(e => e.kind === 'stage');
+    rows.push({
+      id: 'MB' + String(i + 1).padStart(3, '0'),
+      name: '会员' + (i + 1),
+      phone: '18877776666',
+      stage,
+      entryStage,                                      // 进入营销画布时的生命周期阶段
+      stageChanged: !!stageEv,
+      level: M_LEVELS[lIdx],
+      nodes, events, hit,
+      orders, orderAmount,
+      orderQty: orders.reduce((a, e) => a + e.qty, 0),
+      refundList, refundOrders: refundList.length,
+      refundAmount,
+      refundQty: refundList.reduce((a, e) => a + e.qty, 0),
+      netAmount: orderAmount - refundAmount,
+      startedAt: first ? fmtDay(new Date(first.ts)) : '',
+      firstAt: first ? first.dt : '',
+      /* 最新触达时间：该会员在本画布内最后一次被触达的时间（年月日时分秒） */
+      lastTouchTs: last ? last.ts : null,
+      lastTouchAt: last ? fmtStamp(new Date(last.ts)) : '—',
+      lastNodeName: hit > 0 ? M_NODES[hit - 1] : '—',
+      /* 历史行为 */
+      histAmt, histOrders, lastBuyDays, histActs, refunds, memberDays, hist,
+      quality: Math.round(q * 100),                    // 会员潜在价值档（0~100）
+      goalCount,
+      rawStatus: hit === 0 ? '未开始' : (hit >= M_TOTAL ? '结束' : '执行中'),
+      paused: false,
+      score,
+      tier: tierOf({ score, reach, stage, goalCount, goalTotal: M_GOALS.length, hist, refunds, lastBuyDays }),
+      /* 耗时 = 首个节点 → 最新节点的时间跨度（分钟），按节点停留时长累计 */
+      costMin: (hit >= 2) ? Math.round((last.ts - first.ts) / 60000) : null,
+      cost: (hit >= 2) ? mDur(Math.round((last.ts - first.ts) / 60000)) : '—',
+      branch: q >= 0.5 ? 0 : 1,       // 分支判断节点走的分支（0=是/A，1=否/B）
+    });
+  }
+  /* 应用持久化的暂停状态 */
+  const paused = mLoadPaused();
+  rows.forEach(m => { if(paused[m.id]) m.paused = true; });
+  return rows;
+}
+const MEMBERS = buildMembers();
+
+/* 执行状态 / 展示辅助 */
+const mStatus    = m => m.paused ? '已暂停' : m.rawStatus;
+const mStateCls  = m => { const s = mStatus(m); return s === '结束' ? 'ok' : s === '执行中' ? 'run' : s === '已暂停' ? 'paused' : 'idle'; };
+const mCostText  = m => m.paused ? m.cost + '（已暂停）' : m.cost;
+const mByCid     = id => MEMBERS.find(x => x.id === id);
+const mSetPaused = (m, val) => {
+  m.paused = !!val;
+  const map = mLoadPaused();
+  if(m.paused) map[m.id] = 1; else delete map[m.id];
+  mSavePaused(map);
+};
+
+/* ===== 会员列表 · 字段配置（页面与导出共用同一份列定义） =====
+   fixed = 固定列不可关闭；exp:false = 仅页面交互列，不参与导出；
+   html(m) = 页面单元格；txt(m) = 导出纯文本（数组 = 导出为多列） */
+const mMoney  = n => '¥' + Math.round(n).toLocaleString('en-US');
+const mBranch = m => m.branch === 0 ? '是 · A 组' : '否 · B 组';
+const mUpText = m => m.events.some(e => e.kind === 'level');
+/* 2026-10-20（r66）一人多画布：同一会员可能同时在多条画布中执行。
+   画布会员列表只展示「本画布」，另一列列出该会员同时参与的其他画布，便于运营判断是否重复打扰。 */
+const OTHER_CANVASES = ['新客首单激励', '沉睡唤醒', '会员日专享', '复购券包', '生日礼遇', '流失召回', '高价值专享'];
+function otherCanvases(m){
+  const k = String(m.id != null ? m.id : (m.phone || m.name || ''))
+    .split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  const n = k % 3;                                   // 0 / 1 / 2 条其它画布
+  const out = [];
+  for(let i = 0; i < n; i++) out.push(OTHER_CANVASES[(k + i * 3) % OTHER_CANVASES.length]);
+  return out.filter((x, i) => out.indexOf(x) === i);
+}
+const MS_COLS = [
+  /* —— 基础信息 —— */
+  { k:'member', n:'会员名称→会员手机号', g:'基础信息', en:['会员名称','会员手机号'], w:160, fixed:true, on:true,
+    html:m => `${m.name} <span style="color:#9AA3AF">→ ${m.phone}</span>`,
+    txt:m => [m.name, m.phone] },
+  { k:'entryStage', n:'起始生命周期', g:'基础信息', w:96, on:true,
+    html:m => stageChip(m.entryStage, '进入营销画布时的生命周期阶段'),
+    txt:m => m.entryStage },
+  { k:'stage', n:'当前生命周期', g:'基础信息', w:96, on:true,
+    html:m => stageChip(m.stage, '当前生命周期阶段') + (m.stage !== m.entryStage ? '<span class="stage-up" title="流转过程中生命周期已进阶">↑</span>' : ''),
+    txt:m => m.stage + (m.stage !== m.entryStage ? '（已进阶）' : '') },
+  { k:'hit', n:'触达节点数', g:'基础信息', w:84, on:true,
+    html:m => `<span class="node-cnt">${m.hit}<small>/ ${M_TOTAL}</small></span>`,
+    txt:m => m.hit + ' / ' + M_TOTAL },
+  { k:'lastTouch', n:'最新触达时间', g:'基础信息', w:136, on:true,
+    html:m => `<div class="lt-time" title="会员最新一次进入本画布节点的时间（年月日时分秒）；会员已结束流转的，展示进入「结束节点」的时间">${m.lastTouchAt}</div>`
+      + `<div class="lt-node" title="会员当前所处的节点名称；会员已结束流转的，展示结束节点名称">${m.lastNodeName}</div>`,
+    txt:m => m.lastTouchAt + '（' + m.lastNodeName + '）' },
+  { k:'multi', n:'同时参与画布', g:'基础信息', w:150, on:true, tt:'该会员当前同时还在执行中的其它画布（已结束的画布不计入）',
+    html:m => {
+      const list = otherCanvases(m);
+      if(!list.length) return '<span class="hit miss" title="该会员当前只在这条画布中">—</span>';
+      const shown = `<span class="mc-tag">${list[0]}</span>`;
+      const more = list.length > 1 ? `<span class="mc-tag more" title="${list.join('、')}">+${list.length - 1}</span>` : '';
+      return `<div class="mc-wrap" title="该会员同时在 ${list.length} 条其它画布中：${list.join('、')}">${shown}${more}</div>`;
+    },
+    txt:m => otherCanvases(m).join('、') },
+  { k:'startedAt', n:'开始时间', g:'基础信息', w:118, on:false,
+    html:m => m.startedAt ? `<span class="hit">${m.startedAt}</span>` : '<span class="hit miss">—</span>',
+    txt:m => m.startedAt || '—' },
+  { k:'branch', n:'所走分支', g:'基础信息', w:118, on:false,
+    html:m => m.hit ? `<span class="hit">${mBranch(m)}</span>` : '<span class="hit miss">—</span>',
+    txt:m => m.hit ? mBranch(m) : '—' },
+  /* —— 营销效果 —— */
+  { k:'goals', n:'营销效果', g:'营销效果', en:'营销效果（已达成目标）', w:216, on:true,
+    html:m => { const hs = goalHits(m); return `<div class="goal-cell">
+      <span class="goal-chips">${hs.length
+        ? hs.map(g => `<span class="goal-chip" title="已达成该营销效果">${g.desc}</span>`).join('')
+        : '<span class="goal-none">暂未达成营销效果</span>'}</span>
+      <span class="goal-ratio">${hs.length}/${M_GOALS.length}</span>
+    </div>`; },
+    txt:m => { const hs = goalHits(m); return hs.length ? hs.map(g => g.desc).join('、') : '暂未达成'; } },
+  { k:'tier', n:'跟进价值', g:'营销效果', w:80, on:true,
+    html:m => `<span class="vt ${M_TIERS.find(t => t.key === m.tier).tone}" title="${mTierTitle(m)}">${m.tier}</span>`,
+    txt:m => m.tier },
+  { k:'status', n:'执行状态', g:'营销效果', w:78, on:true,
+    html:m => `<span class="state ${mStateCls(m)}">${mStatus(m)}</span>`, txt:m => mStatus(m) },
+  { k:'cost', n:'耗时', g:'营销效果', w:74, on:true,
+    html:m => `<span class="cost ${m.paused ? 'hold' : ''}" title="耗时 = 首个节点 → 最新节点的时间跨度：按本画布各节点的真实停留时长累计（含「等待 30 分钟」与「首单 7 天下单」观察窗口），满足未走到第 2 个节点前不计时">${mCostText(m)}</span>`, txt:m => mCostText(m) },
+  /* —— 消费与金额 —— */
+  { k:'ordersN', n:'消费订单数', g:'消费与金额', w:100, on:false,
+    html:m => m.orders.length ? `<span class="hit">${m.orders.length} 笔</span>` : '<span class="hit miss">—</span>',
+    txt:m => m.orders.length ? String(m.orders.length) : '0' },
+  { k:'amount', n:'消费金额', g:'消费与金额', w:108, on:false,
+    html:m => m.orderAmount ? `<span class="hit">${mMoney(m.orderAmount)}</span>` : '<span class="hit miss">—</span>',
+    txt:m => String(m.orderAmount) },
+  { k:'aov', n:'客单价', g:'消费与金额', w:96, on:false,
+    html:m => m.orders.length ? `<span class="hit">${mMoney(m.orderAmount / m.orders.length)}</span>` : '<span class="hit miss">—</span>',
+    txt:m => m.orders.length ? String(Math.round(m.orderAmount / m.orders.length)) : '—' },
+  { k:'netAmount', n:'净消费金额', g:'消费与金额', w:112, on:false,
+    html:m => m.orderAmount ? `<span class="hit">${mMoney(m.netAmount)}</span>` : '<span class="hit miss">—</span>',
+    txt:m => String(m.netAmount) },
+  { k:'refundN', n:'退单数', g:'消费与金额', w:88, on:false,
+    html:m => m.refundOrders ? `<span class="hit hold">${m.refundOrders} 笔</span>` : '<span class="hit miss">无</span>',
+    txt:m => String(m.refundOrders) },
+  { k:'refundAmount', n:'退款金额', g:'消费与金额', w:108, on:false,
+    html:m => m.refundAmount ? `<span class="hit hold">${mMoney(m.refundAmount)}</span>` : '<span class="hit miss">—</span>',
+    txt:m => String(m.refundAmount) },
+  /* —— 会员进阶与等级 —— */
+  { k:'stageChanged', n:'是否进阶', g:'会员进阶与等级', en:'生命周期是否进阶', w:150, on:false,
+    html:m => m.stageChanged
+      ? `<span class="stage-up" style="margin:0" title="进入画布后生命周期发生进阶">是</span> <span class="hit" style="font-size:12px">${m.entryStage} → ${m.stage}</span>`
+      : '<span class="hit miss">否</span>',
+    txt:m => m.stageChanged ? ('是（' + m.entryStage + ' → ' + m.stage + '）') : '否' },
+  { k:'levelUp', n:'是否升级', g:'会员进阶与等级', en:'会员等级是否升级', w:96, on:false,
+    html:m => mUpText(m)
+      ? '<span class="stage-up" style="margin:0" title="流转过程中会员等级发生升级">是</span>'
+      : '<span class="hit miss">否</span>',
+    txt:m => mUpText(m) ? '是' : '否' },
+  { k:'level', n:'会员等级', g:'会员进阶与等级', w:100, on:false,
+    html:m => `<span class="hit">${m.level}</span>`, txt:m => m.level },
+  { k:'memberDays', n:'入会天数', g:'会员进阶与等级', w:96, on:false,
+    html:m => `<span class="hit">${m.memberDays} 天</span>`, txt:m => m.memberDays + ' 天' },
+  { k:'lastBuyDays', n:'最近消费距今', g:'会员进阶与等级', w:116, on:false,
+    html:m => `<span class="hit ${m.lastBuyDays > 30 ? 'hold' : ''}">${m.lastBuyDays} 天</span>`,
+    txt:m => m.lastBuyDays + ' 天' },
+  /* —— 行为与价值 —— */
+  { k:'hist', n:'历史行为分', g:'行为与价值', w:100, on:false,
+    html:m => `<span class="hit">${Math.round(m.hist)}</span>`, txt:m => String(Math.round(m.hist)) },
+  { k:'histAll', n:'历史行为明细', g:'行为与价值', en:'历史行为（消费金额/频次/最近消费/互动）', w:220, on:false,
+    html:m => `<span class="hit" style="font-size:12px">${mMoney(m.histAmt)} / ${m.histOrders} 笔 / ${m.lastBuyDays} 天前 / ${m.histActs} 次</span>`,
+    txt:m => mMoney(m.histAmt) + ' / ' + m.histOrders + ' 笔 / ' + m.lastBuyDays + ' 天前 / ' + m.histActs + ' 次' },
+  { k:'score', n:'系统评分', g:'行为与价值', w:92, on:false,
+    html:m => `<span class="hit">${m.score}</span>`, txt:m => String(m.score) },
+  /* —— 操作（固定列，仅页面交互，不导出） —— */
+  { k:'op', n:'操作', g:'操作', w:108, fixed:true, on:true, exp:false,
+    html:m => {
+      const pause = m.rawStatus === '结束'
+        ? '<span class="op-done" title="该会员已执行完成，无需暂停">—</span>'
+        : `<a href="javascript:;" class="op-link ${m.paused ? 'cont' : 'pause'}" data-mpause="${m.id}">${m.paused ? '继续' : '暂停'}</a>`;
+      return `<div class="op-cell">
+        <a href="javascript:;" class="op-link" data-mdetail="${m.id}">营销详情</a>
+        ${pause}
+      </div>`;
+    } },
+];
+const MS_GROUPS = ['基础信息', '营销效果', '消费与金额', '会员进阶与等级', '行为与价值', '操作'];
+const msOn   = new Set(MS_COLS.filter(c => c.on).map(c => c.k));
+const msCols = () => MS_COLS.filter(c => c.fixed || msOn.has(c.k));
+const msCol  = k => MS_COLS.find(c => c.k === k);
+
+/* 表头 / 列宽 / 行渲染：列全部由配置驱动 */
+function renderMCols(){
+  const cols = msCols();
+  document.getElementById('mCols').innerHTML = `<colgroup>${cols.map(c => `<col style="width:${c.w}px"/>`).join('')}</colgroup>`;
+  document.getElementById('mHead').innerHTML = `<tr>${cols.map(c => `<th>${c.n}</th>`).join('')}</tr>`;
+  const tb = document.querySelector('.mtable');
+  if(tb) tb.style.minWidth = Math.max(1000, cols.reduce((a, c) => a + c.w, 0)) + 'px';
+}
+const mColgroup = () => `<colgroup>${msCols().map(c => `<col style="width:${c.w}px"/>`).join('')}</colgroup>`;
+const mHeadHTML = () => `<tr>${msCols().map(c => `<th>${c.n}</th>`).join('')}</tr>`;
+
+const mRowHTML = m => `<tr data-mid="${m.id}">`
+  + msCols().map(c => `<td>${c.html(m)}</td>`).join('') + '</tr>';
+
+/* ===== 字段配置弹窗 ===== */
+function msCfgHTML(){
+  return `<div class="cfg-box">
+    <div class="cfg-hd"><h3>会员列表 · 字段配置</h3>
+      <span class="cfg-sub">「会员名称 / 操作」为固定列，其余 ${MS_COLS.length - 2} 个字段按分组增减，导出列与当前配置一致</span>
+      <span class="spacer"></span><button type="button" class="cfg-x" data-cfgclose title="关闭">×</button></div>
+    <div class="cfg-bd"><div class="cfg-grid">${MS_GROUPS.map(g => `
+      <div class="cfg-gp">${g}<em>${MS_COLS.filter(c => c.g === g).length} 项</em></div>
+      ${MS_COLS.filter(c => c.g === g).map(c => `
+      <label class="cfg-it ${c.fixed ? 'fixed' : ''} ${(c.fixed || msOn.has(c.k)) ? 'on' : ''}">
+        <input type="checkbox" data-k="${c.k}" ${c.fixed ? 'disabled checked' : (msOn.has(c.k) ? 'checked' : '')}/>
+        <span>${c.n}</span></label>`).join('')}`).join('')}</div></div>
+    <div class="cfg-ft">
+      <span class="cfg-lk" data-cfgall>全选</span>
+      <span class="cfg-lk" data-cfgbase>恢复默认</span>
+      <span class="spacer"></span>
+      <button type="button" class="cfg-btn" data-cfgcancel>取消</button>
+      <button type="button" class="cfg-btn primary" data-cfgok>确定</button>
+    </div></div>`;
+}
+function openMsCfg(){
+  const mask = document.createElement('div');
+  mask.className = 'cfg-mask';
+  mask.innerHTML = msCfgHTML();
+  document.body.appendChild(mask);
+  const boxes = () => Array.from(mask.querySelectorAll('input[data-k]'));
+  const sync = () => boxes().forEach(b => b.closest('.cfg-it').classList.toggle('on', b.checked || b.disabled));
+  mask.addEventListener('change', e => { if(e.target.matches('input[data-k]')) sync(); });
+  const setAll = fn => { boxes().forEach(b => { if(!b.disabled) b.checked = fn(b.dataset.k); }); sync(); };
+  const close = () => mask.remove();
+  mask.querySelector('[data-cfgall]').addEventListener('click', () => setAll(() => true));
+  mask.querySelector('[data-cfgbase]').addEventListener('click', () => setAll(k => !!msCol(k).on));
+  mask.querySelector('[data-cfgclose]').addEventListener('click', close);
+  mask.querySelector('[data-cfgcancel]').addEventListener('click', close);
+  mask.addEventListener('mousedown', e => { if(e.target === mask) close(); });
+  mask.querySelector('[data-cfgok]').addEventListener('click', () => {
+    msOn.clear();
+    boxes().forEach(b => { if(b.checked) msOn.add(b.dataset.k); });
+    close(); renderMCols(); renderList();
+    mToast('✓ 已显示 ' + msCols().length + ' 个字段');
+  });
+}
+
+/* ============ 暂停 / 继续（二次确认；三页共用） ============ */
+let mOnChange = () => {};      // 由各页面注入重渲染回调
+
+function mToast(msg){
+  let el = document.getElementById('mToast');
+  if(!el){ el = document.createElement('div'); el.id = 'mToast'; el.className = 'm-toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function mConfirm(opt, onOk){
+  const mask = document.createElement('div');
+  mask.className = 'mc-mask';
+  mask.innerHTML = `
+    <div class="mc-modal">
+      <div class="mc-head"><span class="bar"></span>${opt.title}</div>
+      <div class="mc-body">${opt.text}</div>
+      <div class="mc-foot">
+        <button type="button" class="mc-cancel" data-mcancel>取消</button>
+        <button type="button" class="mc-ok ${opt.tone || ''}" data-mok>${opt.okText}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(mask);
+  const close = () => mask.remove();
+  mask.querySelector('[data-mcancel]').addEventListener('click', close);
+  mask.addEventListener('mousedown', e => { if(e.target === mask) close(); });
+  mask.querySelector('[data-mok]').addEventListener('click', () => { close(); onOk(); });
+}
+
+document.addEventListener('click', e => {
+  const dbtn = e.target.closest('[data-mdetail]');
+  if(dbtn){
+    location.href = 'marketing-canvas-member-detail.html?name=' + encodeURIComponent(M_CANVAS)
+      + '&mid=' + encodeURIComponent(dbtn.dataset.mdetail);
+    return;
+  }
+  const btn = e.target.closest('[data-mpause]');
+  if(!btn) return;
+  const m = mByCid(btn.dataset.mpause);
+  if(!m || m.rawStatus === '结束') return;
+  if(m.paused){
+    mConfirm({
+      title: '继续该会员的营销动作？',
+      text: `确认继续后，<b>${m.name}</b> 将从现在开始重新计算「到下一节点」的触达时间，总耗时同步恢复计时；已触达的历史节点不会被改写。`,
+      okText: '确认继续', tone: 'ok',
+    }, () => { mSetPaused(m, false); mOnChange(); mToast('✓ 已继续 ' + m.name + ' 的营销动作'); });
+  } else {
+    mConfirm({
+      title: '暂停该会员的营销动作？',
+      text: `确认暂停后将<b>不再向 ${m.name} 推送后续营销动作</b>，「到下一节点」的触达计时与总耗时将暂停计时；之后可随时选择「继续」。`,
+      okText: '确认暂停', tone: 'warn',
+    }, () => { mSetPaused(m, true); mOnChange(); mToast('⏸ 已暂停 ' + m.name + ' 的营销动作'); });
+  }
+});
+
+/* ============ 页面交互 ============ */
+const QS = new URLSearchParams(location.search);
+const dec = v => { try{ return decodeURIComponent(v || ''); }catch(_){ return v || ''; } };
+const CANVAS = dec(QS.get('name')) || '新人首单转化引导';
+document.getElementById('cvName').textContent = CANVAS;
+document.getElementById('cbName').textContent = CANVAS;
+document.getElementById('cvNodes').textContent = M_NODES.length;
+/* 顶部营销目标：可能配置多个，全部展示并带各自达成率 */
+document.getElementById('cvGoals').innerHTML = mGoalChips();
+
+renderMCols();
+
+const st = { tier:dec(QS.get('tier')) || '', status:'全部', kw:'', from:'', to:'', nMin:0, nMax:M_TOTAL, page:1, per:10, goals:[] };
+
+/* 分类总览卡片 */
+function renderTiers(){
+  const counts = {};
+  M_TIERS.forEach(t => counts[t.key] = MEMBERS.filter(m => m.tier === t.key).length);
+  document.getElementById('clsCards').innerHTML = M_TIERS.map(t => {
+    /* 总分区间：100 分档显示「≥ 下限」，其余显示「下限 ~ 上限」，兜底档显示「< 上限+1」 */
+    const range = t.fallback ? '< ' + (t.max + 1)
+      : (t.max >= 100 ? '≥ ' + t.min : t.min + ' ~ ' + t.max);
+    /* r112：分层判定改为纯分数落档，卡片只保留分数区间、人数占比与说明；
+       r207：卡片不再提供「查看该分层完整算法」入口，页面不再展示分层算法 */
+    return `
+    <div class="cls-card ${t.tone} ${st.tier === t.key ? 'on' : ''}" data-tier="${t.key}">
+      <div class="cc-top"><span class="cc-name">${t.key}</span><span class="cc-num">${counts[t.key]}</span></div>
+      <div class="cc-pct">占比 ${(counts[t.key] / MEMBERS.length * 100).toFixed(1)}%<span class="cc-score">总分 ${range}</span></div>
+      <div class="cc-desc">${t.desc}</div>
+    </div>`; }).join('');
+  document.querySelectorAll('.cls-card').forEach(c => c.addEventListener('click', () => {
+    st.tier = st.tier === c.dataset.tier ? '' : c.dataset.tier;
+    st.page = 1;
+    renderTiers(); renderList();
+  }));
+}
+
+/* 会员信息搜索：支持用逗号（，或 ,）隔开一次查多条，多条之间是「或」的关系 */
+function kwTerms(raw){
+  return String(raw || '').split(/[,，;；\s]+/).map(x => x.trim()).filter(Boolean);
+}
+function listRows(){
+  return sortByLastTouch(MEMBERS.filter(m => {
+    if(st.tier && m.tier !== st.tier) return false;
+    if(st.status !== '全部' && mStatus(m) !== st.status) return false;
+    const kws = kwTerms(st.kw);
+    if(kws.length && !kws.some(k => m.name.includes(k) || m.phone.includes(k))) return false;
+    if(st.from || st.to){                       // 开始时间：会员首个节点的触达日期
+      if(!m.startedAt) return false;
+      if(st.from && m.startedAt < st.from) return false;
+      if(st.to && m.startedAt > st.to) return false;
+    }
+    if(!(m.hit >= st.nMin && m.hit <= st.nMax)) return false;   // 节点数（已触达节点数）范围，默认不限
+    if(st.goals.length){                                        // 营销目标：完成任一选中目标即可
+      const hitKeys = goalHits(m).map(g => g.key);
+      if(!st.goals.some(k => hitKeys.indexOf(k) > -1)) return false;
+    }
+    return true;
+  }));
+}
+
+function renderList(){
+  const rows = listRows();
+  const pages = Math.max(1, Math.ceil(rows.length / st.per));
+  if(st.page > pages) st.page = pages;
+  const slice = rows.slice((st.page - 1) * st.per, st.page * st.per);
+  document.getElementById('mBody').innerHTML = slice.length
+    ? slice.map(m => mRowHTML(m)).join('')
+    : `<tr><td colspan="${msCols().length}" style="text-align:center;color:#98A1AE;padding:30px 0;">暂无符合条件的会员</td></tr>`;
+  document.getElementById('mTotal').textContent = rows.length;
+
+  let nums = [];
+  if(pages <= 7){ for(let i = 1; i <= pages; i++) nums.push(i); }
+  else if(st.page <= 4){ nums = [1,2,3,4,5,'…',pages]; }
+  else if(st.page >= pages - 3){ nums = [1,'…',pages-4,pages-3,pages-2,pages-1,pages]; }
+  else { nums = [1,'…',st.page-1,st.page,st.page+1,'…',pages]; }
+  const pg = document.getElementById('mPages');
+  pg.innerHTML = `<button class="pg" data-pg="prev" ${st.page <= 1 ? 'disabled' : ''}>‹</button>`
+    + nums.map(n => n === '…' ? '<span style="color:#B4BBC6;padding:0 2px;">…</span>'
+        : `<button class="pg ${n === st.page ? 'active' : ''}" data-pg="${n}">${n}</button>`).join('')
+    + `<button class="pg" data-pg="next" ${st.page >= pages ? 'disabled' : ''}>›</button>`
+    + `<span style="margin-left:6px;">共 ${rows.length} 条</span>`;
+  pg.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.pg;
+    if(v === 'prev' && st.page > 1) st.page--;
+    else if(v === 'next' && st.page < pages) st.page++;
+    else if(v !== 'prev' && v !== 'next') st.page = parseInt(v, 10);
+    renderList();
+  }));
+}
+
+document.getElementById('stTabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab');
+  if(!t) return;
+  document.querySelectorAll('#stTabs .tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  st.status = t.dataset.st;
+  st.page = 1;
+  renderList();
+});
+document.getElementById('mSearch').addEventListener('input', e => {
+  st.kw = e.target.value.trim();
+  st.page = 1;
+  renderList();
+});
+
+/* ===== 开始时间 / 节点数 / 重置 ===== */
+const el = id => document.getElementById(id);
+/* 节点数范围：见下方 readNodeRange（默认不限） */
+function readDateRange(){
+  let a = el('fFrom').value || '', b = el('fTo').value || '';
+  if(a && b && a > b){ const t = a; a = b; b = t; el('fFrom').value = a; el('fTo').value = b; }
+  return { from:a, to:b };
+}
+function syncFilters(){
+  st.kw = el('mSearch').value.trim();
+  const d = readDateRange(); st.from = d.from; st.to = d.to;
+  const n = readNodeRange(); st.nMin = n.min; st.nMax = n.max;
+  st.page = 1;
+  renderList();
+}
+['fFrom','fTo','fNodeMin','fNodeMax'].forEach(id => {
+  el(id).addEventListener('change', syncFilters);
+  el(id).addEventListener('input', () => {
+    if(id.indexOf('fNode') === 0){
+      const v = el(id).value.replace(/[^\d]/g, '');      // 只允许数字（兼容中文输入法）
+      if(v !== el(id).value) el(id).value = v;
+      syncFilters();
+    }
+  });
+});
+document.getElementById('btnExport').addEventListener('click', exportExcel);
+document.getElementById('btnColCfg').addEventListener('click', openMsCfg);
+/* 搜索按钮：一键应用全部筛选条件（输入框内回车同样触发） */
+el('fSearch').addEventListener('click', syncFilters);
+el('mSearch').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); syncFilters(); } });
+el('fReset').addEventListener('click', () => {
+  el('mSearch').value = ''; el('fFrom').value = ''; el('fTo').value = '';
+  el('fNodeMin').value = ''; el('fNodeMax').value = '';   // 节点数默认无数据（不限）
+  st.tier = ''; st.status = '全部'; st.goals = [];
+  document.querySelectorAll('#stTabs .tab').forEach((x,i) => x.classList.toggle('active', i === 0));
+  st.kw = ''; st.from = ''; st.to = ''; st.nMin = 0; st.nMax = M_TOTAL; st.page = 1;
+  renderStats(); renderGoalFilter(); renderTiers(); renderList();
+});
+
+/* ============ 顶部统计：触达人数 / 人均节点数（r105：删除覆盖人数与触达率） ============ */
+const M_REACH = 3842;                                   // 画布触达人数 = 凡是进入该画布的会员数（去重，与管理列表同源）
+function memberStats(){
+  const reached = MEMBERS.filter(m => m.hit > 0).length;
+  const hitSum = MEMBERS.reduce((a, m) => a + m.hit, 0);
+  return {
+    reach: M_REACH,                                     // 触达人数（进入画布即计入）
+    reached,                                            // 已触达至少 1 个节点的会员数（样本）
+    nodeRate: reached / MEMBERS.length * 100,           // 节点触达率（样本内）
+    avgHit: hitSum / MEMBERS.length,
+    total: M_TOTAL,
+  };
+}
+function renderStats(){
+  const s = memberStats();
+  document.getElementById('cvReach').innerHTML = s.reach.toLocaleString('en-US')
+    + `<span class="meta-sub">进入画布即计入</span>`;
+  document.getElementById('cvAvg').innerHTML = s.avgHit.toFixed(1)
+    + `<span class="meta-sub">/ ${s.total} 个节点</span>`;
+}
+
+/* ============ 营销目标筛选（可多选，查看已完成该目标的会员） ============ */
+function goalCounts(){
+  const c = {};
+  M_GOALS.forEach(g => { c[g.key] = MEMBERS.filter(m => g.ok(m)).length; });
+  return c;
+}
+function renderGoalFilter(){
+  const c = goalCounts();
+  const box = document.getElementById('mfGoals');
+  box.innerHTML = M_GOALS.map(g => `
+    <button type="button" class="mf-goal ${st.goals.includes(g.key) ? 'on' : ''}" data-goal="${g.key}"
+      title="点击查看已达成「${g.desc}」的会员">
+      ${g.desc}<i>${c[g.key]}</i>
+    </button>`).join('')
+    + (st.goals.length > 1 ? '<span class="mf-goal-tip">满足任一选中目标</span>' : '')
+    + (st.goals.length ? '<button type="button" class="mf-clear" id="mfGoalClear">清空</button>' : '');
+  box.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.goal;
+    st.goals = st.goals.includes(k) ? st.goals.filter(x => x !== k) : st.goals.concat(k);
+    st.page = 1;
+    renderGoalFilter(); renderList();
+  }));
+  const cl = document.getElementById('mfGoalClear');
+  if(cl) cl.addEventListener('click', () => { st.goals = []; st.page = 1; renderGoalFilter(); renderList(); });
+}
+
+/* ============ 节点数：默认不限（填了才生效，超范围自动收敛） ============ */
+function readNodeRange(){
+  const cl = v => {
+    const t = String(v == null ? '' : v).replace(/[^\d]/g, '');
+    if(t === '') return null;                            // 未填 → 不限
+    return Math.max(0, Math.min(M_TOTAL, parseInt(t, 10)));
+  };
+  let a = cl(el('fNodeMin').value), b = cl(el('fNodeMax').value);
+  if(a !== null && b !== null && a > b){ const t = a; a = b; b = t; el('fNodeMin').value = a; el('fNodeMax').value = b; }
+  return { min: a === null ? 0 : a, max: b === null ? M_TOTAL : b, any: a === null && b === null };
+}
+
+/* 分层介绍：评分维度与权重（含会员历史行为） */
+function sortByLastTouch(rows){
+  return rows.slice().sort((a, b) => (b.lastTouchTs || 0) - (a.lastTouchTs || 0));
+}
+
+/* ============ 会员列表导出（Excel） ============ */
+function excelText(v){ return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function filterSummary(){
+  const parts = [];
+  if(st.tier) parts.push('跟进价值=' + st.tier);
+  if(st.status !== '全部') parts.push('执行状态=' + st.status);
+  if(st.kw) parts.push('关键词=' + st.kw);
+  if(st.goals.length) parts.push('营销目标=' + st.goals.map(k => (M_GOALS.find(g => g.key === k) || {}).desc).join('、'));
+  const n = readNodeRange();
+  if(!n.any) parts.push('触达节点数=' + n.min + '~' + n.max);
+  if(st.from || st.to) parts.push('开始时间=' + (st.from || '不限') + '~' + (st.to || '不限'));
+  return parts.length ? parts.join('；') : '全部会员';
+}
+/* 画布信息一行（取页面顶部展示值，保证与界面一致） */
+function cvMetaLine(){
+  const s = memberStats();
+  const run = document.getElementById('cvRun');
+  return '触发事件：' + M_NODES[0]
+    + '　触达人数：' + s.reach.toLocaleString('en-US') + '（进入画布即计入）'
+    + '　人均节点数：' + s.avgHit.toFixed(1) + ' / ' + s.total
+    + '　节点数：' + s.total
+    + '　执行状态：' + (run ? run.textContent.trim() : '—');
+}
+/* 本次导出范围的分层分布 */
+function tierDistLine(rows){
+  const n = rows.length || 1;
+  return M_TIERS.map(t => {
+    const c = rows.filter(m => m.tier === t.key).length;
+    return t.key + ' ' + c + ' 人（' + (c / n * 100).toFixed(1) + '%）';
+  }).join(' · ');
+}
+function exportScopeText(rows){
+  const all = MEMBERS.length;
+  return rows.length === all ? ('全部会员 ' + all + ' 人') : ('当前筛选结果 ' + rows.length + ' 人（全部 ' + all + ' 人）');
+}
+function buildExcelHTML(){
+  const rows = listRows();
+  const s = memberStats();
+  const t = new Date(), p = n => String(n).padStart(2, '0');
+  const stamp = t.getFullYear() + '-' + p(t.getMonth()+1) + '-' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes());
+  /* 明细列 = 页面当前字段配置（排除「操作」这类交互列） */
+  const cols = msCols().filter(c => c.exp !== false);
+  const head = [];
+  cols.forEach(c => { (Array.isArray(c.en) ? c.en : (c.en ? [c.en] : [c.n])).forEach(h => head.push(h)); });
+  const body = rows.map(m => {
+    const out = [];
+    cols.forEach(c => {
+      const v = c.txt(m);
+      (Array.isArray(v) ? v : [v]).forEach(x => out.push(x));
+    });
+    return out;
+  });
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">'
+    + '<head><meta charset="utf-8"/>'
+    + '<style>td,th{font-family:"Microsoft YaHei";font-size:11pt;border:1px solid #D9D9D9;padding:4px 7px;vertical-align:middle;}'
+    + 'th{background:#FFF3E6;font-weight:700;}h3{font-family:"Microsoft YaHei";margin:0 0 6px;}</style></head><body>'
+    + '<h3>营销画布 · 会员列表 —— ' + excelText(M_CANVAS) + '</h3>'
+    + '<div>' + excelText(cvMetaLine()) + '</div>'
+    + '<div>导出时间：' + stamp + '　导出范围：' + excelText(exportScopeText(rows)) + '　排序：最新触达时间倒序</div>'
+    + '<div>筛选条件：' + excelText(filterSummary()) + '　说明：同一会员仅保留最新一条执行记录，新记录覆盖旧记录</div>'
+    + '<div>明细字段（' + head.length + ' 列，与页面当前字段配置一致）：' + excelText(head.join(' / ')) + '</div>'
+    + '<div>分层分布（本次导出范围）：' + excelText(tierDistLine(rows)) + '</div>'
+    + '<div>分层口径：' + excelText(TIER_DIM_TEXT) + '</div>'
+    + '<div>判定顺序：' + excelText(TIER_LOGIC_TEXT) + '</div>'
+    + '<div>四档分数区间：' + excelText(M_TIERS.map(t => t.key + '（'
+      + (t.fallback ? '< ' + (t.max + 1) : (t.max >= 100 ? '≥ ' + t.min : t.min + ' ~ ' + t.max))
+      + ' 分）').join('　')) + '</div>'
+    + '<table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>'
+    + body.map(r => '<tr>' + r.map(c => '<td>' + excelText(c) + '</td>').join('') + '</tr>').join('')
+    + '</tbody></table></body></html>';
+}
+function exportExcel(){
+  try{
+    exportExcelDo();
+  }catch(e){ mToast('导出失败：' + e.message); }
+}
+function exportExcelDo(){
+  const rows = listRows();
+  if(!rows.length){ mToast('当前筛选条件下没有可导出的会员'); return; }
+  const blob = new Blob(['\ufeff' + buildExcelHTML()], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const t = new Date(), p = n => String(n).padStart(2, '0');
+  const fname = M_CANVAS + '-会员列表-' + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate())
+    + '-' + p(t.getHours()) + p(t.getMinutes()) + '.xls';
+  const a = document.createElement('a');
+  a.href = url; a.download = fname;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  mToast('✓ 已导出 ' + rows.length + ' 条会员数据（Excel，' + msCols().filter(c => c.exp !== false).length + ' 个字段，含画布信息与分层分布）');
+}
+
+/* 暂停 / 继续后重渲染 */
+mOnChange = () => { renderTiers(); renderList(); };
+
+renderStats();
+renderGoalFilter();
+/* 从数据页「跟进价值」跳转过来时，自动应用该分层筛选 */
+if(st.tier) renderList();
+renderTiers();
+renderList();
+
+/* 左侧菜单：营销画布 → 管理列表页 */
+document.querySelectorAll('.nav-item[data-href]').forEach(el => {
+  el.addEventListener('click', () => { location.href = el.dataset.href; });
+});
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.k-add{background:#FD9026;color:#fff;}
+.k-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988;}
+.k-later{background:#fff;color:#B45309;border:1px dashed #F8C988;}
+
+
+
+
+
+
+
+
+
+
+
+
+</style>
+
+<!-- ===== 本轮变动汇总悬浮窗（r39） ===== -->
+
+<!-- C2_MARKS_BEGIN 2.0 改动点虚线标示（原型展示用，勿手改） -->
+<script>
+window.CHG_MARKS = [
+  {
+    "sel": "section.section",
+    "text": "跟进价值分层",
+    "label": "改动 · 分层标题与算法入口",
+    "tip": "改前：标题右侧有说明「系统按「画布触达完成度 + 生命周期阶段 + 营销目标达成 + 会员历史行为」综合评分自动分层，点击卡片可筛选」；区块头有【分层算法明细】按钮，卡片底部有「查看该分层完整算法 ›」入口\n改后：标题右侧说明整段移除；分层算法入口（区块按钮 / 卡片入口 / 算法明细弹窗）全部去除，四张卡片只保留分层名 / 人数 / 占比 / 总分区间 / 一句话说明"
+  },
+  {
+    "sel": ".mf-field",
+    "text": "会员信息",
+    "label": "改动 · 多值逗号分隔",
+    "tip": "改前：占位「会员名称 / 会员手机号」，按整串匹配，一次只能查一条\n改后：占位「会员名称 / 会员手机号，多个用「，」隔开」，支持中文「，」/ 英文逗号 / 分号 / 空格分隔一次查多条，多条之间为「或」，命中任一名称或手机号即展示"
+  }
+];
+</script>
+<script src="chg-marks.js"></script>
+<!-- C2_MARKS_END -->
+<!-- PD_BEGIN 产品说明 / 页面改动（build 脚本生成，勿手改） -->
+<style>
+.pd-fab{position:fixed;right:22px;bottom:22px;z-index:12900;height:38px;padding:0 14px 0 12px;
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E6E8EC;border-radius:19px;
+  box-shadow:0 6px 18px rgba(17,24,39,.14);cursor:pointer;transition:all .18s;user-select:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:12.5px;line-height:1;color:#4B5563}
+.pd-fab:hover{border-color:#FD9026;color:#B45309;box-shadow:0 6px 20px rgba(253,144,38,.22)}
+.pd-fab i{width:7px;height:7px;border-radius:50%;background:#FD9026;display:block;box-shadow:0 0 0 3px rgba(253,144,38,.14)}
+.pd-fab .ct{font-size:10.5px;color:#B45309;background:#FFF4E5;border:1px solid #F8C988;border-radius:9px;
+  padding:1px 5px;line-height:1;margin-left:1px}
+.pd-fab.on{border-color:#FD9026;background:#FFF9F3}
+.pd-fab{cursor:grab;touch-action:none;transition:border-color .18s,color .18s,box-shadow .18s,background .18s}
+.pd-fab.dragging{cursor:grabbing;transition:none;box-shadow:0 8px 22px rgba(17,24,39,.22)}
+.pd-mask{position:fixed;inset:0;background:rgba(17,24,39,.26);z-index:12990;opacity:0;pointer-events:none;
+  transition:opacity .22s}
+.pd-mask.on{opacity:1;pointer-events:auto}
+.pd-dw{position:fixed;top:0;right:0;bottom:0;width:468px;max-width:94vw;background:#fff;z-index:13000;
+  border-radius:12px 0 0 12px;box-shadow:-10px 0 36px rgba(17,24,39,.16);transform:translateX(102%);
+  transition:transform .26s cubic-bezier(.32,.72,.28,1);display:flex;flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:13px;line-height:1.65;color:#1F2937;text-align:left}
+.pd-dw.on{transform:none}
+.pd-hd{padding:17px 20px 13px;border-bottom:1px solid #F0F1F3;display:flex;align-items:flex-start;gap:10px}
+.pd-h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.pd-sub{margin-top:4px;font-size:11.5px;color:#9CA3AF}
+.pd-x{margin-left:auto;flex:none;width:28px;height:28px;border:0;background:#F5F6F8;border-radius:7px;
+  color:#6B7280;cursor:pointer;font-size:13px;line-height:1;font-family:inherit}
+.pd-x:hover{background:#EDEFF2;color:#1F2937}
+.pd-tabs{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid #F0F1F3;flex:none}
+.pd-tab{position:relative;border:0;background:0;padding:11px 0;font-size:13px;color:#6B7280;cursor:pointer;
+  display:flex;align-items:center;gap:6px;font-family:inherit}
+.pd-tab.on{color:#B45309;font-weight:600}
+.pd-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#FD9026;border-radius:2px}
+.pd-tab .c{font-size:11px;color:#9CA3AF;background:#F5F6F8;border-radius:8px;padding:0 5px;line-height:15px}
+.pd-tab.on .c{color:#B45309;background:#FFF4E5}
+.pd-bd{flex:1;overflow-y:auto;padding:14px 20px 24px;overscroll-behavior:contain}
+.pd-bd::-webkit-scrollbar{width:6px}
+.pd-bd::-webkit-scrollbar-thumb{background:#E3E5E8;border-radius:3px}
+.pd-tip{font-size:11.5px;color:#9CA3AF;line-height:1.7;margin-bottom:10px}
+.pd-r{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #F2F3F5;align-items:flex-start}
+.pd-r:last-child{border-bottom:0;padding-bottom:2px}
+.pd-no{flex:none;width:28px;text-align:right;font-family:ui-monospace,Menlo,monospace;
+  font-size:11.5px;line-height:1.85;color:#C3C7CE}
+.pd-rt{font-size:12.5px;color:#374151;line-height:1.75}
+.pdk{display:inline-block;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:3px;
+  margin-right:6px;vertical-align:1px;white-space:nowrap;font-weight:400}
+.pdk-add{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-later{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.pdk-ui{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-rule{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-fix{background:#FEF2F2;color:#B91C1C;border:1px solid #FBD5D5}
+.pdk-doc{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
+.pdk-data{background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE}
+.pd-v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 9px}
+.pd-v:first-child{margin-top:2px}
+.pd-v .v{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:600;color:#B45309;
+  background:#FFF4E5;padding:4px 7px;border-radius:5px;line-height:1}
+.pd-v .d{font-size:11px;color:#9CA3AF;font-family:ui-monospace,Menlo,monospace}
+.pd-v .t{font-size:12px;color:#4B5563;font-weight:600;width:100%;line-height:1.6}
+.pd-c{background:#FAFBFC;border:1px solid #F0F1F3;border-radius:8px;padding:11px 12px;margin-bottom:9px}
+.pd-co{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;margin-bottom:7px;
+  display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-l{display:flex;gap:7px;font-size:12px;line-height:1.72;color:#4B5563;margin-top:3px}
+.pd-l b{flex:none;width:36px;color:#9CA3AF;font-weight:400}
+.pd-l.af{color:#166534}
+.pd-l.af b{color:#15803D}
+.pd-l.wh{color:#6B7280}
+.pd-ft{display:flex;gap:9px;padding:12px 20px;border-top:1px solid #F0F1F3;background:#FCFCFD;flex:none}
+.pd-ft a{flex:1;text-align:center;font-size:12px;color:#B45309;background:#fff;border:1px solid #F1E4D6;
+  border-radius:6px;padding:7px 0;text-decoration:none}
+.pd-ft a:hover{border-color:#FD9026;background:#FFF9F3}
+.pd-empty{font-size:12.5px;color:#9CA3AF;padding:34px 0;text-align:center}
+.pd-g{border:1px solid #F0F1F3;border-radius:8px;padding:10px 12px;margin-bottom:9px;background:#fff}
+.pd-gt{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-gs{font-size:11.5px;color:#9CA3AF;line-height:1.6;margin-top:3px}
+.pd-gl{margin:7px 0 0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-gl li{margin-bottom:3px}
+.pd-gtest{margin-top:8px;padding:6px 8px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;font-size:11.5px;color:#166534;line-height:1.65}
+.pd-gtest b{color:#15803D;margin-right:4px}
+.pd-spec{margin-top:9px;border-top:1px dashed #F1E4D6;padding-top:9px}
+.pd-spech{font-size:11.5px;font-weight:600;color:#B45309;line-height:1.5;margin-bottom:7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pd-spech span{font-weight:400;font-size:10.5px;color:#9CA3AF}
+.pd-sp{margin-bottom:9px}
+.pd-sp:last-child{margin-bottom:0}
+.pd-sph{font-size:12px;font-weight:600;color:#374151;line-height:1.55;margin-bottom:3px;padding-left:7px;border-left:2px solid #FD9026}
+.pd-spl{margin:0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-spl li{margin-bottom:3px}
+@media (max-width:760px){.pd-fab{right:14px;bottom:14px}}
+</style>
+<div class="pd-fab" id="pdFab" role="button" tabindex="0" aria-label="打开产品说明"><i></i><span>产品说明</span><span class="ct" id="pdFabCt">0</span></div>
+<div class="pd-mask" id="pdMask"></div>
+<aside class="pd-dw" id="pdDw" role="dialog" aria-modal="false" aria-label="产品说明与页面改动">
+  <div class="pd-hd">
+    <div><div class="pd-h1">产品说明（营销画布 2.0）</div><div class="pd-sub" id="pdSub"></div></div>
+    <button class="pd-x" id="pdX" aria-label="关闭">&#10005;</button>
+  </div>
+  <div class="pd-tabs">
+    <button class="pd-tab on" data-t="pchg">本页改动<span class="c" id="pdC3">0</span></button>
+    <button class="pd-tab" data-t="rule">本页规则<span class="c" id="pdC1">0</span></button>
+    <button class="pd-tab" data-t="chg">1.0→2.0 台账<span class="c" id="pdC2">0</span></button>
+  </div>
+  <div class="pd-bd" id="pdBd"></div>
+  <div class="pd-ft">
+    <a href="docs/rules.html" target="_blank" rel="noopener">营销画布规则清单 136 条</a>
+    <a href="docs/changes.html" target="_blank" rel="noopener">1.0→2.0 完整变更台账</a>
+  </div>
+</aside>
+<script>
+var PD = {"n":"画布会员列表","r":[["228","opt","【2.0 定案 3-7】隐藏精确分层权重与统一六档刚需配色：画布会员列表、会员详情与单画布分析统一隐藏「22%/12%/10%/36%/20%」精确评分权重，仅展示业务维度说明；全局与单画布商品分析统一 6 档刚需配色与唯一 `grade_code`（刚需橙 / 潜力黄 / 伪刚需蓝 #2563EB / 动销偏低红 #B91C1C / 非刚需灰 / 样本不足浅灰）。"],["67","opt","一人多画布：画布会员列表有「同时参与画布」列（超过 1 个折叠 +N），会员详情有「参与中的画布」标签行；各画布独立执行、效果分别归属"],["126","opt","画布会员列表的进阶价值分层四档卡片只保留总分区间、人数占比与说明，不展开「准入条件 / 降档否决」；页面不提供分层算法入口（卡片不再有「查看该分层完整算法」、区块头不再有「分层算法明细」）"],["164","opt","会员列表两列口径 + 结束后不计入：①「最新触达时间」= 会员最新一次进入本画布节点的时间，已结束流转的展示进入「结束节点」的时间；② 下方节点名 = 当前所处节点，已结束的显示结束节点名称；③ 会员到达结束节点（或画布结束）后，其后续行为不再计入本画布的触达、转化与成交统计，结束时点前已产生的数据保留。"],["169","opt","价值分层判定改为只看总分（r112）：≥ 92 优先跟进 / 70~91 重点培育 / 42~69 常规维护 / < 42 观察暂缓，边界值归高不归低；准入必要条件与降档 / 否决条件两列整列下线，退单等负向行为只通过「会员历史行为」的扣分项（最高 −30 分）影响总分，不再单独降档。"],["195","opt","页面改动点直接标示（全站 2.0）：2.0 涉及的全部 12 个原型页面的改动区域用橙色虚线框圈出，悬停显示「改前 → 改后」说明；页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；覆盖页面与区域见第 197 条；动态渲染内容自动补标，标示仅视觉展示，不改变原有交互与数据"],["197","opt","2.0 全站改动点虚线标示覆盖范围（12 页）：①画布管理列表：筛选画布名称 / 工具条去目标管理 / 画布名称去图标 / 触发事件列 / 创建时间精确到秒 / 新增开始时间列 / 结束时间可排序 / 触达数无数据展示 0 / 营销活动目标列文字色 / 操作列（不可用暂停启用默认隐藏、未开始与进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统模板与自定义模板页签、来源角标、新建自定义模板入口、自定义模板编辑/删除、触发事件筛选、自定义模板弹窗（仅保留 4 项、去除活动效果与触发事件字段 / 画布要求校验面板 / 两处说明、营销目标同新建画布、条件总数达上限置灰分类）；③数据分析：默认自动执行一次分析、商品分析页签修复、AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 排名列、AI 卡片头；⑤画布编辑器：条件判断会员状态类型与高于/低于比较方式、标签筛选节点、未开始与进行中可编辑及编辑记录、只读页空白条修复；⑥新建画布：条件总数达上限置灰分类、智能推荐匹配自定义模板并标识来源、创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份 2000–2099 搜索下拉）沿用原标示。统一为橙色虚线框（outline 不占布局）+ 悬停「改前 → 改后」+ 页面图例；角标文字与详细改前/改后可在页面悬停或产品说明抽屉查看"],["200","opt","产品说明抽屉新增「本页改动」页签（位于「本页规则」与「页面改动」之间）：只展示本页 2.0 产生的变动范围与变动后的详细逻辑（供开发对照实现、测试编写用例）——按变动区域分组列出区域名称、位置（页面区块 / 选择器）、改后逻辑要点与测试要点；未纳入 2.0 变动范围的页面显示空态提示；数据源 docs/_page_changes.json，随 _build_page_docs.py 重建注入各页 PD 数据（m 字段），页签计数为变动范围组数；变动组可附「完整逻辑说明」小节（spec，见第 206 条），供开发按完整逻辑重建"]],"m":[["【2.0 定案】会员分层说明隐藏精确百分比权重","跟进价值分层区及导出说明",["前端页面与导出说明统一隐藏「22%/12%/10%/36%/20%」精确权重配比，仅展示综合评分的业务评估维度。"],"检查分层卡片与导出文案确认不含精确百分比权重。",[]],["会员信息搜索框（多值）","画布会员列表 · 筛选区「会员信息」输入框（.mf-field）",["占位文案「会员名称 / 会员手机号，多个用「，」隔开」。","支持一次输入多个值（中文逗号「，」、英文逗号「,」，兼容分号与空格分隔）：多个值之间为「或」关系，命中任一名称或手机号的会员都展示；单值查询与实时过滤行为不变。"],"输入「张三，13800000000」可同时命中对应会员；中文 / 英文逗号均可分隔。",[]],["跟进价值分层（说明与算法入口去除）","画布会员列表 · 「跟进价值分层」区块",["标题右侧整条说明已移除，标题右侧留空；区块头「分层算法明细」按钮、算法明细弹窗及其脚本样式全部移除，页面不再出现任何算法入口。","四张分层卡片保留：分层名、人数、占比、总分区间与一句话说明；点击卡片仍按该分层筛选会员列表。","区块说明行只保留「系统按「画布触达完成度 + 生命周期阶段 + 营销目标达成 + 会员历史行为」综合评分自动分层，点击卡片可筛选」。"],"标题右侧无说明、无算法明细按钮；点卡片筛选正常。",[]]],"c":[{"v":"2.1.0","dt":"2026-12-28","t":"营销画布 2.0 深度评审 19 项最终定案（1.0 → 2.0 变动点与最新逻辑定版）","it":[["ui","界面","会员列表 / 单画布 / 全局商品分析 · 隐藏权重公式 + 统一 6 档刚需配色（定案 3-7）","前端暴露「22%/12%/10%/36%/20%」精确评分权重；全局与单画布商品分析的「伪刚需 / 动销偏低」颜色与样式编码不一致","前端统一隐藏精确百分比权重（仅保留业务维度说明）；双端商品分析统一 6 档刚需配色与唯一 grade_code（伪刚需蓝 #2563EB / 动销偏低红 #B91C1C）","保护内部评分算法可调性，消除跨页视觉色标混淆"]]},{"v":"2.0.27","dt":"2026-12-18","t":"进行中画布可改除开始时间外全部内容并支持返回上一级配置；商品波段确认式编辑与删除二次确认；产品说明新增「本页改动」页签","it":[["ui","界面","产品说明抽屉 · 新增「本页改动」页签（本页变动范围 + 改后详细逻辑）","右下角【产品说明】抽屉只有「本页规则」与「页面改动」两个页签：本页规则是规则条文，页面改动是逐轮台账（改前 / 改后 / 为什么），开发与测试需跨多个轮次自行拼出本页最终逻辑；","页签顺序改为「本页规则 / 本页改动 / 页面改动」：新增「本页改动」页签按变动区域分组只展示本页 2.0 产生的变动范围（区域名称 + 位置）与变动后的详细逻辑要点 + 测试要点（供开发对照实现、测试编写用例）；未纳入 2.0 变动的页面显示空态；数据源 docs/_page_changes.json（12 页 34 组），随 _build_page_docs.py 注入 PD.m 字段；","开发与测试需要一页看清「本页改到哪些区域、改完后的完整逻辑是什么、怎么验」，逐轮台账不利于直接对照实现与写用例"]]},{"v":"2.0.26","dt":"2026-12-18","t":"全站 2.0 改动点原型内虚线标示（覆盖 12 个 2.0 涉及页面）","it":[["ui","界面","原型全站 · 2.0 改动点页面内虚线标示（覆盖 12 个页面）","仅 r2.0.24 的商品编辑页（商品波段字段 / 波段配置弹窗）与营销画布商品分析页（上新波段筛选）有橙色虚线框；其余 2.0 涉及的 10 个页面（画布列表 / 模板 / 单画布分析 / 编辑器 / 新建画布 / 会员列表 / 节点总览 / 投产分析 / 全景看板 / 生命周期主页）页面内看不到改动点，只能回翻 docs/changes.html 或右下角【产品说明】抽屉","2.0 涉及的全部 12 个原型页面统一在对应改动区域加橙色虚线框（outline 不占布局）+ 悬停显示「改前 → 改后」说明，页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；动态渲染内容（列表行 / 模板卡片 / AI 卡片 / 条件配置 / 弹窗）自动补标。覆盖：①画布列表：筛选仅按画布名称、工具条去【目标管理】、画布名称去图标、触发事件列主次、创建时间精确到秒、新增开始时间列、结束时间可排序、触达数无数据展示 0、营销活动目标列文字色、操作列（不可用暂停/启用隐藏、未开始/进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统/自定义模板页签、来源角标与自定义操作、【+ 新建自定义模板】、触发事件筛选、自定义模板弹窗（仅保留 4 项 / 已去除活动效果·触发事件字段·画布要求校验面板与两处说明 / 营销目标同新建画布 / 条件总数达上限置灰分类）；③数据分析：分析范围默认自动执行一次分析、商品分析页签修复、全部 AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 新增排名列、AI 卡片头；⑤画布编辑器：条件判断新增会员状态类型与高于/低于比较方式、流程控制新增标签筛选节点、未开始/进行中可编辑与编辑记录、只读页左侧留白修复；⑥新建画布：条件总数达上限置灰分类卡片、智能推荐匹配自定义模板并标识来源、写入创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头统一为「晓柚大模型计算结果」并默认展示；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份搜索下拉 2000–2099）保持原标示","评审与开发对照任意 2.0 页面时，都能直接看到该页 2.0 改过哪些区域、改前与改后分别是什么，不必回翻台账或产品说明抽屉；沿用 r2.0.24 的橙色虚线框/悬停说明机制并扩展到全部 2.0 涉及页面，仅在页面视觉层标示，不改原有交互与数据"]]},{"v":"2.0.8","dt":"2026-12-17","t":"画布会员列表：会员信息支持逗号隔开查多条；去掉分层标题右侧说明","it":[["ui","界面","画布会员列表 · 会员信息搜索框（多值逗号分隔）","占位「会员名称 / 会员手机号」，输入内容按整串与会员名称 / 手机号匹配，一次只能查一条","占位改为「会员名称 / 会员手机号，多个用「，」隔开」；输入支持用逗号（中文「，」或英文「,」，也兼容分号与空格）隔开一次查多条，多条之间是「或」：命中任一名称或手机号的会员都展示；单条查询与实时过滤行为不变","运营常拿着名单批量核对或一次性找几位会员，逐条查要反复清空输入框；用逗号隔开后一次查出，交互成本最低，也不需要新增高级筛选"],["ui","界面","画布会员列表 · 跟进价值分层标题右侧说明","「跟进价值分层」标题右侧有一行灰字说明：系统按「画布触达完成度 + 生命周期阶段 + 营销目标达成 + 会员历史行为」综合评分自动分层，点击卡片可筛选","整条说明移除，标题右侧留空；四张分层卡片的分数区间、人数占比与一句话说明保留，点击卡片筛选的交互不变","说明行把内部评分要素重复摊在标题旁，与卡片自身说明重复且分散注意力；去掉后标题区只留标题，结论交给卡片呈现"]]},{"v":"2.0.7","dt":"2026-12-17","t":"画布会员列表：去掉分层算法明细入口，页面不再展示分层算法","it":[["ui","界面","画布会员列表 · 跟进价值分层（算法入口）","四档分层卡片底部各有「查看该分层完整算法 ›」入口，区块右上角另有「分层算法明细」按钮，点开为「跟进价值分层 · 算法明细」弹窗（五维权重、计算方式、四档区间与算分示例）；说明行还带总分公式并提示「详见分层算法明细」","四张卡片只保留分层名、人数、占比、总分区间与一句话说明，不再出现任何算法入口；区块头「分层算法明细」按钮、算法明细弹窗及其脚本 / 样式一并移除；说明行只保留「系统按「画布触达完成度 + 生命周期阶段 + 营销目标达成 + 会员历史行为」综合评分自动分层，点击卡片可筛选」","分层是系统内部按分数落档的结果，页面只需给出结论与可筛选的分层卡片；算法入口会把内部权重与算分过程暴露给一线运营，也增加维护两套说明的成本，因此整体收口，不保留入口"]]},{"v":"2.0.0","dt":"2026-12-03","t":"2.0 基线建立","it":[["ui","界面","原型站 18 页（会员旅程 4 页 + 营销画布 11 页 + 会员标签 / 订单 / 销售线索 3 页）","页面右下角挂「规则速查」悬浮按钮与 171 条规则面板；底部有「原型工具」浮窗（可隐藏二期内容）；部分分析区块列为二期","三类元素全部移除，页面只剩界面本身；二期功能区块保留，不再加开发阶段标注（2.0.3 起以每页右下角【产品说明】只读抽屉替代，见 2.0.3）","2.0 的原型是「系统现状 + 待迭代界面」的干净基线，说明性内容外移到文档，避免把 1.0 的改造痕迹带进新一轮设计"]]}]};
+(function(){
+  var d = PD, dw = document.getElementById('pdDw'), mk = document.getElementById('pdMask'),
+      bd = document.getElementById('pdBd'), fab = document.getElementById('pdFab');
+  var KM = {add:'新增', opt:'优化', later:'待定'};
+  var TM = {ui:'界面', rule:'规则', fix:'修复', doc:'文档', data:'数据', add:'新增', chg:'改动'};
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var nChg = d.c.reduce(function(a, x){ return a + x.it.length; }, 0);
+  document.getElementById('pdSub').textContent = d.n + ' · 2.0 最新定版 2026-12-28';
+  document.getElementById('pdC1').textContent = d.r.length;
+  document.getElementById('pdC2').textContent = nChg;
+  document.getElementById('pdC3').textContent = d.m.length;
+  document.getElementById('pdFabCt').textContent = d.m.length ? d.m.length : d.r.length;
+
+  function renderRules(){
+    if(!d.r.length){ return '<div class="pd-empty">本页未单独挂规则条目。<br>可切到「本页改动」查看 2.0 变动范围与最新逻辑。</div>'; }
+    var h = '<div class="pd-tip">编号与《营销画布 2.0 规则清单》一致（#210–#228 为最新深度评审定案，优先于历史条文）。</div>';
+    d.r.forEach(function(x){
+      h += '<div class="pd-r"><span class="pd-no">' + x[0] + '</span><div class="pd-rt">'
+         + '<span class="pdk pdk-' + x[1] + '">' + (KM[x[1]] || x[1]) + '</span>' + esc(x[2]) + '</div></div>';
+    });
+    return h;
+  }
+  function renderPchg(){
+    if(!d.m || !d.m.length){ return '<div class="pd-empty">本页暂无 2.0 新增变动范围（保持 1.0 现状）。<br>可切到「本页规则」查看现行逻辑。</div>'; }
+    var h = '<div class="pd-tip">聚焦本页 1.0 → 2.0 产生的变动范围、最新定版逻辑与测试要点（最新定案置顶）。</div>';
+    d.m.forEach(function(g, gi){
+      h += '<div class="pd-g"><div class="pd-gt"><span class="pdk pdk-opt">范围 ' + (gi + 1) + '</span>' + esc(g[0]) + '</div>';
+      if(g[1]) h += '<div class="pd-gs">位置：' + esc(g[1]) + '</div>';
+      h += '<ul class="pd-gl">' + (g[2] || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if(g[4] && g[4].length){
+        h += '<div class="pd-spec"><div class="pd-spech">完整逻辑说明<span>数据口径 / 公式与阈值 / 展示与交互 / 边界处理</span></div>';
+        g[4].forEach(function(sec){
+          h += '<div class="pd-sp"><div class="pd-sph">' + esc(sec.h) + '</div><ul class="pd-spl">'
+             + (sec.items || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        });
+        h += '</div>';
+      }
+      if(g[3]) h += '<div class="pd-gtest"><b>测试要点</b>' + esc(g[3]) + '</div>';
+      h += '</div>';
+    });
+    return h;
+  }
+  function renderChg(){
+    if(!d.c.length){ return '<div class="pd-empty">本页在 2.0 暂无变动台账记录。</div>'; }
+    var h = '<div class="pd-tip">仅列落点在本页的 1.0 → 2.0 改动条目，按版本倒序展示（改前 / 改后 / 为什么）。</div>';
+    d.c.forEach(function(r){
+      h += '<div class="pd-v"><span class="v">v' + r.v + '</span><span class="d">' + r.dt + '</span>'
+         + '<span class="t">' + esc(r.t) + '</span></div>';
+      r.it.forEach(function(it){
+        h += '<div class="pd-c"><div class="pd-co"><span class="pdk pdk-' + it[0] + '">' + (TM[it[0]] || it[1]) + '</span>'
+           + esc(it[2]) + '</div>'
+           + '<div class="pd-l"><b>改前</b><span>' + esc(it[3]) + '</span></div>'
+           + '<div class="pd-l af"><b>改后</b><span>' + esc(it[4]) + '</span></div>'
+           + '<div class="pd-l wh"><b>为什么</b><span>' + esc(it[5]) + '</span></div></div>';
+      });
+    });
+    return h;
+  }
+  var cur = d.m && d.m.length ? 'pchg' : 'rule';
+  function paint(){
+    bd.innerHTML = cur === 'rule' ? renderRules() : (cur === 'pchg' ? renderPchg() : renderChg());
+    bd.scrollTop = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+      b.classList.toggle('on', b.dataset.t === cur);
+    });
+  }
+  function open(t){
+    if(t) cur = t;
+    paint(); dw.classList.add('on'); mk.classList.add('on'); fab.classList.add('on');
+  }
+  function close(){ dw.classList.remove('on'); mk.classList.remove('on'); fab.classList.remove('on'); }
+  var fabMoved = false;
+  (function(){
+    var KEY = 'pdFabPos_v1', dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    function place(x, y){
+      var w = fab.offsetWidth, h = fab.offsetHeight;
+      x = Math.max(6, Math.min(x, window.innerWidth - w - 6));
+      y = Math.max(6, Math.min(y, window.innerHeight - h - 6));
+      fab.style.left = x + 'px'; fab.style.top = y + 'px';
+      fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    }
+    try{
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(saved && typeof saved.x === 'number' && typeof saved.y === 'number'){
+        if(saved.vw === window.innerWidth && saved.vh === window.innerHeight) place(saved.x, saved.y);
+      }
+    }catch(e){}
+    window.addEventListener('resize', function(){
+      if(fab.style.left !== '') place(parseFloat(fab.style.left), parseFloat(fab.style.top));
+    });
+    fab.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      var r = fab.getBoundingClientRect();
+      dragging = true; fabMoved = false; sx = e.clientX; sy = e.clientY;
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      try{ fab.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    fab.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      if(!fabMoved && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 4) return;
+      if(!fabMoved) fab.classList.add('dragging');
+      fabMoved = true; e.preventDefault();
+      place(e.clientX - ox, e.clientY - oy);
+    });
+    function endDrag(){
+      if(!dragging) return;
+      dragging = false; fab.classList.remove('dragging');
+      if(fabMoved){
+        try{ localStorage.setItem(KEY, JSON.stringify({ x: parseFloat(fab.style.left), y: parseFloat(fab.style.top), vw: window.innerWidth, vh: window.innerHeight })); }catch(err){}
+      }
+    }
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+  })();
+  fab.addEventListener('click', function(){ if(fabMoved){ fabMoved = false; return; } dw.classList.contains('on') ? close() : open(); });
+  fab.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  document.getElementById('pdX').addEventListener('click', close);
+  mk.addEventListener('click', close);
+  Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+    b.addEventListener('click', function(){ cur = b.dataset.t; paint(); });
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  paint();
+})();
+</script>
+<!-- PD_END -->
+</body>
+</html>

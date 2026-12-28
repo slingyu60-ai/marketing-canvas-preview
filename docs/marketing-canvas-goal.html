@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>目标管理 · 晓柚ROS</title>
+<style>
+:root{
+  --el-color-primary:#fd9026; --brand:#fd9026; --brand-dark:#fda650; --brand-light:#fff4e9;
+  --brand-line:#fed3a7;
+  --text:#333; --text-2:#666; --text-3:#999;
+  --line:#ebeef5; --line-2:#dcdfe6;
+  --bg:#f5f8fa; --white:#fff;
+  --green:#67c23a; --green-bg:#f0f9eb;
+  --shadow-sm:0 0 10px #f0f2f7;
+  --el-border-radius-base:4px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);font-size:13px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,select{font-family:inherit;font-size:13px;color:var(--text);}
+a{color:inherit;text-decoration:none;}
+
+/* ================= Top bar ================= */
+.topbar{
+  height:44px;background:#2B2F36;display:flex;align-items:center;
+  padding:0 16px 0 14px;gap:6px;position:relative;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:7px;color:#fff;font-size:15px;font-weight:600;letter-spacing:.2px;padding-right:14px;}
+.brand-logo{display:flex;align-items:center;flex:none;line-height:0;}
+.mainnav{display:flex;align-items:center;gap:2px;flex:1;height:100%;overflow:hidden;}
+.mainnav a{
+  height:100%;display:flex;align-items:center;padding:0 13px;
+  color:#CFD3DA;font-size:13px;position:relative;white-space:nowrap;
+}
+.mainnav a:hover{color:#fff;}
+.mainnav a.active{color:#fff;font-weight:600;}
+.mainnav a.active::after{
+  content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;
+  background:var(--brand);border-radius:2px;
+}
+.topright{display:flex;align-items:center;gap:16px;flex:none;}
+.assist{display:flex;align-items:center;gap:6px;color:#E7E9ED;font-size:13px;}
+.assist .ico{
+  width:20px;height:20px;border-radius:50%;background:var(--brand);
+  display:flex;align-items:center;justify-content:center;
+}
+.user{display:flex;align-items:center;gap:8px;}
+.user .avatar{
+  width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#FFB067,#F0781A);
+  display:flex;align-items:center;justify-content:center;color:#fff;
+}
+.user .uname{display:flex;align-items:center;gap:8px;font-size:13px;}
+.user .uname b{color:#fff;font-weight:500;}
+.user .uname span{color:#9AA3AF;font-size:12px;}
+
+/* ================= Layout ================= */
+.layout{display:flex;height:calc(100vh - 44px);}
+.sidenav{
+  width:212px;flex:none;background:var(--white);border-right:1px solid var(--line-2);
+  overflow-y:auto;padding:4px 0 28px;
+}
+.nav-group{padding:10px 0 12px;}
+.nav-group + .nav-group{border-top:1px solid #EFF1F4;margin-left:16px;padding-top:12px;}
+.nav-group-title{
+  display:flex;align-items:center;gap:7px;padding:4px 16px 10px;
+  font-size:13px;color:#434B57;font-weight:500;letter-spacing:.2px;
+}
+.nav-group-title .gi{width:15px;height:15px;color:#B0B7C1;display:inline-flex;align-items:center;}
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;}
+.nav-item{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 0 7px 15px;color:#4A525E;font-size:13px;cursor:pointer;
+  line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.nav-item:hover{color:var(--brand);}
+.nav-item.active{color:var(--brand);font-weight:600;}
+
+/* ================= Content ================= */
+.content{flex:1;min-width:0;overflow-y:auto;padding:16px 20px 24px;}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-3);margin-bottom:14px;}
+.breadcrumb .crumb-link{color:var(--text-2);cursor:pointer;}
+.breadcrumb .crumb-link:hover{color:var(--brand);}
+.breadcrumb .crumb-current{color:var(--text);font-weight:600;}
+.breadcrumb .crumb-sep{color:#C4CAD2;}
+
+.page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.page-head .ttl{display:flex;align-items:center;gap:10px;}
+.page-head h1{font-size:18px;font-weight:600;letter-spacing:.2px;}
+.page-head .sub{font-size:12px;color:var(--text-3);}
+.head-actions{display:flex;align-items:center;gap:10px;}
+
+.btn-primary,.btn-ghost{
+  height:32px;padding:0 15px;border-radius:var(--el-border-radius-base);
+  font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;line-height:32px;
+}
+.btn-primary{background:var(--el-color-primary);color:#fff;box-shadow:none;}
+.btn-primary:hover{background:var(--brand-dark);}
+.btn-ghost{border:1px solid var(--line-2);background:#fff;color:var(--text-2);}
+.btn-ghost:hover{color:var(--brand);border-color:var(--brand-line);}
+
+/* 规则提示条 */
+.gm-note{
+  background:var(--brand-light);border:1px solid var(--brand-line);border-radius:4px;
+  padding:9px 14px;font-size:12px;color:#B45309;line-height:1.8;margin-bottom:14px;
+}
+.gm-note b{color:#92400E;}
+
+/* 列表卡片 */
+.gm-card{background:#fff;border-radius:var(--el-border-radius-base);box-shadow:var(--shadow-sm);}
+.gm-toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;border-bottom:1px solid var(--line);
+}
+.gm-toolbar .lt{font-size:14px;font-weight:600;}
+.gm-toolbar .rt{font-size:12px;color:var(--text-3);}
+table{width:100%;border-collapse:collapse;}
+th{
+  background:#fafafa;color:var(--text-2);font-weight:500;font-size:12.5px;
+  padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;
+}
+td{
+  padding:11px 10px;border-bottom:1px solid var(--line);
+  font-size:13px;color:var(--text);vertical-align:middle;
+}
+tbody tr:hover td{background:#FCFCFD;}
+td.num{font-variant-numeric:tabular-nums;}
+.gm-range{font-variant-numeric:tabular-nums;font-weight:600;color:#2A3140;white-space:nowrap;}
+.gm-range .sep{color:#C4CAD2;margin:0 4px;}
+.gm-goals{color:var(--text-2);font-size:12.5px;line-height:1.9;}
+.gm-goals .gi{display:inline-block;background:#F6F7F9;border:1px solid var(--line);border-radius:3px;padding:0 7px;margin:1px 4px 1px 0;white-space:nowrap;}
+.st-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:10px;white-space:nowrap;}
+.st-tag .dt{width:6px;height:6px;border-radius:50%;}
+.st-run{color:#389E0D;background:var(--green-bg);}
+.st-run .dt{background:var(--green);}
+.st-soon{color:#1D63C9;background:#EAF2FE;}
+.st-soon .dt{background:#3B82F6;}
+.st-end{color:#8A919C;background:#F4F5F7;}
+.st-end .dt{background:#B4BBC6;}
+.op-link{color:var(--brand);cursor:pointer;font-size:12.5px;white-space:nowrap;}
+.op-link + .op-link{margin-left:10px;}
+.gm-card td:last-child{white-space:nowrap;}
+.op-link:hover{text-decoration:underline;}
+.op-del{color:#E64545;margin-left:10px;}
+.op-del:hover{color:#C0292E;}
+.op-none{color:#C4CAD2;cursor:not-allowed;}
+
+/* 空状态 */
+.gm-empty{padding:56px 0;text-align:center;color:var(--text-3);font-size:13px;line-height:2;}
+.gm-empty svg{opacity:.35;margin-bottom:6px;}
+
+/* ================= 弹窗 ================= */
+.gm-mask{
+  position:fixed;inset:0;background:rgba(30,32,36,.42);z-index:2000;
+  display:none;align-items:flex-start;justify-content:center;padding:9vh 16px 0;
+}
+.gm-mask.show{display:flex;}
+.gm-box{
+  width:720px;max-width:96vw;background:#fff;border-radius:6px;
+  box-shadow:0 8px 30px rgba(0,0,0,.18);overflow:hidden;
+}
+.gm-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-bottom:1px solid var(--line);
+}
+.gm-head h3{font-size:15px;font-weight:600;}
+.gm-x{color:var(--text-3);font-size:18px;line-height:1;padding:2px 6px;border-radius:4px;}
+.gm-x:hover{color:var(--text);background:#F2F3F5;}
+.gm-body{padding:18px 20px 6px;}
+.gm-sec{margin-bottom:16px;}
+.gm-sec .lb{font-size:12.5px;color:var(--text-2);margin-bottom:8px;font-weight:500;}
+.gm-sec .lb b{color:#E64545;font-weight:600;margin-right:2px;}
+.gm-dates{display:flex;align-items:center;gap:10px;}
+.gm-dates input[type=date]{
+  height:32px;border:1px solid var(--line-2);border-radius:4px;padding:0 10px;width:170px;
+  font-variant-numeric:tabular-nums;
+}
+.gm-dates input[type=date]:focus{outline:none;border-color:var(--brand);}
+.gm-dates .sep{color:var(--text-3);}
+.gm-dates .lim{font-size:12px;color:var(--text-3);margin-left:4px;}
+.gm-logic{display:inline-flex;border:1px solid var(--line-2);border-radius:4px;overflow:hidden;}
+.gm-logic button{height:30px;padding:0 14px;font-size:12.5px;color:var(--text-2);background:#fff;}
+.gm-logic button.on{background:var(--brand);color:#fff;font-weight:600;}
+.gm-rowhead,.gm-row{display:flex;align-items:center;gap:8px;}
+.gm-rowhead{color:var(--text-3);font-size:12px;margin-bottom:6px;}
+.gm-row{margin-bottom:8px;}
+.gm-row select,.gm-row input{
+  height:30px;border:1px solid var(--line-2);border-radius:4px;padding:0 8px;background:#fff;
+}
+.gm-row input:focus,.gm-row select:focus{outline:none;border-color:var(--brand);}
+.gm-row .w-cat{width:132px;}
+.gm-row .w-item{width:150px;}
+.gm-row .w-op{width:64px;}
+.gm-row .w-val{width:110px;text-align:right;font-variant-numeric:tabular-nums;}
+.gm-row .unit{color:var(--text-3);font-size:12px;width:34px;}
+.gm-row .sp{flex:1;}
+.gm-row .del{color:#E64545;font-size:12.5px;cursor:pointer;flex:none;}
+.gm-row .del:hover{text-decoration:underline;}
+.gm-add{
+  border:1px dashed var(--brand-line);color:var(--brand);border-radius:4px;
+  height:30px;padding:0 12px;font-size:12.5px;background:var(--brand-light);
+}
+.gm-add:hover{border-color:var(--brand);}
+.gm-add[disabled]{border-color:#E2E6EC;color:#A9B1BD;background:#F6F7F9;cursor:not-allowed;}
+.gm-cap{margin-left:8px;font-size:12px;color:var(--text-3);font-weight:400;}
+.gm-cap.full{color:#C2410C;font-weight:600;}
+.gm-foot{
+  display:flex;justify-content:flex-end;gap:10px;
+  padding:13px 20px;border-top:1px solid var(--line);background:#FAFBFC;
+}
+.gm-foot .btn-ghost,.gm-foot .btn-primary,.gm-foot .btn-danger{height:32px;line-height:30px;}
+
+/* 2026-10-20（r62）：删除目标记录 —— 二次确认弹窗 */
+.del-box{width:452px;}
+.del-flag{
+  display:flex;gap:10px;padding:12px 14px;background:#FEF3F2;
+  border:1px solid #FBD5D2;border-radius:6px;
+}
+.del-ico{
+  flex:0 0 18px;height:18px;border-radius:50%;background:#DC2626;color:#fff;
+  font-size:12px;font-weight:700;text-align:center;line-height:18px;margin-top:1px;
+}
+.del-t{font-size:13px;font-weight:600;color:#B42318;}
+.del-s{font-size:12px;color:#B42318;opacity:.85;line-height:1.75;margin-top:5px;}
+.del-info{
+  margin-top:13px;padding:10px 12px;background:#FAFBFC;border-radius:5px;
+  font-size:12.5px;color:#5A6270;line-height:1.9;
+}
+.del-info b{color:#1F2329;font-weight:600;}
+.del-ack{
+  display:flex;align-items:center;gap:7px;margin:13px 0 4px;
+  font-size:12.5px;color:#5A6270;cursor:pointer;user-select:none;
+}
+.del-ack input{width:14px;height:14px;accent-color:#DC2626;cursor:pointer;}
+.btn-danger{background:#DC2626;color:#fff;border-radius:4px;padding:0 15px;font-size:13px;font-weight:500;}
+.btn-danger:hover{background:#B91C1C;}
+.btn-danger[disabled]{background:#F2B8B5;cursor:not-allowed;}
+
+/* toast */
+.toast{
+  position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-8px);
+  background:#2B2F36;color:#fff;font-size:13px;padding:9px 18px;border-radius:4px;
+  opacity:0;pointer-events:none;transition:all .22s;z-index:3000;max-width:72vw;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.err{background:#C0292E;}
+</style>
+</head>
+<body>
+
+<!-- ===== Top bar ===== -->
+<header class="topbar">
+  <div class="brand"><span class="brand-logo"><svg width="22" height="22" viewBox="0 0 32 32"><defs><linearGradient id="xrosLogG" x1="7" y1="5" x2="25" y2="27" gradientUnits="userSpaceOnUse"><stop offset=".06" stop-color="#F7CE22"/><stop offset=".5" stop-color="#F79A20"/><stop offset="1" stop-color="#EE6A1C"/></linearGradient></defs><path d="M26.1 15.8A11.2 11.2 0 1 1 19.9 6.9" fill="none" stroke="url(#xrosLogG)" stroke-width="4.2" stroke-linecap="round"/><path d="M19.8 7.2C20 4.4 21.9 2.6 24.7 2.7C24.7 5.6 22.8 7.4 19.8 7.2Z" fill="#3E9E45"/></svg></span>晓柚ROS</div>
+  <nav class="mainnav">
+    <a href="javascript:;">首页</a>
+    <a href="marketing-canvas-list.html" class="active">营销</a>
+    <a href="goods-edit.html">商城</a>
+    <a href="order-detail.html">订单</a>
+    <a href="member-lifecycle-ops.html">会员</a>
+    <a href="sales-lead.html">导购</a>
+    <a href="javascript:;">数据</a>
+    <a href="javascript:;">分账</a>
+    <a href="javascript:;">财务</a>
+    <a href="javascript:;">设置</a>
+  </nav>
+  <div class="topright">
+    <div class="assist">
+      <span class="ico">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg>
+      </span>
+      帮助中心
+    </div>
+    <div class="user">
+      <span class="avatar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4S18.1 16.4 19.5 20"/></svg>
+      </span>
+      <span class="uname"><b>超级管理员</b><span>，捷釉信息</span><span style="font-size:9px">▾</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ===== Side nav ===== -->
+  <aside class="sidenav">
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18M3 12h18M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/></svg></span>
+        营销活动
+      </div>
+      <div class="nav-grid">
+        <div class="nav-item">会员营销</div>
+        <div class="nav-item">商城营销</div>
+        <div class="nav-item">游戏营销</div>
+        <div class="nav-item">活动查询</div>
+        <div class="nav-item active" data-href="marketing-canvas-list.html" title="营销画布管理">营销画布</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M2.5 10h19"/></svg></span>
+        卡券管理
+      </div>
+      <div class="nav-grid">
+        <div class="nav-item">卡券管理</div>
+        <div class="nav-item">卡券领取记录</div>
+        <div class="nav-item">微信代金券</div>
+        <div class="nav-item">领取核销记录</div>
+        <div class="nav-item">卡券转赠记录</div>
+        <div class="nav-item">电商券制作</div>
+        <div class="nav-item">电商券发放</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2l8-4.4z"/><path d="M12 12l8-4.4M12 12v9.2M12 12L4 7.6"/></svg></span>
+        电商自动化营销
+      </div>
+      <div class="nav-grid">
+        <div class="nav-item">营销活动</div>
+        <div class="nav-item">活动模板</div>
+        <div class="nav-item">短信记录查询</div>
+        <div class="nav-item">外呼打卡记录</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.5 11.6c0 3.9-3.9 7-8.6 7-1 0-2-.1-2.9-.4L4.4 20l1.1-3.3a6.7 6.7 0 0 1-2-4.6c0-3.9 3.9-7 8.6-7s8.4 3.1 8.4 6.5z"/><circle cx="9" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="12.4" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="15.8" cy="11.6" r=".9" fill="currentColor" stroke="none"/></svg></span>
+        企业微信
+      </div>
+      <div class="nav-grid">
+        <div class="nav-item">群发消息</div>
+        <div class="nav-item">群发朋友圈</div>
+        <div class="nav-item">群发客户群</div>
+        <div class="nav-item">企微客户</div>
+        <div class="nav-item">企微成员</div>
+        <div class="nav-item">欢迎语</div>
+        <div class="nav-item">基础设置</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.8l7.8 4.5v9.4L12 21.2 4.2 16.7V7.3L12 2.8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        全渠道推广
+      </div>
+      <div class="nav-grid">
+        <div class="nav-item">推广活动</div>
+        <div class="nav-item">渠道管理</div>
+        <div class="nav-item">腾讯广告</div>
+        <div class="nav-item">抖音广告</div>
+        <div class="nav-item">活码</div>
+        <div class="nav-item">公众号</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7" cy="7.5" r="2.6"/><circle cx="17" cy="7.5" r="2.6"/><circle cx="12" cy="16.5" r="2.6"/><path d="M9 9.2l2 5M15 9.2l-2 5"/></svg></span>
+        开放平台
+      </div>
+      <div class="nav-grid">
+        <div class="nav-item">第三方应用</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Content ===== -->
+  <main class="content">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <span class="crumb-link">营销</span>
+      <span class="crumb-sep">/</span>
+      <span class="crumb-link">营销活动</span>
+      <span class="crumb-sep">/</span>
+      <span class="crumb-link" onclick="location.href='marketing-canvas-list.html'">营销画布</span>
+      <span class="crumb-sep">/</span>
+      <span class="crumb-current">目标管理</span>
+    </nav>
+
+    <div class="page-head">
+      <div class="ttl">
+        <h1>目标管理</h1>
+        <span class="sub">记录并设置指定时间段内的营销目标，供「数据分析 · 目标达成分析」按区间读取比对</span>
+      </div>
+      <div class="head-actions">
+        <button class="btn-ghost" onclick="location.href='marketing-canvas-list.html'">返回画布列表</button>
+        <button class="btn-primary" id="btnAdd">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建目标
+        </button>
+      </div>
+    </div>
+
+    <div class="gm-note">
+      <b>设置规则：</b>① 目标按时间段（yyyy-mm-dd）记录，<b>时间段之间不允许有交集</b>；② <b>允许创建未来目标</b>（开始 / 结束日期均可晚于当天），开始日期不得晚于结束日期；
+      ③ <b>结束日期早于当天的记录为「已结束」，不可再编辑</b>；结束日期为当天或晚于当天的记录（含未来目标）可继续编辑；④ 数据分析页「目标达成分析」依据所选目标读取对应时间段的统计，同一条件跨记录只计一次；
+      ⑤ <b>每条记录最多设置 5 个营销目标</b>（同一记录内条件分类 + 条件内容不可重复）。
+    </div>
+
+    <div class="gm-card">
+      <div class="gm-toolbar">
+        <span class="lt">营销目标记录</span>
+        <span class="rt" id="gmCount"></span>
+      </div>
+      <table>
+        <colgroup>
+          <col style="width:19%"/><col style="width:7%"/><col style="width:10%"/>
+          <col style="width:33%"/><col style="width:9%"/><col style="width:11%"/><col style="width:11%"/>
+        </colgroup>
+        <thead>
+          <tr><th>目标时间段</th><th>目标数</th><th>达成口径</th><th>营销目标</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+        </thead>
+        <tbody id="gmBody"></tbody>
+      </table>
+      <div class="gm-empty" id="gmEmpty" style="display:none;">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="#999" stroke="none"/></svg>
+        <div>暂无营销目标记录</div>
+        <div style="font-size:12px;">点击右上角【新建目标】，设置某一时间段内的营销目标</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 新建 / 编辑目标弹窗 ===== -->
+<div class="gm-mask" id="gmMask">
+  <div class="gm-box">
+    <div class="gm-head">
+      <h3 id="gmTitle">新建目标</h3>
+      <button class="gm-x" id="gmX" title="关闭">×</button>
+    </div>
+    <div class="gm-body">
+      <div class="gm-sec">
+        <div class="lb"><b>*</b>目标时间段</div>
+        <div class="gm-dates">
+          <input type="date" id="gmFrom"/>
+          <span class="sep">~</span>
+          <input type="date" id="gmTo"/>
+          <span class="lim" id="gmTodayTip"></span>
+        </div>
+      </div>
+      <div class="gm-sec">
+        <div class="lb"><b>*</b>达成口径</div>
+        <span class="gm-logic" id="gmLogic">
+          <button type="button" data-gl="AND" class="on">全部达成 AND</button>
+          <button type="button" data-gl="OR">任一达成 OR</button>
+        </span>
+      </div>
+      <div class="gm-sec">
+        <div class="lb"><b>*</b>营销目标（同一记录内条件分类 + 条件内容不可重复）<span class="gm-cap" id="gmCap"></span></div>
+        <div class="gm-rowhead">
+          <span style="width:132px">条件分类</span>
+          <span style="width:150px">条件内容</span>
+          <span style="width:64px">比较</span>
+          <span style="width:144px">目标值</span>
+        </div>
+        <div id="gmGoalRows"></div>
+        <button type="button" class="gm-add" id="gmAddRow">+ 添加目标</button>
+      </div>
+    </div>
+    <div class="gm-foot">
+      <button class="btn-ghost" id="gmCancel">取 消</button>
+      <button class="btn-primary" id="gmSave">保 存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2026-10-20（r62）：删除目标记录 —— 二次确认（默认不可提交，需勾选确认） -->
+<div class="gm-mask" id="delMask">
+  <div class="gm-box del-box">
+    <div class="gm-head">
+      <h3>删除目标记录</h3>
+      <button class="gm-x" id="delX" title="关闭">×</button>
+    </div>
+    <div class="gm-body">
+      <div class="del-flag">
+        <span class="del-ico">!</span>
+        <div>
+          <p class="del-t">删除后，历史分析无法复现</p>
+          <p class="del-s">系统不为目标记录保留快照。记录删除后，数据分析页会立即剔除该时间段的目标，此前生成的达成率、缺口与营销建议一并失效，只能重新选择目标后重新分析。</p>
+        </div>
+      </div>
+      <div class="del-info" id="delInfo"></div>
+      <label class="del-ack"><input type="checkbox" id="delAck"/>我已知晓：删除后该时间段的达成分析无法还原</label>
+    </div>
+    <div class="gm-foot">
+      <button class="btn-ghost" id="delCancel">取 消</button>
+      <button class="btn-danger" id="delOk" disabled>确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 数据 ===================== */
+const REC_KEY = 'xros_goal_records_v1';          /* 与数据分析页（marketing-canvas-analysis.html）共用 */
+const todayStr = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+
+/* 首次进入：写入两条演示记录（与数据分析页的示例口径一致） */
+const SEED = [
+  { id:'g1', from:'2026-07-01', to:'2026-09-30', logic:'AND', created:'2026-06-28 10:24',
+    goals:[
+      { cat:'拉新获客', item:'完成注册', op:'≥', val:2600 },
+      { cat:'转化成交', item:'下单金额', op:'≥', val:130000 },
+    ] },
+  { id:'g2', from:'2026-10-01', to:'2026-10-19', logic:'AND', created:'2026-09-30 09:12',
+    goals:[
+      { cat:'促活提频', item:'优惠券使用数', op:'≥', val:2600 },
+      { cat:'转化成交', item:'下单金额', op:'≥', val:130000 },
+    ] },
+  /* 2026-10-26（r87）：补一条当前时间段（10-20 ~ 10-31）的目标记录，补齐 10-19 与 11-01 之间的空档；
+     数据分析页默认选中「当前时间所处的目标」，这条记录即为其默认分析对象 */
+  { id:'g4', from:'2026-10-20', to:'2026-10-31', logic:'AND', created:'2026-10-19 18:06',
+    goals:[
+      { cat:'促活提频', item:'活动参与', op:'≥', val:1800 },
+      { cat:'转化成交', item:'下单金额', op:'≥', val:90000 },
+    ] },
+  /* 2026-10-20（r62）：补一条「未开始」演示记录 —— 用于验证状态三态与「未来目标不可选入分析」 */
+  { id:'g3', from:'2026-11-01', to:'2026-12-31', logic:'AND', created:'2026-10-18 15:40',
+    goals:[
+      { cat:'拉新获客', item:'完成注册', op:'≥', val:3000 },
+      { cat:'转化成交', item:'下单金额', op:'≥', val:180000 },
+    ] },
+];
+function loadRecs(){
+  try{
+    const v = JSON.parse(localStorage.getItem(REC_KEY) || 'null');
+    if(Array.isArray(v)) return v;
+  }catch(_){ }
+  saveRecs(SEED);
+  return SEED.map(r => Object.assign({}, r));
+}
+function saveRecs(list){ try{ localStorage.setItem(REC_KEY, JSON.stringify(list)); }catch(_){ } }
+let RECS = loadRecs();
+
+/* 条件分类 → 条件内容（与画布创建中间页、数据分析页同一套分类与命名）
+   2026-10-19（r55）精简：删除「沉睡唤醒」分类，以及 促活提频·访问天数 / 促活提频·积分获得 /
+   留存复购·复购率 / 会员销售数据·消费频次 四个条件内容 */
+/* 2.0 最终定案：全站统一固定 8 大营销目标分类（与新建画布、自定义模板严格对齐，补回「沉睡唤醒」） */
+const GOAL_CATS = [
+  { k:'拉新获客',   items:['完成注册','首单消费'] },
+  { k:'促活提频',   items:['优惠券使用数','活动参与'] },
+  { k:'转化成交',   items:['下单金额','下单次数','线上储值'] },
+  { k:'留存复购',   items:['复购次数','复购金额','连带购买件数','消费间隔天数'] },
+  { k:'沉睡唤醒',   items:['会员唤醒'] },
+  { k:'阶段转化',   items:['阶段转化'] },
+  { k:'会员升级',   items:['会员升级'] },
+  { k:'会员销售数据', items:['累计消费金额','客单价','购买品类数'] },
+];
+/* 每条记录最多可设置的营销目标条数 */
+const GOAL_MAX = 5;
+const METRIC = {
+  '完成注册':{ u:'人' }, '首单消费':{ u:'元' },
+  '优惠券使用数':{ u:'张' }, '活动参与':{ u:'次' },
+  '下单金额':{ u:'元' }, '下单次数':{ u:'次' }, '线上储值':{ u:'元' },
+  '复购次数':{ u:'次' }, '复购金额':{ u:'元' },
+  '连带购买件数':{ u:'件' }, '消费间隔天数':{ u:'天' },
+  '会员唤醒':{ u:'人' }, '阶段转化':{ u:'%' }, '会员升级':{ u:'人' },
+  '累计消费金额':{ u:'元' }, '客单价':{ u:'元' },
+  '购买品类数':{ u:'个' },
+};
+const unitOf = n => (METRIC[n] || {}).u || '';
+const itemsOf = k => (GOAL_CATS.filter(c => c.k === k)[0] || { items:[] }).items;
+
+const $ = s => document.querySelector(s);
+function toast(msg, err){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ===================== 列表渲染 ===================== */
+function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+const fmtNum = v => Number(v).toLocaleString('en-US');
+
+function render(){
+  /* 按目标时间段降序（结束日期新的在前，同结束日期再按开始日期倒序） */
+  const list = RECS.slice().sort((a, b) => (a.to === b.to ? (a.from < b.from ? 1 : -1) : (a.to < b.to ? 1 : -1)));
+  $('#gmCount').textContent = '共 ' + list.length + ' 条记录';
+  $('#gmEmpty').style.display = list.length ? 'none' : '';
+  $('#gmBody').innerHTML = list.map(r => {
+    const ended = r.to < todayStr;
+    const soon = !ended && r.from > todayStr;        /* 未来目标：开始日期晚于当天 */
+    const stCls = ended ? 'st-end' : (soon ? 'st-soon' : 'st-run');
+    const stTxt = ended ? '已结束' : (soon ? '未开始' : '进行中');
+    const goalHtml = (r.goals || []).map(g =>
+      '<span class="gi">' + esc(g.cat) + ' · ' + esc(g.item) + ' ' + esc(g.op) + ' ' + fmtNum(g.val) + (unitOf(g.item) ? ' ' + unitOf(g.item) : '') + '</span>'
+    ).join('');
+    return '<tr>'
+      + '<td><span class="gm-range">' + esc(r.from) + '<span class="sep">~</span>' + esc(r.to) + '</span></td>'
+      + '<td class="num">' + (r.goals || []).length + ' 个</td>'
+      + '<td>' + (r.logic === 'OR' ? '任一达成 OR' : '全部达成 AND') + '</td>'
+      + '<td><div class="gm-goals">' + goalHtml + '</div></td>'
+      + '<td><span class="st-tag ' + stCls + '"><span class="dt"></span>' + stTxt + '</span></td>'
+      + '<td class="num" style="color:#8A919C;font-size:12px;">' + esc(r.created || '—') + '</td>'
+      + '<td>' + (ended
+          ? '<span class="op-none" title="该记录已结束，不可再编辑">已结束</span>'
+          : '<span class="op-link" onclick="openEdit(\'' + r.id + '\')">编辑</span>')
+        + '<span class="op-link op-del" onclick="delRec(\'' + r.id + '\')">删除</span></td>'
+      + '</tr>';
+  }).join('');
+}
+
+/* ===================== 新建 / 编辑弹窗 ===================== */
+let editId = null;                 /* null = 新建 */
+let draftGoals = [];
+
+function openNew(){
+  editId = null;
+  draftGoals = [ { cat:'拉新获客', item:'完成注册', op:'≥', val:2600 } ];
+  $('#gmTitle').textContent = '新建目标';
+  $('#gmFrom').value = ''; $('#gmTo').value = '';
+  $('#gmFrom').removeAttribute('max'); $('#gmTo').removeAttribute('max');
+  $('#gmTodayTip').textContent = '（可创建未来目标；结束日期早于当天 ' + todayStr + ' 的记录为「已结束」，不可再编辑）';
+  setLogic('AND');
+  renderDraftRows();
+  $('#gmMask').classList.add('show');
+}
+function openEdit(id){
+  const r = RECS.find(x => x.id === id);
+  if(!r) return;
+  if(r.to < todayStr){ toast('该记录已结束，不可再编辑', true); return; }
+  editId = id;
+  draftGoals = (r.goals || []).map(g => Object.assign({}, g));
+  $('#gmTitle').textContent = '编辑目标（' + r.from + ' ~ ' + r.to + '）';
+  $('#gmFrom').value = r.from; $('#gmTo').value = r.to;
+  $('#gmFrom').removeAttribute('max'); $('#gmTo').removeAttribute('max');
+  $('#gmTodayTip').textContent = '（可创建未来目标；结束日期早于当天 ' + todayStr + ' 的记录为「已结束」，不可再编辑）';
+  setLogic(r.logic || 'AND');
+  renderDraftRows();
+  $('#gmMask').classList.add('show');
+}
+function closeModal(){ $('#gmMask').classList.remove('show'); }
+
+function setLogic(gl){
+  document.querySelectorAll('#gmLogic button').forEach(b => b.classList.toggle('on', b.dataset.gl === gl));
+}
+
+function renderDraftRows(){
+  /* 历史记录里若含有已下线的分类 / 条件内容，仍按原值展示（不静默改写成第一项） */
+  const catsOf = g => {
+    const ks = GOAL_CATS.map(c => c.k);
+    return ks.indexOf(g.cat) > -1 ? ks : [g.cat].concat(ks);
+  };
+  const itemsFor = g => {
+    const ns = itemsOf(g.cat);
+    return ns.indexOf(g.item) > -1 ? ns : [g.item].concat(ns);
+  };
+  $('#gmGoalRows').innerHTML = draftGoals.map((g, i) =>
+    '<div class="gm-row" data-i="' + i + '">'
+    + '<select class="w-cat" data-i="' + i + '" title="一级：条件分类">'
+    + catsOf(g).map(k => '<option' + (k === g.cat ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>'
+    + '<select class="w-item" data-i="' + i + '" title="二级：条件内容（随分类联动）">'
+    + itemsFor(g).map(n => '<option' + (n === g.item ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>'
+    + '<select class="w-op" data-i="' + i + '" title="比较关系">'
+    + ['≥','≤'].map(o => '<option' + (o === g.op ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>'
+    + '<input class="w-val" data-i="' + i + '" value="' + g.val + '" inputmode="decimal" title="目标值"/>'
+    + '<span class="unit">' + (unitOf(g.item) || '—') + '</span>'
+    + '<span class="sp"></span>'
+    + (draftGoals.length > 1 ? '<span class="del" data-del="' + i + '" title="删除该目标">删除</span>' : '')
+    + '</div>'
+  ).join('');
+  /* 条数上限提示：已配置 N / 5（达上限时添加按钮置灰） */
+  const cap = $('#gmCap'), addBtn = $('#gmAddRow');
+  if(cap){ cap.textContent = '已配置 ' + draftGoals.length + ' / ' + GOAL_MAX; cap.className = 'gm-cap' + (draftGoals.length >= GOAL_MAX ? ' full' : ''); }
+  if(addBtn) addBtn.disabled = draftGoals.length >= GOAL_MAX;
+}
+
+/* ---------- 弹窗内交互 ---------- */
+$('#btnAdd').addEventListener('click', openNew);
+$('#gmX').addEventListener('click', closeModal);
+$('#gmCancel').addEventListener('click', closeModal);
+$('#gmMask').addEventListener('mousedown', e => { if(e.target === $('#gmMask')) closeModal(); });
+$('#gmLogic').addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('[data-gl]') : null;
+  if(b) setLogic(b.dataset.gl);
+});
+$('#gmAddRow').addEventListener('click', () => {
+  if(draftGoals.length >= GOAL_MAX){
+    toast('每条记录最多设置 ' + GOAL_MAX + ' 个营销目标，如需新增请先删除已有目标', true);
+    return;
+  }
+  draftGoals.push({ cat:'转化成交', item:'下单金额', op:'≥', val:100000 });
+  renderDraftRows();
+});
+$('#gmGoalRows').addEventListener('change', e => {
+  const t = e.target, i = parseInt(t.dataset.i, 10);
+  if(isNaN(i) || !draftGoals[i]) return;
+  if(t.classList.contains('w-cat')){
+    draftGoals[i].cat = t.value;
+    draftGoals[i].item = itemsOf(t.value)[0];
+    renderDraftRows();
+  } else if(t.classList.contains('w-item')){
+    draftGoals[i].item = t.value;
+    renderDraftRows();
+  } else if(t.classList.contains('w-op')){
+    draftGoals[i].op = t.value;
+  }
+});
+$('#gmGoalRows').addEventListener('input', e => {
+  const t = e.target, i = parseInt(t.dataset.i, 10);
+  if(isNaN(i) || !draftGoals[i]) return;
+  if(t.classList.contains('w-val'))
+    draftGoals[i].val = Number(String(t.value).replace(/[^\d.]/g, '')) || 0;
+});
+$('#gmGoalRows').addEventListener('click', e => {
+  const d = e.target.closest ? e.target.closest('[data-del]') : null;
+  if(!d) return;
+  if(draftGoals.length <= 1){ toast('至少保留 1 个目标', true); return; }
+  draftGoals.splice(parseInt(d.dataset.del, 10), 1);
+  renderDraftRows();
+});
+
+/* ---------- 保存校验 ---------- */
+function validate(from, to, goals){
+  if(!from || !to) return '请选择完整的目标时间段（开始日期与结束日期）';
+  if(from > to) return '开始日期不能晚于结束日期';
+  /* 时间段不允许有交集（编辑时排除自身） */
+  const hit = RECS.find(r => r.id !== editId && r.from <= to && r.to >= from);
+  if(hit) return '该时间段与已有目标记录（' + hit.from + ' ~ ' + hit.to + '）存在交集，请调整时间段';
+  if(!goals.length) return '请至少设置 1 个营销目标';
+  if(goals.length > GOAL_MAX) return '每条记录最多设置 ' + GOAL_MAX + ' 个营销目标（当前 ' + goals.length + ' 个），请删除多余目标';
+  const seen = {};
+  for(let i = 0; i < goals.length; i++){
+    const g = goals[i];
+    if(!(g.val > 0)) return '第 ' + (i + 1) + ' 个目标的目标值必须大于 0';
+    const k = g.cat + '｜' + g.item;
+    if(seen[k]) return '目标条件重复：「' + g.cat + ' · ' + g.item + '」在同一条记录中只能设置一次';
+    seen[k] = 1;
+  }
+  return null;
+}
+
+$('#gmSave').addEventListener('click', () => {
+  const from = $('#gmFrom').value, to = $('#gmTo').value;
+  const goals = draftGoals.map(g => Object.assign({}, g));
+  const logic = (document.querySelector('#gmLogic button.on') || { dataset:{ gl:'AND' } }).dataset.gl;
+  const err = validate(from, to, goals);
+  if(err){ toast('✗ 保存失败：' + err, true); return; }
+  if(editId){
+    const r = RECS.find(x => x.id === editId);
+    if(r){ r.from = from; r.to = to; r.logic = logic; r.goals = goals; }
+    saveRecs(RECS);
+    toast('✓ 目标记录已保存');
+  } else {
+    RECS.push({
+      id:'g' + Date.now().toString(36),
+      from, to, logic, goals,
+      created: todayStr + ' ' + new Date().toTimeString().slice(0, 5),
+    });
+    saveRecs(RECS);
+    toast('✓ 目标已创建（' + from + ' ~ ' + to + '，' + goals.length + ' 个目标）');
+  }
+  closeModal();
+  render();
+});
+
+/* ---------- 删除 ---------- */
+/* 2026-10-20（r62）：删除改为二次确认弹窗——必须勾选「已知晓无法还原」才允许提交 */
+let pendingDelId = null;
+function delRec(id){
+  const r = RECS.find(x => x.id === id);
+  if(!r) return;
+  pendingDelId = id;
+  $('#delInfo').innerHTML = '即将删除：<b>' + r.from + ' ~ ' + r.to + '</b> · <b>'
+    + (r.goals || []).length + ' 个营销目标</b> · ' + (r.logic === 'OR' ? '任一达成 OR' : '全部达成 AND')
+    + '（创建于 ' + (r.created || '—') + '）';
+  $('#delAck').checked = false;
+  $('#delOk').disabled = true;
+  $('#delMask').classList.add('show');
+}
+function closeDel(){
+  $('#delMask').classList.remove('show');
+  pendingDelId = null;
+}
+$('#delAck').addEventListener('change', e => { $('#delOk').disabled = !e.target.checked; });
+$('#delX').addEventListener('click', closeDel);
+$('#delCancel').addEventListener('click', closeDel);
+$('#delMask').addEventListener('mousedown', e => { if(e.target === $('#delMask')) closeDel(); });
+$('#delOk').addEventListener('click', () => {
+  if(!pendingDelId || $('#delOk').disabled) return;
+  const id = pendingDelId;
+  RECS = RECS.filter(x => x.id !== id);
+  saveRecs(RECS);
+  closeDel();
+  render();
+  toast('已删除该目标记录，历史分析将不再包含该时间段');
+});
+
+/* 侧栏菜单项（与画布列表页一致，纯展示项不可跳转） */
+document.querySelectorAll('.nav-item[data-href]').forEach(el => {
+  el.addEventListener('click', () => { location.href = el.dataset.href; });
+});
+
+render();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.k-add{background:#FD9026;color:#fff;}
+.k-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988;}
+.k-later{background:#fff;color:#B45309;border:1px dashed #F8C988;}
+
+
+
+
+
+
+
+
+
+
+
+
+</style>
+
+<!-- ===== 本轮变动汇总悬浮窗（r39） ===== -->
+
+<!-- C2_MARKS_BEGIN 2.0 改动点虚线标示（原型展示用，勿手改） -->
+<script>
+window.CHG_MARKS = [
+  {
+    "sel": ".breadcrumb, .crumb, .page-hd, .top-bar",
+    "max": 1,
+    "label": "2.0 改动 · 入口归属 & 8 大分类对齐",
+    "tip": "改前（1.0）：目标管理挂在画布列表工具条；分类仅 7 类（缺「沉睡唤醒」），导致沉睡唤醒画布无法匹配目标记录\n改后（2.0 定案）：① 入口固定收归至「数据分析 → 目标管理」二级入口；② 目标分类全站统一对齐为 8 类（补齐「沉睡唤醒 → 会员唤醒」）"
+  }
+];
+</script>
+<script src="chg-marks.js"></script>
+<!-- C2_MARKS_END -->
+<!-- PD_BEGIN 产品说明 / 页面改动（build 脚本生成，勿手改） -->
+<style>
+.pd-fab{position:fixed;right:22px;bottom:22px;z-index:12900;height:38px;padding:0 14px 0 12px;
+  display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E6E8EC;border-radius:19px;
+  box-shadow:0 6px 18px rgba(17,24,39,.14);cursor:pointer;transition:all .18s;user-select:none;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:12.5px;line-height:1;color:#4B5563}
+.pd-fab:hover{border-color:#FD9026;color:#B45309;box-shadow:0 6px 20px rgba(253,144,38,.22)}
+.pd-fab i{width:7px;height:7px;border-radius:50%;background:#FD9026;display:block;box-shadow:0 0 0 3px rgba(253,144,38,.14)}
+.pd-fab .ct{font-size:10.5px;color:#B45309;background:#FFF4E5;border:1px solid #F8C988;border-radius:9px;
+  padding:1px 5px;line-height:1;margin-left:1px}
+.pd-fab.on{border-color:#FD9026;background:#FFF9F3}
+.pd-fab{cursor:grab;touch-action:none;transition:border-color .18s,color .18s,box-shadow .18s,background .18s}
+.pd-fab.dragging{cursor:grabbing;transition:none;box-shadow:0 8px 22px rgba(17,24,39,.22)}
+.pd-mask{position:fixed;inset:0;background:rgba(17,24,39,.26);z-index:12990;opacity:0;pointer-events:none;
+  transition:opacity .22s}
+.pd-mask.on{opacity:1;pointer-events:auto}
+.pd-dw{position:fixed;top:0;right:0;bottom:0;width:468px;max-width:94vw;background:#fff;z-index:13000;
+  border-radius:12px 0 0 12px;box-shadow:-10px 0 36px rgba(17,24,39,.16);transform:translateX(102%);
+  transition:transform .26s cubic-bezier(.32,.72,.28,1);display:flex;flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif;
+  font-size:13px;line-height:1.65;color:#1F2937;text-align:left}
+.pd-dw.on{transform:none}
+.pd-hd{padding:17px 20px 13px;border-bottom:1px solid #F0F1F3;display:flex;align-items:flex-start;gap:10px}
+.pd-h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.pd-sub{margin-top:4px;font-size:11.5px;color:#9CA3AF}
+.pd-x{margin-left:auto;flex:none;width:28px;height:28px;border:0;background:#F5F6F8;border-radius:7px;
+  color:#6B7280;cursor:pointer;font-size:13px;line-height:1;font-family:inherit}
+.pd-x:hover{background:#EDEFF2;color:#1F2937}
+.pd-tabs{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid #F0F1F3;flex:none}
+.pd-tab{position:relative;border:0;background:0;padding:11px 0;font-size:13px;color:#6B7280;cursor:pointer;
+  display:flex;align-items:center;gap:6px;font-family:inherit}
+.pd-tab.on{color:#B45309;font-weight:600}
+.pd-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#FD9026;border-radius:2px}
+.pd-tab .c{font-size:11px;color:#9CA3AF;background:#F5F6F8;border-radius:8px;padding:0 5px;line-height:15px}
+.pd-tab.on .c{color:#B45309;background:#FFF4E5}
+.pd-bd{flex:1;overflow-y:auto;padding:14px 20px 24px;overscroll-behavior:contain}
+.pd-bd::-webkit-scrollbar{width:6px}
+.pd-bd::-webkit-scrollbar-thumb{background:#E3E5E8;border-radius:3px}
+.pd-tip{font-size:11.5px;color:#9CA3AF;line-height:1.7;margin-bottom:10px}
+.pd-r{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #F2F3F5;align-items:flex-start}
+.pd-r:last-child{border-bottom:0;padding-bottom:2px}
+.pd-no{flex:none;width:28px;text-align:right;font-family:ui-monospace,Menlo,monospace;
+  font-size:11.5px;line-height:1.85;color:#C3C7CE}
+.pd-rt{font-size:12.5px;color:#374151;line-height:1.75}
+.pdk{display:inline-block;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:3px;
+  margin-right:6px;vertical-align:1px;white-space:nowrap;font-weight:400}
+.pdk-add{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-opt{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-later{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.pdk-ui{background:#EFF6FF;color:#1D4ED8;border:1px solid #CFE0FB}
+.pdk-rule{background:#FFF4E5;color:#B45309;border:1px solid #F8C988}
+.pdk-fix{background:#FEF2F2;color:#B91C1C;border:1px solid #FBD5D5}
+.pdk-doc{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
+.pdk-data{background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE}
+.pd-v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 9px}
+.pd-v:first-child{margin-top:2px}
+.pd-v .v{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:600;color:#B45309;
+  background:#FFF4E5;padding:4px 7px;border-radius:5px;line-height:1}
+.pd-v .d{font-size:11px;color:#9CA3AF;font-family:ui-monospace,Menlo,monospace}
+.pd-v .t{font-size:12px;color:#4B5563;font-weight:600;width:100%;line-height:1.6}
+.pd-c{background:#FAFBFC;border:1px solid #F0F1F3;border-radius:8px;padding:11px 12px;margin-bottom:9px}
+.pd-co{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;margin-bottom:7px;
+  display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-l{display:flex;gap:7px;font-size:12px;line-height:1.72;color:#4B5563;margin-top:3px}
+.pd-l b{flex:none;width:36px;color:#9CA3AF;font-weight:400}
+.pd-l.af{color:#166534}
+.pd-l.af b{color:#15803D}
+.pd-l.wh{color:#6B7280}
+.pd-ft{display:flex;gap:9px;padding:12px 20px;border-top:1px solid #F0F1F3;background:#FCFCFD;flex:none}
+.pd-ft a{flex:1;text-align:center;font-size:12px;color:#B45309;background:#fff;border:1px solid #F1E4D6;
+  border-radius:6px;padding:7px 0;text-decoration:none}
+.pd-ft a:hover{border-color:#FD9026;background:#FFF9F3}
+.pd-empty{font-size:12.5px;color:#9CA3AF;padding:34px 0;text-align:center}
+.pd-g{border:1px solid #F0F1F3;border-radius:8px;padding:10px 12px;margin-bottom:9px;background:#fff}
+.pd-gt{font-size:12.5px;font-weight:600;color:#1F2937;line-height:1.6;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.pd-gs{font-size:11.5px;color:#9CA3AF;line-height:1.6;margin-top:3px}
+.pd-gl{margin:7px 0 0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-gl li{margin-bottom:3px}
+.pd-gtest{margin-top:8px;padding:6px 8px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;font-size:11.5px;color:#166534;line-height:1.65}
+.pd-gtest b{color:#15803D;margin-right:4px}
+.pd-spec{margin-top:9px;border-top:1px dashed #F1E4D6;padding-top:9px}
+.pd-spech{font-size:11.5px;font-weight:600;color:#B45309;line-height:1.5;margin-bottom:7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pd-spech span{font-weight:400;font-size:10.5px;color:#9CA3AF}
+.pd-sp{margin-bottom:9px}
+.pd-sp:last-child{margin-bottom:0}
+.pd-sph{font-size:12px;font-weight:600;color:#374151;line-height:1.55;margin-bottom:3px;padding-left:7px;border-left:2px solid #FD9026}
+.pd-spl{margin:0;padding-left:16px;font-size:12px;color:#374151;line-height:1.72}
+.pd-spl li{margin-bottom:3px}
+@media (max-width:760px){.pd-fab{right:14px;bottom:14px}}
+</style>
+<div class="pd-fab" id="pdFab" role="button" tabindex="0" aria-label="打开产品说明"><i></i><span>产品说明</span><span class="ct" id="pdFabCt">0</span></div>
+<div class="pd-mask" id="pdMask"></div>
+<aside class="pd-dw" id="pdDw" role="dialog" aria-modal="false" aria-label="产品说明与页面改动">
+  <div class="pd-hd">
+    <div><div class="pd-h1">产品说明（营销画布 2.0）</div><div class="pd-sub" id="pdSub"></div></div>
+    <button class="pd-x" id="pdX" aria-label="关闭">&#10005;</button>
+  </div>
+  <div class="pd-tabs">
+    <button class="pd-tab on" data-t="pchg">本页改动<span class="c" id="pdC3">0</span></button>
+    <button class="pd-tab" data-t="rule">本页规则<span class="c" id="pdC1">0</span></button>
+    <button class="pd-tab" data-t="chg">1.0→2.0 台账<span class="c" id="pdC2">0</span></button>
+  </div>
+  <div class="pd-bd" id="pdBd"></div>
+  <div class="pd-ft">
+    <a href="docs/rules.html" target="_blank" rel="noopener">营销画布规则清单 136 条</a>
+    <a href="docs/changes.html" target="_blank" rel="noopener">1.0→2.0 完整变更台账</a>
+  </div>
+</aside>
+<script>
+var PD = {"n":"目标管理","r":[["211","opt","【2.0 定案 1-2】目标分类全站统一为 8 大分类：拉新获客 / 促活提频 / 转化成交 / 留存复购 / 沉睡唤醒 / 阶段转化 / 会员升级 / 会员销售数据；新建画布、画布模板与目标管理三处对齐（补齐目标管理缺失的「沉睡唤醒 → 会员唤醒」），条件总数上限 5 个不变。"],["219","opt","【2.0 定案 2-4】目标管理永久归口至数据分析：工具条已移除【目标管理】入口，统一归口至「数据分析 → 目标管理」二级菜单（不再单独散落于画布列表）。"],["33","opt","目标管理列表按目标时间段降序（结束日期新的在前，同结束日期再按开始日期倒序）"],["34","opt","目标管理支持未来目标：编辑锁定只看结束日期（早于当天不可编辑），状态含「未开始」"],["35","opt","每条目标记录最多设置 5 个营销目标（添加按钮置灰 + 保存拦截，标题显示已配置 N / 5）"],["36","opt","目标条件分类共 7 类：拉新获客 / 促活提频 / 转化成交 / 留存复购 / 阶段转化 / 会员升级 / 会员销售数据"],["44","opt","目标删除走二次确认弹窗：红底提示「删除后，历史分析无法复现」+ 待删记录明细，必须勾选「我已知晓」才可提交"],["128","add","目标管理补齐 2026-10-20 ~ 2026-10-31 的目标记录（活动参与 ≥ 1,800 次、下单金额 ≥ 90,000 元，全部达成 AND），数据分析默认选中当前时间所处的目标"],["140","opt","营销画布的目标比较符只保留 ≥ 与 ≤：目标管理与新建画布的营销目标配置都不再提供 > / < / ="],["195","opt","页面改动点直接标示（全站 2.0）：2.0 涉及的全部 12 个原型页面的改动区域用橙色虚线框圈出，悬停显示「改前 → 改后」说明；页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；覆盖页面与区域见第 197 条；动态渲染内容自动补标，标示仅视觉展示，不改变原有交互与数据"],["197","opt","2.0 全站改动点虚线标示覆盖范围（12 页）：①画布管理列表：筛选画布名称 / 工具条去目标管理 / 画布名称去图标 / 触发事件列 / 创建时间精确到秒 / 新增开始时间列 / 结束时间可排序 / 触达数无数据展示 0 / 营销活动目标列文字色 / 操作列（不可用暂停启用默认隐藏、未开始与进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统模板与自定义模板页签、来源角标、新建自定义模板入口、自定义模板编辑/删除、触发事件筛选、自定义模板弹窗（仅保留 4 项、去除活动效果与触发事件字段 / 画布要求校验面板 / 两处说明、营销目标同新建画布、条件总数达上限置灰分类）；③数据分析：默认自动执行一次分析、商品分析页签修复、AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 排名列、AI 卡片头；⑤画布编辑器：条件判断会员状态类型与高于/低于比较方式、标签筛选节点、未开始与进行中可编辑及编辑记录、只读页空白条修复；⑥新建画布：条件总数达上限置灰分类、智能推荐匹配自定义模板并标识来源、创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份 2000–2099 搜索下拉）沿用原标示。统一为橙色虚线框（outline 不占布局）+ 悬停「改前 → 改后」+ 页面图例；角标文字与详细改前/改后可在页面悬停或产品说明抽屉查看"],["200","opt","产品说明抽屉新增「本页改动」页签（位于「本页规则」与「页面改动」之间）：只展示本页 2.0 产生的变动范围与变动后的详细逻辑（供开发对照实现、测试编写用例）——按变动区域分组列出区域名称、位置（页面区块 / 选择器）、改后逻辑要点与测试要点；未纳入 2.0 变动范围的页面显示空态提示；数据源 docs/_page_changes.json，随 _build_page_docs.py 重建注入各页 PD 数据（m 字段），页签计数为变动范围组数；变动组可附「完整逻辑说明」小节（spec，见第 206 条），供开发按完整逻辑重建"]],"m":[["【2.0 定案】目标分类对齐 8 大分类 & 入口永久归口数据分析","新建/编辑目标弹窗「目标分类」下拉 / 侧边栏菜单归属",["目标分类补齐「沉睡唤醒 → 会员唤醒」，与新建画布、画布模板统一为 8 大分类。","目标管理永久归口至「数据分析 → 目标管理」二级菜单（画布管理列表不再重复挂入口）。"],"新建目标打开分类下拉，确认 8 大分类完整且包含「沉睡唤醒 → 会员唤醒」。",[]]],"c":[{"v":"2.1.0","dt":"2026-12-28","t":"营销画布 2.0 深度评审 19 项最终定案（1.0 → 2.0 变动点与最新逻辑定版）","it":[["rule","规则","目标管理 / 新建画布 / 模板 · 目标分类统一为 8 大分类（定案 1-2）","1.0 目标管理只有 7 个分类（缺「沉睡唤醒」），与新建画布和画布模板的 8 分类不一致","三处统一为 8 大分类（补齐目标管理「沉睡唤醒 → 会员唤醒」），条件总数上限统一为 5 个","保证画布设置的目标与目标管理/全局分析的目标字典 100% 对齐"],["ui","界面","目标管理 · 入口永久归口至「数据分析 → 目标管理」（定案 2-4）","1.0 在画布列表工具条与数据分析菜单两处重复放置目标管理入口","画布列表移除【目标管理】按钮，目标管理永久归口至「数据分析 → 目标管理」二级菜单","收口导航层级，目标制定与目标达成分析同属数据分析域"]]},{"v":"2.0.27","dt":"2026-12-18","t":"进行中画布可改除开始时间外全部内容并支持返回上一级配置；商品波段确认式编辑与删除二次确认；产品说明新增「本页改动」页签","it":[["ui","界面","产品说明抽屉 · 新增「本页改动」页签（本页变动范围 + 改后详细逻辑）","右下角【产品说明】抽屉只有「本页规则」与「页面改动」两个页签：本页规则是规则条文，页面改动是逐轮台账（改前 / 改后 / 为什么），开发与测试需跨多个轮次自行拼出本页最终逻辑；","页签顺序改为「本页规则 / 本页改动 / 页面改动」：新增「本页改动」页签按变动区域分组只展示本页 2.0 产生的变动范围（区域名称 + 位置）与变动后的详细逻辑要点 + 测试要点（供开发对照实现、测试编写用例）；未纳入 2.0 变动的页面显示空态；数据源 docs/_page_changes.json（12 页 34 组），随 _build_page_docs.py 注入 PD.m 字段；","开发与测试需要一页看清「本页改到哪些区域、改完后的完整逻辑是什么、怎么验」，逐轮台账不利于直接对照实现与写用例"]]},{"v":"2.0.0","dt":"2026-12-03","t":"2.0 基线建立","it":[["ui","界面","原型站 18 页（会员旅程 4 页 + 营销画布 11 页 + 会员标签 / 订单 / 销售线索 3 页）","页面右下角挂「规则速查」悬浮按钮与 171 条规则面板；底部有「原型工具」浮窗（可隐藏二期内容）；部分分析区块列为二期","三类元素全部移除，页面只剩界面本身；二期功能区块保留，不再加开发阶段标注（2.0.3 起以每页右下角【产品说明】只读抽屉替代，见 2.0.3）","2.0 的原型是「系统现状 + 待迭代界面」的干净基线，说明性内容外移到文档，避免把 1.0 的改造痕迹带进新一轮设计"]]}]};
+(function(){
+  var d = PD, dw = document.getElementById('pdDw'), mk = document.getElementById('pdMask'),
+      bd = document.getElementById('pdBd'), fab = document.getElementById('pdFab');
+  var KM = {add:'新增', opt:'优化', later:'待定'};
+  var TM = {ui:'界面', rule:'规则', fix:'修复', doc:'文档', data:'数据', add:'新增', chg:'改动'};
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var nChg = d.c.reduce(function(a, x){ return a + x.it.length; }, 0);
+  document.getElementById('pdSub').textContent = d.n + ' · 2.0 最新定版 2026-12-28';
+  document.getElementById('pdC1').textContent = d.r.length;
+  document.getElementById('pdC2').textContent = nChg;
+  document.getElementById('pdC3').textContent = d.m.length;
+  document.getElementById('pdFabCt').textContent = d.m.length ? d.m.length : d.r.length;
+
+  function renderRules(){
+    if(!d.r.length){ return '<div class="pd-empty">本页未单独挂规则条目。<br>可切到「本页改动」查看 2.0 变动范围与最新逻辑。</div>'; }
+    var h = '<div class="pd-tip">编号与《营销画布 2.0 规则清单》一致（#210–#228 为最新深度评审定案，优先于历史条文）。</div>';
+    d.r.forEach(function(x){
+      h += '<div class="pd-r"><span class="pd-no">' + x[0] + '</span><div class="pd-rt">'
+         + '<span class="pdk pdk-' + x[1] + '">' + (KM[x[1]] || x[1]) + '</span>' + esc(x[2]) + '</div></div>';
+    });
+    return h;
+  }
+  function renderPchg(){
+    if(!d.m || !d.m.length){ return '<div class="pd-empty">本页暂无 2.0 新增变动范围（保持 1.0 现状）。<br>可切到「本页规则」查看现行逻辑。</div>'; }
+    var h = '<div class="pd-tip">聚焦本页 1.0 → 2.0 产生的变动范围、最新定版逻辑与测试要点（最新定案置顶）。</div>';
+    d.m.forEach(function(g, gi){
+      h += '<div class="pd-g"><div class="pd-gt"><span class="pdk pdk-opt">范围 ' + (gi + 1) + '</span>' + esc(g[0]) + '</div>';
+      if(g[1]) h += '<div class="pd-gs">位置：' + esc(g[1]) + '</div>';
+      h += '<ul class="pd-gl">' + (g[2] || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if(g[4] && g[4].length){
+        h += '<div class="pd-spec"><div class="pd-spech">完整逻辑说明<span>数据口径 / 公式与阈值 / 展示与交互 / 边界处理</span></div>';
+        g[4].forEach(function(sec){
+          h += '<div class="pd-sp"><div class="pd-sph">' + esc(sec.h) + '</div><ul class="pd-spl">'
+             + (sec.items || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        });
+        h += '</div>';
+      }
+      if(g[3]) h += '<div class="pd-gtest"><b>测试要点</b>' + esc(g[3]) + '</div>';
+      h += '</div>';
+    });
+    return h;
+  }
+  function renderChg(){
+    if(!d.c.length){ return '<div class="pd-empty">本页在 2.0 暂无变动台账记录。</div>'; }
+    var h = '<div class="pd-tip">仅列落点在本页的 1.0 → 2.0 改动条目，按版本倒序展示（改前 / 改后 / 为什么）。</div>';
+    d.c.forEach(function(r){
+      h += '<div class="pd-v"><span class="v">v' + r.v + '</span><span class="d">' + r.dt + '</span>'
+         + '<span class="t">' + esc(r.t) + '</span></div>';
+      r.it.forEach(function(it){
+        h += '<div class="pd-c"><div class="pd-co"><span class="pdk pdk-' + it[0] + '">' + (TM[it[0]] || it[1]) + '</span>'
+           + esc(it[2]) + '</div>'
+           + '<div class="pd-l"><b>改前</b><span>' + esc(it[3]) + '</span></div>'
+           + '<div class="pd-l af"><b>改后</b><span>' + esc(it[4]) + '</span></div>'
+           + '<div class="pd-l wh"><b>为什么</b><span>' + esc(it[5]) + '</span></div></div>';
+      });
+    });
+    return h;
+  }
+  var cur = d.m && d.m.length ? 'pchg' : 'rule';
+  function paint(){
+    bd.innerHTML = cur === 'rule' ? renderRules() : (cur === 'pchg' ? renderPchg() : renderChg());
+    bd.scrollTop = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+      b.classList.toggle('on', b.dataset.t === cur);
+    });
+  }
+  function open(t){
+    if(t) cur = t;
+    paint(); dw.classList.add('on'); mk.classList.add('on'); fab.classList.add('on');
+  }
+  function close(){ dw.classList.remove('on'); mk.classList.remove('on'); fab.classList.remove('on'); }
+  var fabMoved = false;
+  (function(){
+    var KEY = 'pdFabPos_v1', dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    function place(x, y){
+      var w = fab.offsetWidth, h = fab.offsetHeight;
+      x = Math.max(6, Math.min(x, window.innerWidth - w - 6));
+      y = Math.max(6, Math.min(y, window.innerHeight - h - 6));
+      fab.style.left = x + 'px'; fab.style.top = y + 'px';
+      fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    }
+    try{
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(saved && typeof saved.x === 'number' && typeof saved.y === 'number'){
+        if(saved.vw === window.innerWidth && saved.vh === window.innerHeight) place(saved.x, saved.y);
+      }
+    }catch(e){}
+    window.addEventListener('resize', function(){
+      if(fab.style.left !== '') place(parseFloat(fab.style.left), parseFloat(fab.style.top));
+    });
+    fab.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      var r = fab.getBoundingClientRect();
+      dragging = true; fabMoved = false; sx = e.clientX; sy = e.clientY;
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      try{ fab.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    fab.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      if(!fabMoved && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 4) return;
+      if(!fabMoved) fab.classList.add('dragging');
+      fabMoved = true; e.preventDefault();
+      place(e.clientX - ox, e.clientY - oy);
+    });
+    function endDrag(){
+      if(!dragging) return;
+      dragging = false; fab.classList.remove('dragging');
+      if(fabMoved){
+        try{ localStorage.setItem(KEY, JSON.stringify({ x: parseFloat(fab.style.left), y: parseFloat(fab.style.top), vw: window.innerWidth, vh: window.innerHeight })); }catch(err){}
+      }
+    }
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+  })();
+  fab.addEventListener('click', function(){ if(fabMoved){ fabMoved = false; return; } dw.classList.contains('on') ? close() : open(); });
+  fab.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  document.getElementById('pdX').addEventListener('click', close);
+  mk.addEventListener('click', close);
+  Array.prototype.forEach.call(document.querySelectorAll('.pd-tab'), function(b){
+    b.addEventListener('click', function(){ cur = b.dataset.t; paint(); });
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  paint();
+})();
+</script>
+<!-- PD_END -->
+</body>
+</html>
