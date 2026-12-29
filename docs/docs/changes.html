@@ -55,7 +55,7 @@ h1{font-size:21px;font-weight:600}
     <a href="rules.html">现行规则清单</a>
     <a href="changes.html" class="on">1.0→2.0 变更台账</a>
   </nav>
-  <span class="meta">共 32 个轮次 · 86 条改动</span>
+  <span class="meta">共 33 个轮次 · 92 条改动</span>
 </div>
 <div class="wrap">
   <h1>营销画布 1.0 → 2.0 完整变更台账</h1>
@@ -69,6 +69,79 @@ h1{font-size:21px;font-weight:600}
 <script>
 var PAGE_NAMES = {"marketing-canvas-list.html": "画布管理列表", "marketing-canvas-create.html": "新建 / 编辑营销画布", "marketing-canvas-drag-config.html": "营销画布拖拽配置（编辑器）", "marketing-canvas-templates.html": "画布模板库", "marketing-canvas-overview.html": "节点总览", "marketing-canvas-analytics.html": "单画布数据分析", "marketing-canvas-members.html": "画布会员列表", "marketing-canvas-member-detail.html": "画布会员详情", "marketing-canvas-analysis.html": "全局数据分析（目标 / 商品）", "marketing-canvas-goal.html": "目标管理", "marketing-canvas-roi.html": "投产分析（ROI）", "goods-edit.html": "商品编辑（商品波段配置）", "order-detail.html": "订单详情"};
 var LOG = [
+  {
+    "ver": "2.2.0",
+    "date": "2026-12-29",
+    "title": "方向 1 优化：画布编排与触达能力升级（7 项落地 + 商品主推转 3.0 待办）",
+    "items": [
+      {
+        "type": "rule",
+        "tag": "升级",
+        "obj": "A/B 测试 · 2–4 组多变量分流与自动胜出切流（1-1）",
+        "pages": [
+          "marketing-canvas-drag-config.html"
+        ],
+        "before": "仅支持 A/B 两组固定比例分流，需人工改画布切换胜出方案",
+        "after": "支持 2–4 组（A/B/C/D）自由分配占比（合计 100%），并可开启「按目标自动胜出切流」（满 N 人或 M 小时后自动切流，可选保留 10% 对照组）",
+        "why": "提升实验效率，避免活动期人工盯盘调整"
+      },
+      {
+        "type": "rule",
+        "tag": "升级",
+        "obj": "等待时间 · 支持指定时间点 / 周几（1-2）",
+        "pages": [
+          "marketing-canvas-drag-config.html"
+        ],
+        "before": "仅支持相对时长（等待 N 天 / 小时）",
+        "after": "新增「指定时间点」模式，支持「每天 / 工作日 / 指定周几 + 时刻」（如次日 10:00、周五 18:00）",
+        "why": "避免会员夜间触发画布导致半夜触达打扰"
+      },
+      {
+        "type": "ui",
+        "tag": "新增",
+        "obj": "企微通知 · 通道降级 / 补发开关（1-3）",
+        "pages": [
+          "marketing-canvas-drag-config.html"
+        ],
+        "before": "仅单通道企微发送，未加好友或失败即漏达",
+        "after": "新增「未加好友或发送失败时自动降级补发短信」开关及降级短信模板选择",
+        "why": "提升关键场景触达率，且不对已送达会员重复发送"
+      },
+      {
+        "type": "rule",
+        "tag": "新增",
+        "obj": "触发器 · 单会员重入限制 & 入口排除名单（1-4 / 1-8）",
+        "pages": [
+          "marketing-canvas-drag-config.html"
+        ],
+        "before": "无单会员重入限制，也无统一入口排除名单",
+        "after": "新增重入限制（不限制 / 在途 1 次 / N 天内 1 次）与自动排除名单（投诉/退订短信/测试号/高优先画布在途）",
+        "why": "避免反复触发与冲突营销风险"
+      },
+      {
+        "type": "ui",
+        "tag": "新增",
+        "obj": "触发器 · 定时/周期触发 + 行为触发；隐藏「商品主推」（1-9 / 1-5）",
+        "pages": [
+          "marketing-canvas-drag-config.html"
+        ],
+        "before": "仅 4 类会员状态触发器；「商品主推」二期置灰占用节点库",
+        "after": "新增「定时/周期触发」「行为触发（加购未支付/领券未核销/订单完成 N 天）」；隐藏「商品主推」并登记至 3.0 待办",
+        "why": "补齐与模板库场景的断层，精简不可用节点"
+      },
+      {
+        "type": "ui",
+        "tag": "新增",
+        "obj": "画布管理列表 · 【全局控制】单会员最大并行画布数（1-12）",
+        "pages": [
+          "marketing-canvas-list.html"
+        ],
+        "before": "无跨画布并发数量限制",
+        "after": "工具条新增【全局控制】弹窗，支持设置「单会员最多同时进入 N 个进行中画布」与默认入口排除名单（localStorage 持久化）",
+        "why": "防止会员同时卷入过多营销画布造成过度触达"
+      }
+    ]
+  },
   {
     "ver": "2.1.0",
     "date": "2026-12-28",
