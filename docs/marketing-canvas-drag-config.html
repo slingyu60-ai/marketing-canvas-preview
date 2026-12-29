@@ -1915,11 +1915,11 @@ body.ro-detail .canvas-toolbar .meta{margin-left:0;background:#FFF7ED;border:1px
         </span>
         <span class="node-name">条件判断</span>
       </div>
-      <div class="node-item" draggable="true" data-type="ab" data-name="A/B 测试">
+      <div class="node-item" draggable="true" data-type="ab" data-name="分组测试">
         <span class="node-icon" style="color:var(--purple);">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg>
         </span>
-        <span class="node-name">A/B 测试</span>
+        <span class="node-name">分组测试</span>
       </div>
       <div class="node-item" draggable="true" data-type="filter" data-name="店铺筛选">
         <span class="node-icon" style="color:var(--purple);">
@@ -1932,6 +1932,18 @@ body.ro-detail .canvas-toolbar .meta{margin-left:0;background:#FFF7ED;border:1px
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
         </span>
         <span class="node-name">标签筛选</span>
+      </div>
+      <div class="node-item" draggable="true" data-type="wecomfilter" data-name="企微好友筛选">
+        <span class="node-icon" style="color:var(--purple);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="node-name">企微好友筛选</span>
+      </div>
+      <div class="node-item" draggable="true" data-type="actfilter" data-name="消费/活跃筛选">
+        <span class="node-icon" style="color:var(--purple);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </span>
+        <span class="node-name">消费/活跃筛选</span>
       </div>
     </div>
 
@@ -2068,9 +2080,11 @@ const TYPE_META = {
   action:    { label: '营销动作', color: 'var(--blue)',   icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'},
   wait:      { label: '等待时间', color: 'var(--yellow)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'},
   decision:  { label: '条件判断', color: 'var(--primary)',icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 12 12 22 2 12 12 2"/></svg>'},
-  ab:        { label: 'A/B 测试', color: 'var(--purple)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg>'},
+  ab:        { label: '分组测试', color: 'var(--purple)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg>'},
   filter:    { label: '店铺筛选', color: 'var(--purple)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>'},
   tagfilter: { label: '标签筛选', color: 'var(--purple)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'},
+  wecomfilter:{ label: '企微好友筛选', color: 'var(--purple)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>'},
+  actfilter: { label: '消费/活跃筛选', color: 'var(--purple)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'},
   tag:       { label: '会员标记', color: 'var(--teal)',   icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></svg>'},
   end:       { label: '结束节点', color: 'var(--text-tertiary)', icon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>'},
 };
@@ -2317,15 +2331,19 @@ function defaultConfig(type, name){
       return { scope:'全部门店', stores:[], note:'仅对筛选后的门店会员执行后续流程' };
     case 'tagfilter':
       return { tagFilterMode:'include', tagTags:[], tagMode:'all' };
+    case 'wecomfilter':
+      return { wecomStatus:'added' };
+    case 'actfilter':
+      return { actRule:'no_order', actDays:30 };
     case 'ab':
       return { abCount:2, abRatio:5, abRatios:[50,50], abAutoWin:false, abWinSamples:1000, abWinHours:48, abKeepControl:true, abName:'' };
     case 'trigger': {
-      const base = { reentryMode:'active_once', reentryDays:30, exclusions:['投诉会员','退订短信会员','内部测试号'] };
+      if(nameIs(name, '定时/周期触发')) return { schedCycle:'每月', schedWeekDay:'周五', schedMonthDay:1, schedTime:'10:00', schedAudience:'全部活跃会员', reentryMode:'days_once', reentryDays:29 };
+      if(nameIs(name, '行为触发')) return { behaviorEvent:'加购未支付', behaviorDelay:2, behaviorUnit:'小时', reentryMode:'days_once', reentryDays:30 };
+      const base = { reentryMode:'active_once', reentryDays:30 };
       if(nameIs(name, '会员等级变更')) return Object.assign(base, { changeType:'等级升级', targetLevel:'金卡会员' });
       if(nameIs(name, '积分变动')) return Object.assign(base, { statReach:'', statLogic:'累计积分' });
       if(nameIs(name, '标签变更')) return Object.assign(base, { tagTags:[], tagMode:'all' });
-      if(nameIs(name, '定时/周期触发')) return Object.assign(base, { schedFreq:'每月会员日', schedTime:'10:00', schedAudience:'全部活跃会员' });
-      if(nameIs(name, '行为触发')) return Object.assign(base, { behaviorEvent:'加购未支付', behaviorDelay:2, behaviorUnit:'小时' });
       return Object.assign(base, { triggerStage:'进入活跃会员' });
     }
     case 'tag':
@@ -2492,8 +2510,12 @@ function attachProtoExt(){
           const labels = ['A','B','C','D'].slice(0, cnt);
           const ratios = Array.isArray(cfg.abRatios) && cfg.abRatios.length===cnt ? cfg.abRatios : (cnt===2 ? [(cfg.abRatio!=null?cfg.abRatio:5)*10, 100-(cfg.abRatio!=null?cfg.abRatio:5)*10] : labels.map((_,i)=>Math.floor(100/cnt)+(i===0?100%cnt:0)));
           const winTxt = cfg.abAutoWin ? `·自动胜出` : '';
-          return `A/B·${labels.map((l,i)=>`${l}:${ratios[i]}%`).join(' / ')}${winTxt}`;
+          return `分组·${labels.map((l,i)=>`${l}:${ratios[i]}%`).join(' / ')}${winTxt}`;
         }
+        case 'wecomfilter':
+          return `企微好友·${cfg.wecomStatus==='not_added'?'未加企微':'已加企微'}`;
+        case 'actfilter':
+          return `消费/活跃·${cfg.actRule==='no_visit'?'近':'近'}${cfg.actDays||30}天${cfg.actRule==='no_visit'?'未访问':'未下单'}`;
         case 'tagfilter': {
           const ts = cfg.tagTags || [];
           const mode = cfg.tagFilterMode === 'exclude' ? '排除' : '选中';
@@ -2925,7 +2947,7 @@ function startLink(e, node, dir){
       const next = labels.find(l=>!used.has(l));
       if(next) branch = next;
       else {
-        showHint(`⚠️ 该 A/B 测试节点已有「${labels.join('」「')}」${cnt} 条分支`);
+        showHint(`⚠️ 该分组测试节点已有「${labels.join('」「')}」${cnt} 条分支`);
         return;
       }
     }
@@ -3009,6 +3031,21 @@ function buildConfigBody(node){
             <div class="input-box"><input data-key="name" maxlength="15" value="${node.name}" placeholder="请输入"/></div>
           </div>
         </div>
+        <div class="cfg-section" id="ewFallbackSec">
+          <h4>通道降级 / 补发 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 新增</span></h4>
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" data-key="fallbackSms" ${cfg.fallbackSms?'checked':''} style="width:15px;height:15px;accent-color:var(--primary);"/>
+              <span>未加企微好友或企微发送失败时，自动降级补发短信</span>
+            </label>
+          </div>
+          ${cfg.fallbackSms ? `
+          <div class="field">
+            <label>降级短信模板</label>
+            <div class="select-box" data-key="fallbackTpl"><span class="val">${cfg.fallbackTpl||'首单催付'}</span><span class="arrow">▾</span></div>
+          </div>` : ''}
+          <div class="help"><div><span class="ht">说明：</span>仅在会员未添加企微好友、企微接口发送失败或超过授权时效未送达时触发短信补发，已成功送达企微的会员不会重复发送</div></div>
+        </div>
         <div class="cfg-section">
           <h4>群发内容</h4>
           <div class="ew-tip">目前仅支持群发消息给客户，群发后需要添加会员的成员授权同意后会员才能收到消息。</div>
@@ -3075,21 +3112,6 @@ function buildConfigBody(node){
               </div>
             </div>
           </div>
-        </div>
-        <div class="cfg-section" id="ewFallbackSec">
-          <h4>通道降级 / 补发 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 新增</span></h4>
-          <div class="field">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-              <input type="checkbox" data-key="fallbackSms" ${cfg.fallbackSms?'checked':''} style="width:15px;height:15px;accent-color:var(--primary);"/>
-              <span>未加企微好友或企微发送失败时，自动降级补发短信</span>
-            </label>
-          </div>
-          ${cfg.fallbackSms ? `
-          <div class="field">
-            <label>降级短信模板</label>
-            <div class="select-box" data-key="fallbackTpl"><span class="val">${cfg.fallbackTpl||'首单催付'}</span><span class="arrow">▾</span></div>
-          </div>` : ''}
-          <div class="help"><div><span class="ht">说明：</span>仅在会员未添加企微好友、企微接口发送失败或超过授权时效未送达时触发短信补发，已成功送达企微的会员不会重复发送</div></div>
         </div>`;
       } else if(nameIs(node.name, '卡券发放')){
         const isPkg = cfg.kind === 'package';
@@ -3346,21 +3368,34 @@ function buildConfigBody(node){
           </div>
           <div class="field"><label>标签匹配（单选）</label><div class="seg seg-vert" data-key="tagMode"><button class="${cfg.tagMode!=='any'?'active':''}" data-val="all">同时满足全部标签</button><button class="${cfg.tagMode==='any'?'active':''}" data-val="any">满足任意一个标签</button></div></div>`;
       } else if(nameIs(node.name, '定时/周期触发')){
+        const cyc = cfg.schedCycle || '每月';
         condFields = `
-          <div class="field"><label>执行周期</label><div class="select-box" data-key="schedFreq"><span class="val">${cfg.schedFreq||'每月会员日'}</span><span class="arrow">▾</span></div></div>
+          <div class="field">
+            <label>执行周期</label>
+            <div class="seg" data-key="schedCycle">
+              <button class="${cyc==='每天'?'active':''}" data-val="每天">每天</button>
+              <button class="${cyc==='每周'?'active':''}" data-val="每周">每周</button>
+              <button class="${cyc==='每月'?'active':''}" data-val="每月">每月</button>
+            </div>
+          </div>
+          ${cyc==='每周' ? `<div class="field"><label>执行星期</label><div class="select-box" data-key="schedWeekDay"><span class="val">${cfg.schedWeekDay||'周五'}</span><span class="arrow">▾</span></div></div>` : ''}
+          ${cyc==='每月' ? `<div class="field"><label>每月几号（1–28）</label><div class="input-box"><input type="number" min="1" max="28" step="1" data-key="schedMonthDay" value="${cfg.schedMonthDay||1}"/><span class="unit">号</span></div></div>` : ''}
           <div class="field"><label>执行时刻</label><div class="input-box"><input type="time" data-key="schedTime" value="${cfg.schedTime||'10:00'}"/></div></div>
           <div class="field"><label>目标圈选人群</label><div class="select-box" data-key="schedAudience"><span class="val">${cfg.schedAudience||'全部活跃会员'}</span><span class="arrow">▾</span></div></div>`;
       } else if(nameIs(node.name, '行为触发')){
         condFields = `
           <div class="field"><label>关键行为事件</label><div class="select-box" data-key="behaviorEvent"><span class="val">${cfg.behaviorEvent||'加购未支付'}</span><span class="arrow">▾</span></div></div>
-          <div class="field"><label>延时判定</label><div class="input-box"><input type="number" min="0" step="1" data-key="behaviorDelay" value="${cfg.behaviorDelay!=null?cfg.behaviorDelay:2}"/><span class="unit">${cfg.behaviorUnit||'小时'}后触发</span></div></div>`;
+          <div class="field"><label>延时判定</label><div class="input-box"><input type="number" min="0" max="168" step="1" data-key="behaviorDelay" value="${cfg.behaviorDelay!=null?cfg.behaviorDelay:2}"/><span class="unit">${cfg.behaviorUnit||'小时'}后</span></div></div>`;
       } else {
         condFields = `
           <div class="field"><label>触发阶段</label><div class="select-box" data-key="triggerStage"><span class="${cfg.triggerStage?'':'placeholder'} val">${cfg.triggerStage||'选择触发阶段'}</span><span class="arrow">▾</span></div></div>`;
       }
-      const reMode = cfg.reentryMode || 'active_once';
-      const exList = Array.isArray(cfg.exclusions) ? cfg.exclusions : ['投诉会员','退订短信会员','内部测试号'];
-      const exOpts = ['投诉会员','退订短信会员','内部测试号','正在指定高优先画布中的会员'];
+      const isSched = nameIs(node.name, '定时/周期触发');
+      const isBehav = nameIs(node.name, '行为触发');
+      const minDays = isSched ? ((cfg.schedCycle==='每周') ? 8 : ((cfg.schedCycle==='每月'||!cfg.schedCycle) ? 29 : 1)) : 1;
+      const maxDays = 365;
+      const curDays = Math.max(minDays, Math.min(maxDays, parseInt(cfg.reentryDays, 10) || minDays));
+      const reMode = isSched ? 'days_once' : (isBehav && cfg.reentryMode==='active_once' ? 'days_once' : (cfg.reentryMode || 'active_once'));
       html = `
         <div class="cfg-section">
           <h4>基础信息</h4>
@@ -3371,28 +3406,27 @@ function buildConfigBody(node){
           ${condFields}
         </div>
         <div class="cfg-section" id="trigReentrySec">
-          <h4>单会员重入限制 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 新增</span></h4>
+          <h4>单会员重入限制 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 优化</span></h4>
+          ${isSched ? `
+          <div class="field">
+            <label>冷却天数（${minDays}–${maxDays} 天）</label>
+            <div class="input-box"><input type="number" min="${minDays}" max="${maxDays}" step="1" data-key="reentryDays" data-min-days="${minDays}" value="${curDays}"/><span class="unit">天内最多 1 次</span></div>
+          </div>
+          <div class="help"><div><span class="ht">说明：</span>周期触发固定为「N 天内最多进入 1 次」，下限必须大于循环周期（每天 ≥ 1 天 / 每周 &gt; 7 天 / 每月 &gt; 28 天），上限 365 天</div></div>` : `
           <div class="field">
             <div class="seg seg-vert" data-key="reentryMode">
               <button class="${reMode==='unlimited'?'active':''}" data-val="unlimited">不限制</button>
-              <button class="${reMode==='active_once'?'active':''}" data-val="active_once">同一时间仅允许在途 1 次</button>
+              ${isBehav ? '' : `<button class="${reMode==='active_once'?'active':''}" data-val="active_once">同一时间仅允许在途 1 次</button>`}
               <button class="${reMode==='days_once'?'active':''}" data-val="days_once">N 天内最多进入 1 次</button>
             </div>
           </div>
           ${reMode==='days_once' ? `
           <div class="field">
-            <label>冷却天数</label>
-            <div class="input-box"><input type="number" min="1" max="365" step="1" data-key="reentryDays" value="${cfg.reentryDays||30}"/><span class="unit">天内最多 1 次</span></div>
-          </div>` : ''}
+            <label>冷却天数（1–${maxDays} 天）</label>
+            <div class="input-box"><input type="number" min="1" max="${maxDays}" step="1" data-key="reentryDays" data-min-days="1" value="${curDays}"/><span class="unit">天内最多 1 次</span></div>
+          </div>` : ''}`}
         </div>
-        <div class="cfg-section" id="trigExclSec">
-          <h4>入口自动排除名单 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 新增</span></h4>
-          <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
-            ${exOpts.map(opt=>`<label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" data-excl="${opt}" ${exList.includes(opt)?'checked':''} style="width:14px;height:14px;accent-color:var(--primary);"/><span>${opt}</span></label>`).join('')}
-          </div>
-          <div class="help" style="margin-top:8px;"><div><span class="ht">说明：</span>默认同步画布列表「全局控制」中的排除名单，也可针对当前画布单独调整</div></div>
-        </div>
-        <div class="help"><div><span class="ht">说明：</span>触发节点是画布的唯一入口，必须有 1 个</div></div>`;
+        <div class="help"><div><span class="ht">说明：</span>触发节点是画布的唯一入口，必须有 1 个。排除名单请在「画布管理列表 → 全局控制」中统一配置</div></div>`;
       break;
     }
     case 'tag': {
@@ -3489,6 +3523,48 @@ function buildConfigBody(node){
           <div class="field"><label>备注</label><textarea data-key="note">${cfg.note||''}</textarea></div>
         </div>`;
       break;
+    case 'wecomfilter': {
+      const st = cfg.wecomStatus === 'not_added' ? 'not_added' : 'added';
+      html = `
+        <div class="cfg-section">
+          <h4>基础信息</h4>
+          <div class="field"><label>节点名称 <span class="req">*</span></label><div class="input-box"><input data-key="name" value="${node.name}"/></div></div>
+        </div>
+        <div class="cfg-section" id="wecomFilterSec">
+          <h4>企微好友状态 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 新增</span></h4>
+          <div class="field">
+            <div class="seg seg-vert" data-key="wecomStatus">
+              <button class="${st==='added'?'active':''}" data-val="added">已加企微好友（保留继续）</button>
+              <button class="${st==='not_added'?'active':''}" data-val="not_added">未加企微好友（保留继续）</button>
+            </div>
+          </div>
+          <div class="help"><div><span class="ht">说明：</span>仅按是否已添加企业微信好友进行筛选分流，不含短信可达性判断</div></div>
+        </div>`;
+      break;
+    }
+    case 'actfilter': {
+      const rule = cfg.actRule === 'no_visit' ? 'no_visit' : 'no_order';
+      html = `
+        <div class="cfg-section">
+          <h4>基础信息</h4>
+          <div class="field"><label>节点名称 <span class="req">*</span></label><div class="input-box"><input data-key="name" value="${node.name}"/></div></div>
+        </div>
+        <div class="cfg-section" id="actFilterSec">
+          <h4>消费 / 活跃条件 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 新增</span></h4>
+          <div class="field">
+            <div class="seg seg-vert" data-key="actRule">
+              <button class="${rule==='no_order'?'active':''}" data-val="no_order">近 N 天未下单</button>
+              <button class="${rule==='no_visit'?'active':''}" data-val="no_visit">近 N 天未访问</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>时间范围（1–365 天）</label>
+            <div class="input-box"><input type="number" min="1" max="365" step="1" data-key="actDays" value="${cfg.actDays||30}"/><span class="unit">天</span></div>
+          </div>
+          <div class="help"><div><span class="ht">说明：</span>适合避免给刚下过单或近期活跃的会员重复发催单券</div></div>
+        </div>`;
+      break;
+    }
     case 'ab': {
       const cnt = Math.min(4, Math.max(2, Number(cfg.abCount||2)));
       const labels = ['A','B','C','D'].slice(0, cnt);
@@ -3501,7 +3577,7 @@ function buildConfigBody(node){
           <div class="field"><label>节点名称 <span class="req">*</span></label><div class="input-box"><input data-key="name" value="${node.name}"/></div></div>
         </div>
         <div class="cfg-section" id="abCfgSec">
-          <h4>多变量分流配置 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 升级</span></h4>
+          <h4>分组测试配置 <span class="opt-tag" style="color:#E97716;border-color:#F8C988;background:#FFF7EE;">2.0 升级</span></h4>
           <div class="field">
             <label>分流组数</label>
             <div class="seg" data-key="abCount">
@@ -3539,7 +3615,7 @@ function buildConfigBody(node){
         <div class="cfg-section">
           <h4>分支连接</h4>
           ${(()=>{ const bs = new Set([...state.conns.values()].filter(c=>c.fromId===node.id).map(c=>c.branch));
-            const row = (label, ok)=>`<div class="ab-branch ${ok?'ok':'bad'}"><span class="dot"></span>A/B「${label}」分支：${ok?'已连接':'未连接，发布前需要拉线到下游节点'}</div>`;
+            const row = (label, ok)=>`<div class="ab-branch ${ok?'ok':'bad'}"><span class="dot"></span>分组「${label}」分支：${ok?'已连接':'未连接，发布前需要拉线到下游节点'}</div>`;
             return labels.map(l=>row(l, bs.has(l))).join(''); })()}
           <div class="help"><div><span class="ht">说明：</span>支持 2–4 组多变量分流（比例合计 100%）。开启「自动胜出切流」后，达到样本量或时长条件即自动将后续流量切至目标转化率最高的一组</div></div>
         </div>`;
@@ -3560,15 +3636,24 @@ function collectPanelInputs(node){
     else if(k === 'abRatio'){
       let v = parseInt(inp.value,10); if(isNaN(v)||v<1) v=1; if(v>10) v=10;
       node.config[k] = v;
+    } else if(k === 'reentryDays'){
+      const mn = parseInt(inp.dataset.minDays, 10) || 1;
+      let v = parseInt(inp.value, 10); if(isNaN(v) || v < mn) v = mn; if(v > 365) v = 365;
+      inp.value = v;
+      node.config[k] = v;
+    } else if(k === 'schedMonthDay'){
+      let v = parseInt(inp.value, 10); if(isNaN(v) || v < 1) v = 1; if(v > 28) v = 28;
+      inp.value = v;
+      node.config[k] = v;
+    } else if(k === 'actDays'){
+      let v = parseInt(inp.value, 10); if(isNaN(v) || v < 1) v = 1; if(v > 365) v = 365;
+      inp.value = v;
+      node.config[k] = v;
     } else node.config[k] = inp.value;
   });
   const abRatioInps = panel.querySelectorAll('input[data-abratio-idx]');
   if(abRatioInps.length){
     node.config.abRatios = Array.from(abRatioInps).map(el=>Math.max(0, Math.min(100, parseInt(el.value,10)||0)));
-  }
-  const exclInps = panel.querySelectorAll('input[data-excl]');
-  if(exclInps.length){
-    node.config.exclusions = Array.from(exclInps).filter(el=>el.checked).map(el=>el.dataset.excl);
   }
   panel.querySelectorAll('textarea[data-key]').forEach(t=>{
     node.config[t.dataset.key] = t.value;
@@ -3613,9 +3698,19 @@ function attachConfigEvents(node){
           refreshNodeDesc(node);
           return;
         }
-        if(seg.dataset.key==='waitMode' || seg.dataset.key==='reentryMode'){
+        if(seg.dataset.key==='waitMode' || seg.dataset.key==='reentryMode' || seg.dataset.key==='wecomStatus' || seg.dataset.key==='actRule'){
           collectPanelInputs(node);
           node.config[seg.dataset.key] = e.target.dataset.val;
+          renderConfigPanel();
+          refreshNodeDesc(node);
+          return;
+        }
+        if(seg.dataset.key==='schedCycle'){
+          collectPanelInputs(node);
+          const cyc = e.target.dataset.val;
+          node.config.schedCycle = cyc;
+          const mn = cyc === '每周' ? 8 : (cyc === '每月' ? 29 : 1);
+          if((parseInt(node.config.reentryDays, 10) || 0) < mn) node.config.reentryDays = mn;
           renderConfigPanel();
           refreshNodeDesc(node);
           return;
@@ -3635,7 +3730,7 @@ function attachConfigEvents(node){
       }
     });
   });
-  // 2.0 开关类 checkbox（降级短信 / 自动胜出 / 对照组 / 排除名单）实时同步并刷新面板
+  // 2.0 开关类 checkbox（降级短信 / 自动胜出 / 对照组）实时同步并刷新面板
   $$('.right-panel input[type="checkbox"][data-key]').forEach(cb=>{
     cb.addEventListener('change', ()=>{
       collectPanelInputs(node);
@@ -3644,11 +3739,19 @@ function attachConfigEvents(node){
       if(cb.dataset.key === 'fallbackSms' || cb.dataset.key === 'abAutoWin') renderConfigPanel();
     });
   });
-  $$('.right-panel input[type="checkbox"][data-excl]').forEach(cb=>{
-    cb.addEventListener('change', ()=>{
+  // 2.0 天数上下限实时校验（防输入 30000000009 等越界值）
+  $$('.right-panel input[data-key="reentryDays"], .right-panel input[data-key="schedMonthDay"], .right-panel input[data-key="actDays"]').forEach(inp=>{
+    const clamp = ()=>{
+      const mn = parseInt(inp.getAttribute('min'), 10) || 1;
+      const mx = parseInt(inp.getAttribute('max'), 10) || 365;
+      const raw = parseInt(inp.value, 10);
+      if(isNaN(raw) || raw < mn){ inp.value = mn; showHint(`⚠️ 已自动修正为最小值 ${mn}`); }
+      else if(raw > mx){ inp.value = mx; showHint(`⚠️ 已自动修正为最大值 ${mx}`); }
       collectPanelInputs(node);
       refreshNodeDesc(node);
-    });
+    };
+    inp.addEventListener('change', clamp);
+    inp.addEventListener('blur', clamp);
   });
   $$('.right-panel input[data-abratio-idx]').forEach(inp=>{
     inp.addEventListener('change', ()=>{
@@ -3667,7 +3770,7 @@ function attachConfigEvents(node){
         fallbackTpl:['新会员欢迎短信','首单催付','复购提醒','生日祝福','流失唤醒','满减卡券','折扣卡券','储值卡券'],
         sendWindow:['09:00 - 21:00','08:00 - 22:00','全天'],
         waitDayRule:['每天','工作日','周一','周二','周三','周四','周五','周六','周日'],
-        schedFreq:['每天','每周五','每月1日','每月会员日'],
+        schedWeekDay:['周一','周二','周三','周四','周五','周六','周日'],
         schedAudience:['全部活跃会员','新注册会员','高价值会员','沉睡会员','全部会员'],
         behaviorEvent:['加购未支付','领券未核销','订单完成 N 天'],
         triggerStage:['潜客','新注册会员','首消会员','活跃会员','复购会员','忠诚会员','高价值会员','休眠会员','流失会员'],
@@ -5538,16 +5641,16 @@ function validateCanvas(){
       if(!bs.has('no'))  miss.push('否');
       if(miss.length) errors.push(`条件判断「${n.name}」的「${miss.join('」「')}」分支还没有连接后续节点。`);
     }
-    // 5) A/B 测试：所有启用分支（2–4 组）必须已连接，且比例合计 100%
+    // 5) 分组测试：所有启用分支（2–4 组）必须已连接，且比例合计 100%
     if(n.type==='ab'){
       const cnt = Math.min(4, Math.max(2, Number((n.config&&n.config.abCount)||2)));
       const labels = ['A','B','C','D'].slice(0, cnt);
       const bs = new Set(conns.filter(c=>c.fromId===n.id).map(c=>c.branch));
       const miss = labels.filter(l=>!bs.has(l));
-      if(miss.length) errors.push(`A/B 测试「${n.name}」的「${miss.join('」「')}」分支还没有连接后续节点。`);
+      if(miss.length) errors.push(`分组测试「${n.name}」的「${miss.join('」「')}」分支还没有连接后续节点。`);
       if(n.config && Array.isArray(n.config.abRatios) && n.config.abRatios.length===cnt){
         const sum = n.config.abRatios.reduce((a,b)=>a+Number(b||0), 0);
-        if(sum !== 100) errors.push(`A/B 测试「${n.name}」各组占比合计为 ${sum}%，请调整为 100%。`);
+        if(sum !== 100) errors.push(`分组测试「${n.name}」各组占比合计为 ${sum}%，请调整为 100%。`);
       }
     }
   }
@@ -8367,7 +8470,7 @@ window.CHG_MARKS = [
     "sel": ".node-item[data-name=\"定时/周期触发\"]",
     "label": "2.0 新增",
     "tagPos": "inside",
-    "tip": "新增（1-9）：定时/周期触发器——支持按天/周/月及指定时刻圈选目标人群启动画布（如每月会员日、每周五下午）"
+    "tip": "新增（1-9）：定时/周期触发器——支持每天 / 每周几 / 每月几号（1–28）及执行时刻圈选人群启动画布（已移除无系统定义的「每月会员日」）"
   },
   {
     "sel": ".node-item[data-name=\"行为触发\"]",
@@ -8376,10 +8479,22 @@ window.CHG_MARKS = [
     "tip": "新增（1-9）：关键行为触发器——覆盖「加购未支付」「领券未核销」「订单完成 N 天」，补齐模板库与底层触发器的断层"
   },
   {
-    "sel": ".node-item[data-name=\"A/B 测试\"]",
+    "sel": ".node-item[data-name=\"分组测试\"]",
     "label": "2.0 升级",
     "tagPos": "inside",
-    "tip": "改前（1.0）：仅支持 A/B 两组固定比例分流\n改后（2.0 定案 1-1）：支持 2–4 组多变量分流（比例合计 100%）+「按目标自动胜出切流」（满 N 人或 M 小时后切至转化率最高组，可选保留 10% 对照组）"
+    "tip": "改前（1.0）：名称「A/B 测试」，仅支持两组固定比例分流\n改后（2.0 定案 1-1）：更名为「分组测试」，支持 2–4 组多变量分流（比例合计 100%）+「按目标自动胜出切流」（满 N 人或 M 小时后切至转化率最高组，可选保留 10% 对照组）"
+  },
+  {
+    "sel": ".node-item[data-name=\"企微好友筛选\"]",
+    "label": "2.0 新增",
+    "tagPos": "inside",
+    "tip": "新增（1-6）：企微好友筛选节点——仅区分「已加企微好友 / 未加企微好友」（不含短信可达性）"
+  },
+  {
+    "sel": ".node-item[data-name=\"消费/活跃筛选\"]",
+    "label": "2.0 新增",
+    "tagPos": "inside",
+    "tip": "新增（1-6）：消费/活跃筛选节点——支持「近 N 天未下单 / 近 N 天未访问」（1–365 天）"
   },
   {
     "sel": ".node-item[data-name=\"等待时间\"]",
@@ -8390,17 +8505,12 @@ window.CHG_MARKS = [
   {
     "sel": "#ewFallbackSec",
     "label": "2.0 新增 · 通道降级",
-    "tip": "新增（1-3）：企微通知失败或会员未加企微好友时，自动降级补发指定短信模板，不重复打扰已送达会员"
+    "tip": "新增（1-3）：已上移至「群发内容」上方；企微通知失败或会员未加企微好友时，自动降级补发指定短信模板"
   },
   {
     "sel": "#trigReentrySec",
-    "label": "2.0 新增 · 重入限制",
-    "tip": "新增（1-4）：单会员重入限制——支持 不限制 / 同一时间仅允许在途 1 次 / N 天内最多进入 1 次，避免反复触发"
-  },
-  {
-    "sel": "#trigExclSec",
-    "label": "2.0 新增 · 排除名单",
-    "tip": "新增（1-8）：入口自动排除名单——投诉会员 / 退订短信会员 / 内部测试号 / 正在指定高优先画布中的会员，默认同步画布列表「全局控制」"
+    "label": "2.0 优化 · 重入限制",
+    "tip": "优化（1-4）：定时/周期触发仅保留「N 天内最多 1 次」（下限 > 循环周期，上限 365 天）；行为触发去掉「在途 1 次」；统一限制天数上限 365 天"
   },
   {
     "sel": "#waitModeSec",
@@ -8409,7 +8519,7 @@ window.CHG_MARKS = [
   },
   {
     "sel": "#abCfgSec",
-    "label": "2.0 升级 · 多变量 & 自动胜出",
+    "label": "2.0 升级 · 分组 & 自动胜出",
     "tip": "改后（1-1）：支持 2–4 组多变量分流（合计 100%）及「按目标自动胜出切流」（可保留 10% 对照组）"
   }
 ];
@@ -8526,7 +8636,7 @@ window.CHG_MARKS = [
   </div>
 </aside>
 <script>
-var PD = {"n":"营销画布拖拽配置（编辑器）","r":[["212","opt","【2.0 定案 1-3】条件判断节点「会员行为」剔除汇总型指标：移除「注册完成率」「待唤醒会员数」（非单会员可判定的原子指标），仅保留单会员行为字段「注册时长 / 累计登录天数 / 最后一次下单超过」。"],["213","add","【2.0 定案 1-4】条件判断「生命周期阶段」比较规则升级：支持 4 种比较方式——属于 / 高于 / 低于 / 从待召回回流至。选「高于 / 低于」时动态读取主行程实时排序（下拉排除待召回阶段，休眠/流失会员恒判定为否）；选「从待召回回流至」时依据会员进入画布时的生命周期快照判断，目标可选「任一主行程阶段（已被召回）」或指定主行程阶段。"],["220","opt","【2.0 定案 2-5】无 90 天窗口归因的防永久滞留双硬校验：保留「会员进入节点直至离开/画布结束」的归因口径，但发布前强制校验：① 所有分支末端必须闭环连接至结束节点；② 未设置画布结束时间时，必须配置节点超时时间，否则阻断发布。"],["229","opt","【2.0 优化 1-1】A/B 测试升级为 2–4 组多变量分流 + 自动胜出切流：支持 A/B、A/B/C、A/B/C/D 自由分配比例（合计 100%），发布校验全部启用分支闭合；可选开启「按目标自动胜出切流」（满 N 人或 M 小时后切至转化率最高组，支持保留 10% 对照组）。"],["230","opt","【2.0 优化 1-2】等待时间新增「指定时间点 / 周几」模式：除相对时长（天/小时）外，支持等待至「每天 / 工作日 / 指定周几 + 时刻」（如次日 10:00、周五 18:00），防止夜间触发导致半夜触达。"],["231","add","【2.0 优化 1-3】企微通知新增「通道降级 / 补发」开关：当会员未添加企微好友、发送失败或超过授权时效未送达时，自动降级补发指定短信模板；已送达企微的会员不重复发送。"],["232","add","【2.0 优化 1-4】触发器新增「单会员重入限制」：支持「不限制 / 同一时间仅允许在途 1 次 / N 天内最多进入 1 次」，默认「在途 1 次」，避免频繁触发重复入画布。"],["233","add","【2.0 优化 1-8】入口自动排除名单：触发节点与画布列表「全局控制」统一支持自动排除「投诉会员 / 退订短信会员 / 内部测试号 / 高优先画布在途会员」；新建画布默认继承全局配置并可微调。"],["234","add","【2.0 优化 1-9】新增「定时/周期触发」与「行为触发」：支持按天/周/月及指定时刻圈选人群启动画布，并覆盖「加购未支付 / 领券未核销 / 订单完成 N 天」关键行为事件。另「商品主推」二期节点隐藏并转入 3.0 待办提醒。"],["107","opt","模板【预览】/【一键启用】进入后节点按流程层级自动排布（不再堆叠在左上角），并按画布可用宽度自适应缩放，最右一列不被右上角摘要卡遮挡"],["136","opt","画布详情（只读查看）恢复顶部面包屑「营销 / 营销画布管理 / 画布名」，右侧只留【返回画布列表】【导出】，左上角不再一片空白"],["137","opt","画布详情工具条不再重复画布名、窄屏不裁字不折行（1180 / 980 两档收起次要元素）；右栏默认收起、配置指标卡回到画布内浮动、进入即自适应居中"],["152","opt","「商品主推」节点与「主推商品分析」标为二期：节点置灰不可拖入、点选提示本期不开发，分析区块不渲染图表"],["153","opt","「短信发送」节点的发送对象改为只读框：固定为到达该节点的全部会员，不支持按标签 / 会员组二次筛选"],["178","opt","条件判断节点：判断字段为「会员等级」或「生命周期阶段」时，比较方式可选「属于 / 高于 / 低于」；选「高于」「低于」时按等级高低（普通会员 → 银卡 → 金卡 → 白金 → 钻石）或生命周期阶段先后（潜客 → 新注册 → 首消 → 活跃 → 复购 → 忠诚 → 高价值）比较，不含所选等级 / 阶段本身。"],["182","opt","【已由 2.0 定案 #212 / #213 更新：会员行为剔除「注册完成率 / 待唤醒会员数」；生命周期新增第 4 比较方式「从待召回回流至」】 条件判断节点的「条件类型」新增「会员状态」（交易 / 互动 / 会员行为 / 会员状态）：会员等级、生命周期阶段、积分余额 归入「会员状态」，「会员行为」保留 注册时长、注册完成率、累计登录天数、待唤醒会员数；历史配置中仍按「会员行为」保存的这三项字段读取时自动归一为「会员状态」。会员等级 / 生命周期阶段的比较方式仍可选「属于 / 高于 / 低于」，积分余额仍为数值比较（≥ / > / = / ≤ / <）。"],["183","opt","「流程控制」新增「标签筛选」节点：筛选方式（单选）选中标签 / 排除标签（默认选中标签）→ 会员标签（必选、可多选，二级级联选择器）→ 标签匹配（单选）同时满足全部标签 / 满足任意一个标签（默认同时满足全部标签）。选「选中标签」时，仅满足标签匹配规则的会员保留并继续后续流程；选「排除标签」时，满足标签匹配规则的会员被排除，不再进入后续流程。节点卡摘要显示「标签筛选·选中/排除·标签·全部/任一标签」；未选择会员标签时发布校验提示「会员标签（至少选择 1 个标签）」。"],["195","opt","页面改动点直接标示（全站 2.0）：2.0 涉及的全部 12 个原型页面的改动区域用橙色虚线框圈出，悬停显示「改前 → 改后」说明；页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；覆盖页面与区域见第 197 条；动态渲染内容自动补标，标示仅视觉展示，不改变原有交互与数据"],["197","opt","2.0 全站改动点虚线标示覆盖范围（12 页）：①画布管理列表：筛选画布名称 / 工具条去目标管理 / 画布名称去图标 / 触发事件列 / 创建时间精确到秒 / 新增开始时间列 / 结束时间可排序 / 触达数无数据展示 0 / 营销活动目标列文字色 / 操作列（不可用暂停启用默认隐藏、未开始与进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统模板与自定义模板页签、来源角标、新建自定义模板入口、自定义模板编辑/删除、触发事件筛选、自定义模板弹窗（仅保留 4 项、去除活动效果与触发事件字段 / 画布要求校验面板 / 两处说明、营销目标同新建画布、条件总数达上限置灰分类）；③数据分析：默认自动执行一次分析、商品分析页签修复、AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 排名列、AI 卡片头；⑤画布编辑器：条件判断会员状态类型与高于/低于比较方式、标签筛选节点、未开始与进行中可编辑及编辑记录、只读页空白条修复；⑥新建画布：条件总数达上限置灰分类、智能推荐匹配自定义模板并标识来源、创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份 2000–2099 搜索下拉）沿用原标示。统一为橙色虚线框（outline 不占布局）+ 悬停「改前 → 改后」+ 页面图例；角标文字与详细改前/改后可在页面悬停或产品说明抽屉查看"],["198","opt","【已由 2.0 定案 #214 更新：进行中禁止新增/删除营销目标分类及指标，仅可编辑已有分类的总目标值】 画布编辑器 · 进行中画布可修改除开始时间外的全部内容：画布名称、节点流程与节点配置、结束时间、节点超时、营销目标（含各分类总目标与目标达成口径）均可改，仅开始时间锁定不可改；右上角「运行时间」「配置指标」两张卡均提供【返回上一级配置】，跳到新建画布中间页（up=1&edit=1&status=进行中）修改：开始时间控件置灰禁用、其余字段可改，点「保存并返回编辑器」后沿用 edit/status 回到编辑器，再点「保存修改 / 发布修改」写入编辑记录（已进入会员按进入时逻辑继续，后续进入会员按修改后内容执行）；未开始仍可改全部内容，暂停 / 已结束仍只读；画布列表【编辑】入口提示同步可改范围"],["200","opt","产品说明抽屉新增「本页改动」页签（位于「本页规则」与「页面改动」之间）：只展示本页 2.0 产生的变动范围与变动后的详细逻辑（供开发对照实现、测试编写用例）——按变动区域分组列出区域名称、位置（页面区块 / 选择器）、改后逻辑要点与测试要点；未纳入 2.0 变动范围的页面显示空态提示；数据源 docs/_page_changes.json，随 _build_page_docs.py 重建注入各页 PD 数据（m 字段），页签计数为变动范围组数；变动组可附「完整逻辑说明」小节（spec，见第 206 条），供开发按完整逻辑重建"]],"m":[["【2.0 定案】条件判断优化（会员行为精简 + 生命周期回流）与发布防滞留双硬校验","条件判断节点配置抽屉 / 顶部【发布】校验逻辑",["「会员行为」移除「注册完成率 / 待唤醒会员数」，仅保留单会员原子指标（注册时长 / 累计登录天数 / 最后一次下单超过）。","「生命周期阶段」扩展为 4 种比较方式：属于 / 高于 / 低于 / 从待召回回流至。「高于 / 低于」动态读取主行程实时排序（下拉排除待召回阶段，休眠/流失恒判否）；「从待召回回流至」按入画布快照判定，可选「任一主行程阶段（已被召回）」或指定主行程阶段。","发布前防永久归因双硬校验：① 所有分支末端必须连至结束节点；② 未设置结束时间时必须配置节点超时，否则阻断发布。"],"① 条件节点切「会员行为」确认已无注册完成率/待唤醒会员数；② 切「生命周期阶段」分别验证高于/低于与从待召回回流至下拉选项与提示；③ 清空结束时间且不设节点超时点发布验证拦截。",[]],["进行中画布编辑范围（逻辑更正）","画布编辑器（edit=1 & status=进行中）· 右上角「运行时间」「配置指标」卡与顶部编辑提示条",["进行中画布可修改【除开始时间外的全部内容】：画布名称、节点与连线、节点配置、结束时间、节点超时、营销目标（含各分类总目标与目标达成口径）。开始时间为唯一锁定项。","「运行时间」卡：开始时间行展示原值并带「不可修改」标记；结束时间、节点超时正常展示；标题行右侧显示【返回上一级配置】；卡片说明为「该画布正在运行中：开始时间已随画布启动锁定、不可修改；结束时间、节点超时与营销目标可点右上角「返回上一级配置」修改，修改发布后对后续进入会员生效。」（不再显示旧锁定说明）。","「配置指标」卡：标题行右侧显示【返回上一级配置】；说明为「该画布正在运行中：营销目标与结束时间可点右上角「返回上一级配置」修改（开始时间不可修改）；节点流程与节点配置仍可编辑，修改发布后对后续进入会员生效。」","未开始（edit=1 & status=未开始）画布仍为可改全部内容（两张卡同样提供【返回上一级配置】）；暂停 / 已结束仍只读不可编辑。"],"进行中进入编辑器：两张卡均可见【返回上一级配置】；开始时间行有「不可修改」标记；结束时间 / 节点超时 / 营销目标可进入上一级配置修改。",[]],["返回上一级配置（进行中）","编辑器 →「新建 / 复制画布」中间页（up=1）→ 返回编辑器",["点击任一张卡的【返回上一级配置】携带 up=1、name / intro / start / end / metrics / gl / gt / mode / cid / tpl，以及 edit=1、status=进行中，跳到中间页。","进行中中间页：画布名称、简介、结束时间、节点超时、营销目标（含每分类总目标）可编辑；开始时间控件置灰禁用、不可点选，提示「画布正在运行中，开始时间不可修改」；顶部说明写明「画布正在运行中，开始时间已随画布启动锁定、不可修改，可修改画布名称、结束时间、节点超时与营销目标；保存并返回编辑器后再点「发布修改」生效（仅对后续进入画布的会员生效，并写入编辑记录）」。","点「保存并返回编辑器」：更新当前画布记录（同一 cid）并回到编辑器，URL 继续带 edit=1 & status=进行中，修改后的结束时间 / 节点超时 / 营销目标在编辑器卡片与配置中即时生效。"],"进行中点【返回上一级配置】：开始时间置灰不可点；改结束时间 / 营销目标后保存并返回，编辑器卡片数值更新且仍保持「进行中 · 可编辑」。",[]],["保存与发布（进行中）","进行中编辑器 · 保存修改 / 发布修改 / 编辑记录",["保存修改：写入一条「待发布」编辑记录（含时间、操作人、修改内容摘要、生效范围「发布后对新进入会员生效」）。","发布修改：弹出二次确认，明确「已进入画布的会员按进入时的流程与逻辑继续执行，后续进入画布的会员按修改后的新内容执行」；确认后记录改为「已生效」，toast 提示并回到画布管理列表。","编辑记录可在右上角【编辑记录】查看（版本 / 时间 / 操作人 / 修改内容 / 生效范围 / 状态）。"],"保存修改后记录为待发布；发布修改有二次确认且写明新老会员分流口径。",[]],["条件判断节点（会员状态 / 比较方式）","画布编辑器 · 条件判断节点配置面板",["条件类型下拉顺序：交易 / 互动 / 会员行为 / 会员状态；「会员等级」「生命周期阶段」「积分余额」归入「会员状态」，「会员行为」仅保留 注册时长 / 注册完成率 / 累计登录天数 / 待唤醒会员数；历史按「会员行为」保存的这三项自动归一为「会员状态」。","判断字段为「会员等级」「生命周期阶段」时比较方式可选：属于 / 高于 / 低于（其它枚举字段固定「属于」）；「高于 / 低于」不含所选等级 / 阶段本身；会员等级顺序 普通会员 → 银卡 → 金卡 → 白金 → 钻石；生命周期阶段顺序 潜客 → 新注册 → 首消 → 活跃 → 复购 → 忠诚 → 高价值；积分余额为数值比较（≥ / > / = / ≤ / <）。"],"条件类型选「会员状态」可见三个字段；会员等级比较方式可选高于 / 低于并给出比较口径提示；历史数据自动归一。",[]],["标签筛选节点（流程控制新增）","画布编辑器 · 左侧节点库「流程控制」与节点配置",["「流程控制」新增「标签筛选」节点（位于「店铺筛选」之后，紫色样式）：配置为 筛选方式（单选：选中标签 / 排除标签，默认选中标签）→ 会员标签（必选、多选，二级级联选择器）→ 标签匹配（单选：同时满足全部标签 / 满足任意一个标签，默认同时满足全部标签）。","选「选中标签」：满足标签匹配规则的会员保留并进入后续流程；选「排除标签」：满足规则的会员被排除、不再进入后续流程。节点卡摘要显示「标签筛选·选中/排除·标签·全部/任一标签」；未选会员标签时发布校验提示「会员标签（至少选择 1 个标签）」。"],"拖入标签筛选节点可完成三段配置；未选标签发布被拦截；摘要与选中 / 排除语义正确。",[]],["只读页左侧空白条（修复）","画布详情（view=1）/ 模板预览（tplview）",["只读态隐藏左侧节点库的同时隐藏其占位底条（.workspace::before），画布区域占满整宽、左侧不再出现空白竖条；可编辑态样式不变。"],"打开画布详情 / 模板预览，左侧无空白竖条。",[]]],"c":[{"v":"2.2.0","dt":"2026-12-29","t":"方向 1 优化：画布编排与触达能力升级（7 项落地 + 商品主推转 3.0 待办）","it":[["rule","升级","A/B 测试 · 2–4 组多变量分流与自动胜出切流（1-1）","仅支持 A/B 两组固定比例分流，需人工改画布切换胜出方案","支持 2–4 组（A/B/C/D）自由分配占比（合计 100%），并可开启「按目标自动胜出切流」（满 N 人或 M 小时后自动切流，可选保留 10% 对照组）","提升实验效率，避免活动期人工盯盘调整"],["rule","升级","等待时间 · 支持指定时间点 / 周几（1-2）","仅支持相对时长（等待 N 天 / 小时）","新增「指定时间点」模式，支持「每天 / 工作日 / 指定周几 + 时刻」（如次日 10:00、周五 18:00）","避免会员夜间触发画布导致半夜触达打扰"],["ui","新增","企微通知 · 通道降级 / 补发开关（1-3）","仅单通道企微发送，未加好友或失败即漏达","新增「未加好友或发送失败时自动降级补发短信」开关及降级短信模板选择","提升关键场景触达率，且不对已送达会员重复发送"],["rule","新增","触发器 · 单会员重入限制 & 入口排除名单（1-4 / 1-8）","无单会员重入限制，也无统一入口排除名单","新增重入限制（不限制 / 在途 1 次 / N 天内 1 次）与自动排除名单（投诉/退订短信/测试号/高优先画布在途）","避免反复触发与冲突营销风险"],["ui","新增","触发器 · 定时/周期触发 + 行为触发；隐藏「商品主推」（1-9 / 1-5）","仅 4 类会员状态触发器；「商品主推」二期置灰占用节点库","新增「定时/周期触发」「行为触发（加购未支付/领券未核销/订单完成 N 天）」；隐藏「商品主推」并登记至 3.0 待办","补齐与模板库场景的断层，精简不可用节点"]]},{"v":"2.1.0","dt":"2026-12-28","t":"营销画布 2.0 深度评审 19 项最终定案（1.0 → 2.0 变动点与最新逻辑定版）","it":[["rule","规则","画布编辑器 · 条件判断「会员行为」剔除汇总型指标（定案 1-3）","条件判断「会员行为」包含「注册完成率」「待唤醒会员数」等群体汇总指标，无法针对单个流转会员做 True/False 分流","移除「注册完成率」「待唤醒会员数」，仅保留单会员原子行为字段（注册时长 / 累计登录天数 / 最后一次下单超过）","条件判断节点执行对象是单个实时流转会员，必须使用单会员可计算的原子字段"],["add","新增","画布编辑器 · 生命周期阶段比较升级 + 新增「从待召回回流至」（定案 1-4）","生命周期阶段仅支持「属于 / 高于 / 低于」，未定义待召回阶段（休眠/流失）在高于/低于中的排序规则，且无法判断待召回会员是否已被成功召回","「高于 / 低于」动态读取主行程实时 sort_order（下拉隐藏待召回阶段，休眠/流失会员恒判定否）；新增第 4 比较方式「从待召回回流至」（按进入画布时快照判定，支持「任一主行程阶段（已被召回）」或指定主行程阶段）","补齐待召回会员的闭环转化判定，同时避免主行程与并行待召回分支混排导致的逻辑混乱"],["rule","规则","进行中画布编辑 · 锁定目标结构与结束时间统一生效（定案 1-5）","旧草稿允许进行中画布增删营销目标分类与指标，易导致已跑了一半的画布历史目标统计断裂；且未明示修改结束时间对在途会员的影响","进行中画布锁定开始时间，禁止新增/删除目标分类及指标（仅允许调整已有分类总目标数值）；修改结束时间须 ≥ 当前时间并统一作用于整张画布（含在途会员）","兼顾运营调优灵活性与线上历史数据一致性，防止报表分母中途失真"],["rule","规则","画布编辑器 · 防永久滞留发布双硬校验（定案 2-5）","取消 90 天归因窗口后，若画布既未设结束时间又未设节点超时，会员可能永久滞留画布并持续归因","保留无 90 天窗口口径，但发布前新增双硬校验：① 所有分支末端必须闭环连接结束节点；② 未设结束时间时必须配置节点超时，否则阻断发布","在保持业务归因完整性的同时，从配置源头彻底杜绝永久滞留与无限归因漏洞"]]},{"v":"2.0.27","dt":"2026-12-18","t":"进行中画布可改除开始时间外全部内容并支持返回上一级配置；商品波段确认式编辑与删除二次确认；产品说明新增「本页改动」页签","it":[["chg","逻辑","画布编辑器 · 进行中画布可修改除开始时间外的全部内容（含营销目标）并支持返回上一级配置","进行中画布只能编辑节点流程与节点配置：运行时间卡与配置指标卡顶部提示「已随画布启动锁定」且不提供【返回上一级配置】，结束时间、节点超时、营销目标在编辑器内无法修改；","进行中画布可修改除开始时间外的全部内容（画布名称、节点流程与配置、结束时间、节点超时、营销目标含各分类总目标）；「运行时间」「配置指标」卡均提供【返回上一级配置】，跳到中间页（up=1&edit=1&status=进行中）：开始时间控件置灰禁用、其余字段可改，点「保存并返回编辑器」后沿用 edit/status 回到编辑器，再点「保存修改 / 发布修改」写入编辑记录；开始时间行带「不可修改」标记；画布列表【编辑】提示同步可改范围；","进行中的活动除开始时间外都应可调整（含目标、结束时间、节点超时），此前在编辑器内完全锁定又缺少返回上一级配置入口，运营只能复制新画布；更正为仅锁定开始时间并打通返回上一级配置链路"],["ui","界面","产品说明抽屉 · 新增「本页改动」页签（本页变动范围 + 改后详细逻辑）","右下角【产品说明】抽屉只有「本页规则」与「页面改动」两个页签：本页规则是规则条文，页面改动是逐轮台账（改前 / 改后 / 为什么），开发与测试需跨多个轮次自行拼出本页最终逻辑；","页签顺序改为「本页规则 / 本页改动 / 页面改动」：新增「本页改动」页签按变动区域分组只展示本页 2.0 产生的变动范围（区域名称 + 位置）与变动后的详细逻辑要点 + 测试要点（供开发对照实现、测试编写用例）；未纳入 2.0 变动的页面显示空态；数据源 docs/_page_changes.json（12 页 34 组），随 _build_page_docs.py 注入 PD.m 字段；","开发与测试需要一页看清「本页改到哪些区域、改完后的完整逻辑是什么、怎么验」，逐轮台账不利于直接对照实现与写用例"]]},{"v":"2.0.26","dt":"2026-12-18","t":"全站 2.0 改动点原型内虚线标示（覆盖 12 个 2.0 涉及页面）","it":[["ui","界面","原型全站 · 2.0 改动点页面内虚线标示（覆盖 12 个页面）","仅 r2.0.24 的商品编辑页（商品波段字段 / 波段配置弹窗）与营销画布商品分析页（上新波段筛选）有橙色虚线框；其余 2.0 涉及的 10 个页面（画布列表 / 模板 / 单画布分析 / 编辑器 / 新建画布 / 会员列表 / 节点总览 / 投产分析 / 全景看板 / 生命周期主页）页面内看不到改动点，只能回翻 docs/changes.html 或右下角【产品说明】抽屉","2.0 涉及的全部 12 个原型页面统一在对应改动区域加橙色虚线框（outline 不占布局）+ 悬停显示「改前 → 改后」说明，页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；动态渲染内容（列表行 / 模板卡片 / AI 卡片 / 条件配置 / 弹窗）自动补标。覆盖：①画布列表：筛选仅按画布名称、工具条去【目标管理】、画布名称去图标、触发事件列主次、创建时间精确到秒、新增开始时间列、结束时间可排序、触达数无数据展示 0、营销活动目标列文字色、操作列（不可用暂停/启用隐藏、未开始/进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统/自定义模板页签、来源角标与自定义操作、【+ 新建自定义模板】、触发事件筛选、自定义模板弹窗（仅保留 4 项 / 已去除活动效果·触发事件字段·画布要求校验面板与两处说明 / 营销目标同新建画布 / 条件总数达上限置灰分类）；③数据分析：分析范围默认自动执行一次分析、商品分析页签修复、全部 AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 新增排名列、AI 卡片头；⑤画布编辑器：条件判断新增会员状态类型与高于/低于比较方式、流程控制新增标签筛选节点、未开始/进行中可编辑与编辑记录、只读页左侧留白修复；⑥新建画布：条件总数达上限置灰分类卡片、智能推荐匹配自定义模板并标识来源、写入创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头统一为「晓柚大模型计算结果」并默认展示；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份搜索下拉 2000–2099）保持原标示","评审与开发对照任意 2.0 页面时，都能直接看到该页 2.0 改过哪些区域、改前与改后分别是什么，不必回翻台账或产品说明抽屉；沿用 r2.0.24 的橙色虚线框/悬停说明机制并扩展到全部 2.0 涉及页面，仅在页面视觉层标示，不改原有交互与数据"]]},{"v":"2.0.16","dt":"2026-12-17","t":"条件判断新增「会员状态」条件类型（会员等级 / 生命周期阶段 / 积分余额移入）；流程控制新增「标签筛选」节点（选中标签 / 排除标签 + 标签匹配）","it":[["chg","改动","画布编辑器 · 条件判断新增「会员状态」条件类型","条件判断的「条件类型」共 3 类：交易 / 互动 / 会员行为；「会员等级」「生命周期阶段」「积分余额」三项归在「会员行为」类型下，与 注册时长 / 注册完成率 / 累计登录天数 / 待唤醒会员数 混在一起","「条件类型」新增「会员状态」（下拉顺序：交易 / 互动 / 会员行为 / 会员状态）；「会员等级」「生命周期阶段」「积分余额」移入「会员状态」，「会员行为」只保留 注册时长 / 注册完成率 / 累计登录天数 / 待唤醒会员数；历史画布与模板中按「会员行为」保存的这三项字段，打开配置时自动归一为「会员状态」展示与编辑；各字段的比较方式（会员等级 / 生命周期阶段可选 属于 / 高于 / 低于，积分余额为 ≥ / > / = / ≤ / < 数值比较）保持不变","会员等级、生命周期阶段、积分余额描述的是会员当前所处的状态，归到独立的「会员状态」类型下更符合运营圈人时的心智，避免与注册/登录等行为类指标混在同一类型里"],["add","新增","画布编辑器 · 流程控制新增「标签筛选」节点","流程控制分组只有 等待时间 / 条件判断 / A/B 测试 / 店铺筛选，没有按会员标签筛选人群后继续流程的节点","流程控制新增「标签筛选」节点（位于「店铺筛选」之后，紫色节点样式）：配置包含 筛选方式（单选：选中标签 / 排除标签，默认选中标签）→ 会员标签（必选、可多选，二级级联选择器，与「标签变更 / 会员打标」一致）→ 标签匹配（单选：同时满足全部标签 / 满足任意一个标签，默认同时满足全部标签），样式参考「标签变更」触发节点；选「选中标签」时，仅满足标签匹配规则的会员保留并继续进入后续流程；选「排除标签」时，满足标签匹配规则的会员被排除，不再进入后续流程；节点卡摘要显示「标签筛选·选中/排除·标签·全部/任一标签」；未选择会员标签时，发布校验提示「会员标签（至少选择 1 个标签）」","运营需要在不终止流程的前提下，按会员标签圈选或排除一部分会员再继续后续触达（如只对高价值标签会员发券、或排除已购/员工标签会员），此前只能借助条件判断 + 两条分支绕行"]]},{"v":"2.0.14","dt":"2026-12-17","t":"系统画布模板只保留线上现有的 9 个（其余移除）；条件判断「会员等级 / 生命周期阶段」比较方式新增高于、低于","it":[["add","新增","画布编辑器 · 判断条件比较方式（会员等级 / 生命周期阶段）","条件判断节点中，判断字段为「会员等级」或「生命周期阶段」时，比较方式固定为「属于」，只能选一个等级 / 阶段做相等匹配，无法表达「高于 / 低于」","「会员等级」「生命周期阶段」的比较方式改为下拉可选：属于 / 高于 / 低于（其余枚举字段如会员标签、商品类目仍固定「属于」）；选「高于」「低于」时给出比较口径提示（会员等级：普通会员 → 银卡 → 金卡 → 白金 → 钻石；生命周期阶段：潜客 → 新注册 → 首消 → 活跃 → 复购 → 忠诚 → 高价值），不含所选等级 / 阶段本身；节点摘要与「是 / 否」分支文案同步显示所选比较方式（如「会员等级 高于 金卡会员」）；旧配置中这两项的「≥」统一按「属于」展示与编辑","运营需要按等级 / 阶段做上下圈人（如「会员等级高于银卡」「生命周期阶段低于活跃会员」），只有「属于」无法表达范围条件"]]},{"v":"2.0.11","dt":"2026-12-17","t":"去掉列表工具条【目标管理】入口；未开始/进行中画布可编辑（进行中新增编辑记录）；修复只读页左侧空白条","it":[["ui","界面","画布编辑器 · 未开始画布（可编辑全部内容）","已发布画布（含未开始）进入编辑器一律只读，顶部标「未开始 · 不可编辑」；运行时间与营销指标卡片锁定，无法调整","未开始画布以编辑态进入：工具栏徽标「未开始 · 可编辑全部内容」+ 蓝色提示条；可改画布名称、节点与连线、节点配置，运行时间与营销目标卡片恢复「返回上一级配置」入口可改；顶部按钮为「保存修改 / 发布修改」，发布后仍在开始时间按新内容自动运行","未开始画布尚未触达任何会员，改任何内容都没有历史包袱；直接允许编辑全部内容，避免「想改开始时间/目标得先复制一条」的绕路"],["ui","界面","画布编辑器 · 进行中画布编辑与【编辑记录】","进行中画布进入编辑器即只读（「进行中 · 不可编辑」）；列表提示「画布一经开始运行即锁定，暂停后也不再支持编辑」；没有编辑记录","进行中画布可继续编辑节点流程与节点配置（增删节点、改触发/动作/等待/判断/A-B/打标/店铺筛选、改连线等）；运行时间与营销目标随启动锁定并写明原因。保存修改写入一条「待发布」记录；发布修改时弹出二次确认，明确「已进入画布的会员按进入时的流程与逻辑继续执行，后续进入画布的会员按修改后的新内容执行」，确认后写入「已生效」记录。右上角新增【编辑记录】按钮（带条数，详情只读页也可见），弹窗按 版本 / 时间 / 操作人 / 修改内容 / 生效范围 / 状态 列出记录；修改内容由编辑前后节点与连线快照自动对比生成（如「修改节点 2 个；连线 +1 条（共 7 条）」）","运行中画布要能改，但不能把已经在途的会员的半程流程改乱：已进入会员钉在进入时的版本继续跑，新会员走新版本，每次修改留痕（谁、何时、改了什么、影响谁），后续可追溯与复盘"],["bug","修复","画布详情 / 模板预览只读页 · 左侧空白条","只读态（画布详情 / 模板预览）隐藏了左侧节点库，但 .workspace::before 画出的 176px 左侧底条（带右边框线）仍留在页面上，详情页左侧出现一条空白竖条","只读态同时隐藏 .workspace::before，画布区域占满整宽，左侧空白条消失；可编辑态左侧节点库显示与样式不变","这是只读态样式的遗漏导致的展示问题（不是新增优化点）：节点库节点隐藏了、底条没隐藏。修复后只读详情与模板预览不再露白"]]},{"v":"2.0.0","dt":"2026-12-03","t":"2.0 基线建立","it":[["ui","界面","原型站 18 页（会员旅程 4 页 + 营销画布 11 页 + 会员标签 / 订单 / 销售线索 3 页）","页面右下角挂「规则速查」悬浮按钮与 171 条规则面板；底部有「原型工具」浮窗（可隐藏二期内容）；部分分析区块列为二期","三类元素全部移除，页面只剩界面本身；二期功能区块保留，不再加开发阶段标注（2.0.3 起以每页右下角【产品说明】只读抽屉替代，见 2.0.3）","2.0 的原型是「系统现状 + 待迭代界面」的干净基线，说明性内容外移到文档，避免把 1.0 的改造痕迹带进新一轮设计"]]}]};
+var PD = {"n":"营销画布拖拽配置（编辑器）","r":[["212","opt","【2.0 定案 1-3】条件判断节点「会员行为」剔除汇总型指标：移除「注册完成率」「待唤醒会员数」（非单会员可判定的原子指标），仅保留单会员行为字段「注册时长 / 累计登录天数 / 最后一次下单超过」。"],["213","add","【2.0 定案 1-4】条件判断「生命周期阶段」比较规则升级：支持 4 种比较方式——属于 / 高于 / 低于 / 从待召回回流至。选「高于 / 低于」时动态读取主行程实时排序（下拉排除待召回阶段，休眠/流失会员恒判定为否）；选「从待召回回流至」时依据会员进入画布时的生命周期快照判断，目标可选「任一主行程阶段（已被召回）」或指定主行程阶段。"],["220","opt","【2.0 定案 2-5】无 90 天窗口归因的防永久滞留双硬校验：保留「会员进入节点直至离开/画布结束」的归因口径，但发布前强制校验：① 所有分支末端必须闭环连接至结束节点；② 未设置画布结束时间时，必须配置节点超时时间，否则阻断发布。"],["229","opt","【2.0 优化 1-1】「分组测试」（原 A/B 测试）升级为 2–4 组多变量分流 + 自动胜出切流：支持 A/B、A/B/C、A/B/C/D 自由分配比例（合计 100%），发布校验全部启用分支闭合；可选开启「按目标自动胜出切流」（满 N 人或 M 小时后切至转化率最高组，支持保留 10% 对照组）。"],["230","opt","【2.0 优化 1-2】等待时间新增「指定时间点 / 周几」模式：除相对时长（天/小时）外，支持等待至「每天 / 工作日 / 指定周几 + 时刻」（如次日 10:00、周五 18:00），防止夜间触发导致半夜触达。"],["231","add","【2.0 优化 1-3】企微通知新增「通道降级 / 补发」开关（置于「群发内容」上方）：当会员未添加企微好友、发送失败或超过授权时效未送达时，自动降级补发指定短信模板；已送达企微的会员不重复发送。"],["232","add","【2.0 优化 1-4】触发器「单会员重入限制」按类型联动校验：定时/周期触发仅保留「N 天内最多 1 次」（下限 > 循环周期，上限 365 天）；行为触发去掉「在途 1 次」；其他事件触发保留 3 选项；天数统一限制 1–365 天。"],["234","add","【2.0 优化 1-9 / 1-6】新增「定时/周期触发（每天/每周几/每月1–28号）」「行为触发（加购未支付/领券未核销/订单完成 N 天）」「企微好友筛选（已加/未加）」「消费/活跃筛选（近 N 天未下单/未访问）」。另「商品主推」二期节点隐藏并转入 3.0 待办。"],["107","opt","模板【预览】/【一键启用】进入后节点按流程层级自动排布（不再堆叠在左上角），并按画布可用宽度自适应缩放，最右一列不被右上角摘要卡遮挡"],["136","opt","画布详情（只读查看）恢复顶部面包屑「营销 / 营销画布管理 / 画布名」，右侧只留【返回画布列表】【导出】，左上角不再一片空白"],["137","opt","画布详情工具条不再重复画布名、窄屏不裁字不折行（1180 / 980 两档收起次要元素）；右栏默认收起、配置指标卡回到画布内浮动、进入即自适应居中"],["152","opt","「商品主推」节点与「主推商品分析」标为二期：节点置灰不可拖入、点选提示本期不开发，分析区块不渲染图表"],["153","opt","「短信发送」节点的发送对象改为只读框：固定为到达该节点的全部会员，不支持按标签 / 会员组二次筛选"],["178","opt","条件判断节点：判断字段为「会员等级」或「生命周期阶段」时，比较方式可选「属于 / 高于 / 低于」；选「高于」「低于」时按等级高低（普通会员 → 银卡 → 金卡 → 白金 → 钻石）或生命周期阶段先后（潜客 → 新注册 → 首消 → 活跃 → 复购 → 忠诚 → 高价值）比较，不含所选等级 / 阶段本身。"],["182","opt","【已由 2.0 定案 #212 / #213 更新：会员行为剔除「注册完成率 / 待唤醒会员数」；生命周期新增第 4 比较方式「从待召回回流至」】 条件判断节点的「条件类型」新增「会员状态」（交易 / 互动 / 会员行为 / 会员状态）：会员等级、生命周期阶段、积分余额 归入「会员状态」，「会员行为」保留 注册时长、注册完成率、累计登录天数、待唤醒会员数；历史配置中仍按「会员行为」保存的这三项字段读取时自动归一为「会员状态」。会员等级 / 生命周期阶段的比较方式仍可选「属于 / 高于 / 低于」，积分余额仍为数值比较（≥ / > / = / ≤ / <）。"],["183","opt","「流程控制」新增「标签筛选」节点：筛选方式（单选）选中标签 / 排除标签（默认选中标签）→ 会员标签（必选、可多选，二级级联选择器）→ 标签匹配（单选）同时满足全部标签 / 满足任意一个标签（默认同时满足全部标签）。选「选中标签」时，仅满足标签匹配规则的会员保留并继续后续流程；选「排除标签」时，满足标签匹配规则的会员被排除，不再进入后续流程。节点卡摘要显示「标签筛选·选中/排除·标签·全部/任一标签」；未选择会员标签时发布校验提示「会员标签（至少选择 1 个标签）」。"],["195","opt","页面改动点直接标示（全站 2.0）：2.0 涉及的全部 12 个原型页面的改动区域用橙色虚线框圈出，悬停显示「改前 → 改后」说明；页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；覆盖页面与区域见第 197 条；动态渲染内容自动补标，标示仅视觉展示，不改变原有交互与数据"],["197","opt","2.0 全站改动点虚线标示覆盖范围（12 页）：①画布管理列表：筛选画布名称 / 工具条去目标管理 / 画布名称去图标 / 触发事件列 / 创建时间精确到秒 / 新增开始时间列 / 结束时间可排序 / 触达数无数据展示 0 / 营销活动目标列文字色 / 操作列（不可用暂停启用默认隐藏、未开始与进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统模板与自定义模板页签、来源角标、新建自定义模板入口、自定义模板编辑/删除、触发事件筛选、自定义模板弹窗（仅保留 4 项、去除活动效果与触发事件字段 / 画布要求校验面板 / 两处说明、营销目标同新建画布、条件总数达上限置灰分类）；③数据分析：默认自动执行一次分析、商品分析页签修复、AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 排名列、AI 卡片头；⑤画布编辑器：条件判断会员状态类型与高于/低于比较方式、标签筛选节点、未开始与进行中可编辑及编辑记录、只读页空白条修复；⑥新建画布：条件总数达上限置灰分类、智能推荐匹配自定义模板并标识来源、创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份 2000–2099 搜索下拉）沿用原标示。统一为橙色虚线框（outline 不占布局）+ 悬停「改前 → 改后」+ 页面图例；角标文字与详细改前/改后可在页面悬停或产品说明抽屉查看"],["198","opt","【已由 2.0 定案 #214 更新：进行中禁止新增/删除营销目标分类及指标，仅可编辑已有分类的总目标值】 画布编辑器 · 进行中画布可修改除开始时间外的全部内容：画布名称、节点流程与节点配置、结束时间、节点超时、营销目标（含各分类总目标与目标达成口径）均可改，仅开始时间锁定不可改；右上角「运行时间」「配置指标」两张卡均提供【返回上一级配置】，跳到新建画布中间页（up=1&edit=1&status=进行中）修改：开始时间控件置灰禁用、其余字段可改，点「保存并返回编辑器」后沿用 edit/status 回到编辑器，再点「保存修改 / 发布修改」写入编辑记录（已进入会员按进入时逻辑继续，后续进入会员按修改后内容执行）；未开始仍可改全部内容，暂停 / 已结束仍只读；画布列表【编辑】入口提示同步可改范围"],["200","opt","产品说明抽屉新增「本页改动」页签（位于「本页规则」与「页面改动」之间）：只展示本页 2.0 产生的变动范围与变动后的详细逻辑（供开发对照实现、测试编写用例）——按变动区域分组列出区域名称、位置（页面区块 / 选择器）、改后逻辑要点与测试要点；未纳入 2.0 变动范围的页面显示空态提示；数据源 docs/_page_changes.json，随 _build_page_docs.py 重建注入各页 PD 数据（m 字段），页签计数为变动范围组数；变动组可附「完整逻辑说明」小节（spec，见第 206 条），供开发按完整逻辑重建"]],"m":[["【2.0 定案】条件判断优化（会员行为精简 + 生命周期回流）与发布防滞留双硬校验","条件判断节点配置抽屉 / 顶部【发布】校验逻辑",["「会员行为」移除「注册完成率 / 待唤醒会员数」，仅保留单会员原子指标（注册时长 / 累计登录天数 / 最后一次下单超过）。","「生命周期阶段」扩展为 4 种比较方式：属于 / 高于 / 低于 / 从待召回回流至。「高于 / 低于」动态读取主行程实时排序（下拉排除待召回阶段，休眠/流失恒判否）；「从待召回回流至」按入画布快照判定，可选「任一主行程阶段（已被召回）」或指定主行程阶段。","发布前防永久归因双硬校验：① 所有分支末端必须连至结束节点；② 未设置结束时间时必须配置节点超时，否则阻断发布。"],"① 条件节点切「会员行为」确认已无注册完成率/待唤醒会员数；② 切「生命周期阶段」分别验证高于/低于与从待召回回流至下拉选项与提示；③ 清空结束时间且不设节点超时点发布验证拦截。",[]],["进行中画布编辑范围（逻辑更正）","画布编辑器（edit=1 & status=进行中）· 右上角「运行时间」「配置指标」卡与顶部编辑提示条",["进行中画布可修改【除开始时间外的全部内容】：画布名称、节点与连线、节点配置、结束时间、节点超时、营销目标（含各分类总目标与目标达成口径）。开始时间为唯一锁定项。","「运行时间」卡：开始时间行展示原值并带「不可修改」标记；结束时间、节点超时正常展示；标题行右侧显示【返回上一级配置】；卡片说明为「该画布正在运行中：开始时间已随画布启动锁定、不可修改；结束时间、节点超时与营销目标可点右上角「返回上一级配置」修改，修改发布后对后续进入会员生效。」（不再显示旧锁定说明）。","「配置指标」卡：标题行右侧显示【返回上一级配置】；说明为「该画布正在运行中：营销目标与结束时间可点右上角「返回上一级配置」修改（开始时间不可修改）；节点流程与节点配置仍可编辑，修改发布后对后续进入会员生效。」","未开始（edit=1 & status=未开始）画布仍为可改全部内容（两张卡同样提供【返回上一级配置】）；暂停 / 已结束仍只读不可编辑。"],"进行中进入编辑器：两张卡均可见【返回上一级配置】；开始时间行有「不可修改」标记；结束时间 / 节点超时 / 营销目标可进入上一级配置修改。",[]],["返回上一级配置（进行中）","编辑器 →「新建 / 复制画布」中间页（up=1）→ 返回编辑器",["点击任一张卡的【返回上一级配置】携带 up=1、name / intro / start / end / metrics / gl / gt / mode / cid / tpl，以及 edit=1、status=进行中，跳到中间页。","进行中中间页：画布名称、简介、结束时间、节点超时、营销目标（含每分类总目标）可编辑；开始时间控件置灰禁用、不可点选，提示「画布正在运行中，开始时间不可修改」；顶部说明写明「画布正在运行中，开始时间已随画布启动锁定、不可修改，可修改画布名称、结束时间、节点超时与营销目标；保存并返回编辑器后再点「发布修改」生效（仅对后续进入画布的会员生效，并写入编辑记录）」。","点「保存并返回编辑器」：更新当前画布记录（同一 cid）并回到编辑器，URL 继续带 edit=1 & status=进行中，修改后的结束时间 / 节点超时 / 营销目标在编辑器卡片与配置中即时生效。"],"进行中点【返回上一级配置】：开始时间置灰不可点；改结束时间 / 营销目标后保存并返回，编辑器卡片数值更新且仍保持「进行中 · 可编辑」。",[]],["保存与发布（进行中）","进行中编辑器 · 保存修改 / 发布修改 / 编辑记录",["保存修改：写入一条「待发布」编辑记录（含时间、操作人、修改内容摘要、生效范围「发布后对新进入会员生效」）。","发布修改：弹出二次确认，明确「已进入画布的会员按进入时的流程与逻辑继续执行，后续进入画布的会员按修改后的新内容执行」；确认后记录改为「已生效」，toast 提示并回到画布管理列表。","编辑记录可在右上角【编辑记录】查看（版本 / 时间 / 操作人 / 修改内容 / 生效范围 / 状态）。"],"保存修改后记录为待发布；发布修改有二次确认且写明新老会员分流口径。",[]],["条件判断节点（会员状态 / 比较方式）","画布编辑器 · 条件判断节点配置面板",["条件类型下拉顺序：交易 / 互动 / 会员行为 / 会员状态；「会员等级」「生命周期阶段」「积分余额」归入「会员状态」，「会员行为」仅保留 注册时长 / 注册完成率 / 累计登录天数 / 待唤醒会员数；历史按「会员行为」保存的这三项自动归一为「会员状态」。","判断字段为「会员等级」「生命周期阶段」时比较方式可选：属于 / 高于 / 低于（其它枚举字段固定「属于」）；「高于 / 低于」不含所选等级 / 阶段本身；会员等级顺序 普通会员 → 银卡 → 金卡 → 白金 → 钻石；生命周期阶段顺序 潜客 → 新注册 → 首消 → 活跃 → 复购 → 忠诚 → 高价值；积分余额为数值比较（≥ / > / = / ≤ / <）。"],"条件类型选「会员状态」可见三个字段；会员等级比较方式可选高于 / 低于并给出比较口径提示；历史数据自动归一。",[]],["标签筛选节点（流程控制新增）","画布编辑器 · 左侧节点库「流程控制」与节点配置",["「流程控制」新增「标签筛选」节点（位于「店铺筛选」之后，紫色样式）：配置为 筛选方式（单选：选中标签 / 排除标签，默认选中标签）→ 会员标签（必选、多选，二级级联选择器）→ 标签匹配（单选：同时满足全部标签 / 满足任意一个标签，默认同时满足全部标签）。","选「选中标签」：满足标签匹配规则的会员保留并进入后续流程；选「排除标签」：满足规则的会员被排除、不再进入后续流程。节点卡摘要显示「标签筛选·选中/排除·标签·全部/任一标签」；未选会员标签时发布校验提示「会员标签（至少选择 1 个标签）」。"],"拖入标签筛选节点可完成三段配置；未选标签发布被拦截；摘要与选中 / 排除语义正确。",[]],["只读页左侧空白条（修复）","画布详情（view=1）/ 模板预览（tplview）",["只读态隐藏左侧节点库的同时隐藏其占位底条（.workspace::before），画布区域占满整宽、左侧不再出现空白竖条；可编辑态样式不变。"],"打开画布详情 / 模板预览，左侧无空白竖条。",[]]],"c":[{"v":"2.2.1","dt":"2026-12-29","t":"方向 1 优化与截图走查修订：分组测试、新筛选节点、重入校验、成本预警联动","it":[["rule","升级","分组测试（原 A/B 测试）· 2–4 组多变量分流与自动胜出切流（1-1）","名称「A/B 测试」，仅支持两组固定比例分流","更名为「分组测试」，支持 2–4 组（A/B/C/D）自由分配占比（合计 100%）+ 按目标自动胜出切流（可选保留 10% 对照组）","更贴合多组业务表达，提升实验效率"],["ui","优化","企微通知 · 通道降级 / 补发上移（1-3）","位于「群发内容」与手机预览下方，容易被忽视","上移至「基础信息」之后、「群发内容」之前，进入面板即见","提升关键触达配置可见性"],["rule","优化","触发器 · 周期配置、重入逻辑联动与单位溢出修复（1-4 / 1-9）","含无定义的「每月会员日」；重入天数无上限；行为触发含矛盾的「在途 1 次」；延时单位文字溢出输入框","周期改为每天 / 每周几 / 每月 1–28 号；周期触发仅保留「N 天内最多 1 次」（下限 > 周期，上限 365 天）；行为触发去掉「在途 1 次」；延时单位改为「小时后」防溢出","消除逻辑矛盾与输入越界风险，修复界面展示"],["ui","新增","流程控制 · 新增「企微好友筛选」「消费/活跃筛选」（1-6）","仅店铺筛选、标签筛选","新增「企微好友筛选（已加/未加）」与「消费/活跃筛选（近 N 天未下单/未访问）」","简化高频筛选编排（不含短信可达性与在途互斥）"]]},{"v":"2.1.0","dt":"2026-12-28","t":"营销画布 2.0 深度评审 19 项最终定案（1.0 → 2.0 变动点与最新逻辑定版）","it":[["rule","规则","画布编辑器 · 条件判断「会员行为」剔除汇总型指标（定案 1-3）","条件判断「会员行为」包含「注册完成率」「待唤醒会员数」等群体汇总指标，无法针对单个流转会员做 True/False 分流","移除「注册完成率」「待唤醒会员数」，仅保留单会员原子行为字段（注册时长 / 累计登录天数 / 最后一次下单超过）","条件判断节点执行对象是单个实时流转会员，必须使用单会员可计算的原子字段"],["add","新增","画布编辑器 · 生命周期阶段比较升级 + 新增「从待召回回流至」（定案 1-4）","生命周期阶段仅支持「属于 / 高于 / 低于」，未定义待召回阶段（休眠/流失）在高于/低于中的排序规则，且无法判断待召回会员是否已被成功召回","「高于 / 低于」动态读取主行程实时 sort_order（下拉隐藏待召回阶段，休眠/流失会员恒判定否）；新增第 4 比较方式「从待召回回流至」（按进入画布时快照判定，支持「任一主行程阶段（已被召回）」或指定主行程阶段）","补齐待召回会员的闭环转化判定，同时避免主行程与并行待召回分支混排导致的逻辑混乱"],["rule","规则","进行中画布编辑 · 锁定目标结构与结束时间统一生效（定案 1-5）","旧草稿允许进行中画布增删营销目标分类与指标，易导致已跑了一半的画布历史目标统计断裂；且未明示修改结束时间对在途会员的影响","进行中画布锁定开始时间，禁止新增/删除目标分类及指标（仅允许调整已有分类总目标数值）；修改结束时间须 ≥ 当前时间并统一作用于整张画布（含在途会员）","兼顾运营调优灵活性与线上历史数据一致性，防止报表分母中途失真"],["rule","规则","画布编辑器 · 防永久滞留发布双硬校验（定案 2-5）","取消 90 天归因窗口后，若画布既未设结束时间又未设节点超时，会员可能永久滞留画布并持续归因","保留无 90 天窗口口径，但发布前新增双硬校验：① 所有分支末端必须闭环连接结束节点；② 未设结束时间时必须配置节点超时，否则阻断发布","在保持业务归因完整性的同时，从配置源头彻底杜绝永久滞留与无限归因漏洞"]]},{"v":"2.0.27","dt":"2026-12-18","t":"进行中画布可改除开始时间外全部内容并支持返回上一级配置；商品波段确认式编辑与删除二次确认；产品说明新增「本页改动」页签","it":[["chg","逻辑","画布编辑器 · 进行中画布可修改除开始时间外的全部内容（含营销目标）并支持返回上一级配置","进行中画布只能编辑节点流程与节点配置：运行时间卡与配置指标卡顶部提示「已随画布启动锁定」且不提供【返回上一级配置】，结束时间、节点超时、营销目标在编辑器内无法修改；","进行中画布可修改除开始时间外的全部内容（画布名称、节点流程与配置、结束时间、节点超时、营销目标含各分类总目标）；「运行时间」「配置指标」卡均提供【返回上一级配置】，跳到中间页（up=1&edit=1&status=进行中）：开始时间控件置灰禁用、其余字段可改，点「保存并返回编辑器」后沿用 edit/status 回到编辑器，再点「保存修改 / 发布修改」写入编辑记录；开始时间行带「不可修改」标记；画布列表【编辑】提示同步可改范围；","进行中的活动除开始时间外都应可调整（含目标、结束时间、节点超时），此前在编辑器内完全锁定又缺少返回上一级配置入口，运营只能复制新画布；更正为仅锁定开始时间并打通返回上一级配置链路"],["ui","界面","产品说明抽屉 · 新增「本页改动」页签（本页变动范围 + 改后详细逻辑）","右下角【产品说明】抽屉只有「本页规则」与「页面改动」两个页签：本页规则是规则条文，页面改动是逐轮台账（改前 / 改后 / 为什么），开发与测试需跨多个轮次自行拼出本页最终逻辑；","页签顺序改为「本页规则 / 本页改动 / 页面改动」：新增「本页改动」页签按变动区域分组只展示本页 2.0 产生的变动范围（区域名称 + 位置）与变动后的详细逻辑要点 + 测试要点（供开发对照实现、测试编写用例）；未纳入 2.0 变动的页面显示空态；数据源 docs/_page_changes.json（12 页 34 组），随 _build_page_docs.py 注入 PD.m 字段；","开发与测试需要一页看清「本页改到哪些区域、改完后的完整逻辑是什么、怎么验」，逐轮台账不利于直接对照实现与写用例"]]},{"v":"2.0.26","dt":"2026-12-18","t":"全站 2.0 改动点原型内虚线标示（覆盖 12 个 2.0 涉及页面）","it":[["ui","界面","原型全站 · 2.0 改动点页面内虚线标示（覆盖 12 个页面）","仅 r2.0.24 的商品编辑页（商品波段字段 / 波段配置弹窗）与营销画布商品分析页（上新波段筛选）有橙色虚线框；其余 2.0 涉及的 10 个页面（画布列表 / 模板 / 单画布分析 / 编辑器 / 新建画布 / 会员列表 / 节点总览 / 投产分析 / 全景看板 / 生命周期主页）页面内看不到改动点，只能回翻 docs/changes.html 或右下角【产品说明】抽屉","2.0 涉及的全部 12 个原型页面统一在对应改动区域加橙色虚线框（outline 不占布局）+ 悬停显示「改前 → 改后」说明，页面面包屑条右侧（无面包屑页面左下角）附图例「橙色虚线框为本页 2.0 改动点 · 悬停查看改前 → 改后」；动态渲染内容（列表行 / 模板卡片 / AI 卡片 / 条件配置 / 弹窗）自动补标。覆盖：①画布列表：筛选仅按画布名称、工具条去【目标管理】、画布名称去图标、触发事件列主次、创建时间精确到秒、新增开始时间列、结束时间可排序、触达数无数据展示 0、营销活动目标列文字色、操作列（不可用暂停/启用隐藏、未开始/进行中可编辑、未开始去总览数据并新增删除）；②画布模板：系统/自定义模板页签、来源角标与自定义操作、【+ 新建自定义模板】、触发事件筛选、自定义模板弹窗（仅保留 4 项 / 已去除活动效果·触发事件字段·画布要求校验面板与两处说明 / 营销目标同新建画布 / 条件总数达上限置灰分类）；③数据分析：分析范围默认自动执行一次分析、商品分析页签修复、全部 AI 卡片头；④单画布分析：会员跟进价值分布去两处说明、成交商品 Top 10 新增排名列、AI 卡片头；⑤画布编辑器：条件判断新增会员状态类型与高于/低于比较方式、流程控制新增标签筛选节点、未开始/进行中可编辑与编辑记录、只读页左侧留白修复；⑥新建画布：条件总数达上限置灰分类卡片、智能推荐匹配自定义模板并标识来源、写入创建时间带秒；⑦画布会员列表：分层标题说明与算法入口去除、会员信息逗号分隔多值搜索；⑧节点总览 / 投产分析 / 全景看板 / 生命周期主页：AI 分析卡片头统一为「晓柚大模型计算结果」并默认展示；⑨商品编辑页：商品波段字段（两级联动）与波段配置弹窗（年份搜索下拉 2000–2099）保持原标示","评审与开发对照任意 2.0 页面时，都能直接看到该页 2.0 改过哪些区域、改前与改后分别是什么，不必回翻台账或产品说明抽屉；沿用 r2.0.24 的橙色虚线框/悬停说明机制并扩展到全部 2.0 涉及页面，仅在页面视觉层标示，不改原有交互与数据"]]},{"v":"2.0.16","dt":"2026-12-17","t":"条件判断新增「会员状态」条件类型（会员等级 / 生命周期阶段 / 积分余额移入）；流程控制新增「标签筛选」节点（选中标签 / 排除标签 + 标签匹配）","it":[["chg","改动","画布编辑器 · 条件判断新增「会员状态」条件类型","条件判断的「条件类型」共 3 类：交易 / 互动 / 会员行为；「会员等级」「生命周期阶段」「积分余额」三项归在「会员行为」类型下，与 注册时长 / 注册完成率 / 累计登录天数 / 待唤醒会员数 混在一起","「条件类型」新增「会员状态」（下拉顺序：交易 / 互动 / 会员行为 / 会员状态）；「会员等级」「生命周期阶段」「积分余额」移入「会员状态」，「会员行为」只保留 注册时长 / 注册完成率 / 累计登录天数 / 待唤醒会员数；历史画布与模板中按「会员行为」保存的这三项字段，打开配置时自动归一为「会员状态」展示与编辑；各字段的比较方式（会员等级 / 生命周期阶段可选 属于 / 高于 / 低于，积分余额为 ≥ / > / = / ≤ / < 数值比较）保持不变","会员等级、生命周期阶段、积分余额描述的是会员当前所处的状态，归到独立的「会员状态」类型下更符合运营圈人时的心智，避免与注册/登录等行为类指标混在同一类型里"],["add","新增","画布编辑器 · 流程控制新增「标签筛选」节点","流程控制分组只有 等待时间 / 条件判断 / A/B 测试 / 店铺筛选，没有按会员标签筛选人群后继续流程的节点","流程控制新增「标签筛选」节点（位于「店铺筛选」之后，紫色节点样式）：配置包含 筛选方式（单选：选中标签 / 排除标签，默认选中标签）→ 会员标签（必选、可多选，二级级联选择器，与「标签变更 / 会员打标」一致）→ 标签匹配（单选：同时满足全部标签 / 满足任意一个标签，默认同时满足全部标签），样式参考「标签变更」触发节点；选「选中标签」时，仅满足标签匹配规则的会员保留并继续进入后续流程；选「排除标签」时，满足标签匹配规则的会员被排除，不再进入后续流程；节点卡摘要显示「标签筛选·选中/排除·标签·全部/任一标签」；未选择会员标签时，发布校验提示「会员标签（至少选择 1 个标签）」","运营需要在不终止流程的前提下，按会员标签圈选或排除一部分会员再继续后续触达（如只对高价值标签会员发券、或排除已购/员工标签会员），此前只能借助条件判断 + 两条分支绕行"]]},{"v":"2.0.14","dt":"2026-12-17","t":"系统画布模板只保留线上现有的 9 个（其余移除）；条件判断「会员等级 / 生命周期阶段」比较方式新增高于、低于","it":[["add","新增","画布编辑器 · 判断条件比较方式（会员等级 / 生命周期阶段）","条件判断节点中，判断字段为「会员等级」或「生命周期阶段」时，比较方式固定为「属于」，只能选一个等级 / 阶段做相等匹配，无法表达「高于 / 低于」","「会员等级」「生命周期阶段」的比较方式改为下拉可选：属于 / 高于 / 低于（其余枚举字段如会员标签、商品类目仍固定「属于」）；选「高于」「低于」时给出比较口径提示（会员等级：普通会员 → 银卡 → 金卡 → 白金 → 钻石；生命周期阶段：潜客 → 新注册 → 首消 → 活跃 → 复购 → 忠诚 → 高价值），不含所选等级 / 阶段本身；节点摘要与「是 / 否」分支文案同步显示所选比较方式（如「会员等级 高于 金卡会员」）；旧配置中这两项的「≥」统一按「属于」展示与编辑","运营需要按等级 / 阶段做上下圈人（如「会员等级高于银卡」「生命周期阶段低于活跃会员」），只有「属于」无法表达范围条件"]]},{"v":"2.0.11","dt":"2026-12-17","t":"去掉列表工具条【目标管理】入口；未开始/进行中画布可编辑（进行中新增编辑记录）；修复只读页左侧空白条","it":[["ui","界面","画布编辑器 · 未开始画布（可编辑全部内容）","已发布画布（含未开始）进入编辑器一律只读，顶部标「未开始 · 不可编辑」；运行时间与营销指标卡片锁定，无法调整","未开始画布以编辑态进入：工具栏徽标「未开始 · 可编辑全部内容」+ 蓝色提示条；可改画布名称、节点与连线、节点配置，运行时间与营销目标卡片恢复「返回上一级配置」入口可改；顶部按钮为「保存修改 / 发布修改」，发布后仍在开始时间按新内容自动运行","未开始画布尚未触达任何会员，改任何内容都没有历史包袱；直接允许编辑全部内容，避免「想改开始时间/目标得先复制一条」的绕路"],["ui","界面","画布编辑器 · 进行中画布编辑与【编辑记录】","进行中画布进入编辑器即只读（「进行中 · 不可编辑」）；列表提示「画布一经开始运行即锁定，暂停后也不再支持编辑」；没有编辑记录","进行中画布可继续编辑节点流程与节点配置（增删节点、改触发/动作/等待/判断/A-B/打标/店铺筛选、改连线等）；运行时间与营销目标随启动锁定并写明原因。保存修改写入一条「待发布」记录；发布修改时弹出二次确认，明确「已进入画布的会员按进入时的流程与逻辑继续执行，后续进入画布的会员按修改后的新内容执行」，确认后写入「已生效」记录。右上角新增【编辑记录】按钮（带条数，详情只读页也可见），弹窗按 版本 / 时间 / 操作人 / 修改内容 / 生效范围 / 状态 列出记录；修改内容由编辑前后节点与连线快照自动对比生成（如「修改节点 2 个；连线 +1 条（共 7 条）」）","运行中画布要能改，但不能把已经在途的会员的半程流程改乱：已进入会员钉在进入时的版本继续跑，新会员走新版本，每次修改留痕（谁、何时、改了什么、影响谁），后续可追溯与复盘"],["bug","修复","画布详情 / 模板预览只读页 · 左侧空白条","只读态（画布详情 / 模板预览）隐藏了左侧节点库，但 .workspace::before 画出的 176px 左侧底条（带右边框线）仍留在页面上，详情页左侧出现一条空白竖条","只读态同时隐藏 .workspace::before，画布区域占满整宽，左侧空白条消失；可编辑态左侧节点库显示与样式不变","这是只读态样式的遗漏导致的展示问题（不是新增优化点）：节点库节点隐藏了、底条没隐藏。修复后只读详情与模板预览不再露白"]]},{"v":"2.0.0","dt":"2026-12-03","t":"2.0 基线建立","it":[["ui","界面","原型站 18 页（会员旅程 4 页 + 营销画布 11 页 + 会员标签 / 订单 / 销售线索 3 页）","页面右下角挂「规则速查」悬浮按钮与 171 条规则面板；底部有「原型工具」浮窗（可隐藏二期内容）；部分分析区块列为二期","三类元素全部移除，页面只剩界面本身；二期功能区块保留，不再加开发阶段标注（2.0.3 起以每页右下角【产品说明】只读抽屉替代，见 2.0.3）","2.0 的原型是「系统现状 + 待迭代界面」的干净基线，说明性内容外移到文档，避免把 1.0 的改造痕迹带进新一轮设计"]]}]};
 (function(){
   var d = PD, dw = document.getElementById('pdDw'), mk = document.getElementById('pdMask'),
       bd = document.getElementById('pdBd'), fab = document.getElementById('pdFab');
