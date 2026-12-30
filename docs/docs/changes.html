@@ -55,11 +55,11 @@ h1{font-size:21px;font-weight:600}
     <a href="rules.html">现行规则清单</a>
     <a href="changes.html" class="on">1.0→2.0 变更台账</a>
   </nav>
-  <span class="meta">共 33 个轮次 · 91 条改动</span>
+  <span class="meta">共 34 个轮次 · 96 条改动</span>
 </div>
 <div class="wrap">
   <h1>营销画布 1.0 → 2.0 完整变更台账</h1>
-  <p class="lead">按轮次倒序记录营销画布 2.0 相对 1.0 现有系统的全部改动点（改前 → 改后 → 为什么）。最上方 <b>v2.1.0（2026-12-28）</b> 为最新深度评审 19 项最终定案。</p>
+  <p class="lead">按轮次倒序记录营销画布 2.0 相对 1.0 现有系统的全部改动点（改前 → 改后 → 为什么）。最上方 <b>v2.3.0（2026-12-30）</b> 为最新产品方案优化（P1–P9）全量定案。</p>
   <div class="bar">
     <select class="sel" id="pgSel"><option value="">全部营销画布页面</option></select>
     <div class="search"><input id="q" type="text" placeholder="搜索模块 / 改前 / 改后 / 关键词…"></div>
@@ -69,6 +69,78 @@ h1{font-size:21px;font-weight:600}
 <script>
 var PAGE_NAMES = {"marketing-canvas-list.html": "画布管理列表", "marketing-canvas-create.html": "新建 / 编辑营销画布", "marketing-canvas-drag-config.html": "营销画布拖拽配置（编辑器）", "marketing-canvas-templates.html": "画布模板库", "marketing-canvas-overview.html": "节点总览", "marketing-canvas-analytics.html": "单画布数据分析", "marketing-canvas-members.html": "画布会员列表", "marketing-canvas-member-detail.html": "画布会员详情", "marketing-canvas-analysis.html": "全局数据分析（目标 / 商品）", "marketing-canvas-goal.html": "目标管理", "marketing-canvas-roi.html": "投产分析（ROI）", "goods-edit.html": "商品编辑（商品波段配置）", "order-detail.html": "订单详情"};
 var LOG = [
+  {
+    "ver": "2.3.0",
+    "date": "2026-12-30",
+    "title": "营销画布 2.0 整体产品方案优化定案（P1–P9 全量落地：编排收口 + 分析精简新增 + 预算/对照组/告警闭环）",
+    "items": [
+      {
+        "type": "rule",
+        "tag": "优化",
+        "obj": "P1–P3 · 入口叠加筛选 + 条件判断减负 + 清理群体指标与空壳节点",
+        "pages": [
+          "marketing-canvas-drag-config.html"
+        ],
+        "before": "筛选节点横向裂变且条件判断需强连「否」分支；1.0 残留「复购率」「会员贡献占比」群体指标",
+        "after": "触发节点内置「叠加人群筛选」+「✦ AI 圈人草稿」，撤回零散筛选节点；条件判断加 4 个快捷胶囊与「不满足直接结束」开关；清掉 4 个群体指标；不补齐无执行器的 activity 节点",
+        "why": "参考 Braze/Klaviyo 入口圈人与中途分支分离范式，大幅减少连线并前置拦截超半数企微无效流量"
+      },
+      {
+        "type": "ui",
+        "tag": "精简",
+        "obj": "P4–P5 · 款式（SPU）级分析、专家设置弹窗与 AI 卡片收口",
+        "pages": [
+          "marketing-canvas-analysis.html",
+          "marketing-canvas-analytics.html",
+          "marketing-canvas-roi.html",
+          "marketing-canvas-overview.html",
+          "marketing-canvas-create.html"
+        ],
+        "before": "SKU 大宽表冗余、无接口维度交叉占屏、刚需权重阈值外露、每页堆砌多张重复 AI 卡片",
+        "after": "SKU 表降级为款式（SPU）级；移除空壳维度交叉；权重与阈值折进管理员「专家设置」弹窗；全站收口为 3 张高价值可行动 AI 卡片并支持「一键应用到新画布」；保留 availability 水位机制",
+        "why": "降低普通运营认知负担与误操作风险，打通「洞察 → 一键建画布」闭环"
+      },
+      {
+        "type": "data",
+        "tag": "新增",
+        "obj": "P6 · 新增渠道效率对比（RPR）、优惠券边际收益与多画布人群重叠分析",
+        "pages": [
+          "marketing-canvas-analytics.html",
+          "marketing-canvas-analysis.html"
+        ],
+        "before": "缺少通道送达/被拒/单人产出对比、缺少券杠杆诊断与跨画布人群重叠度统计",
+        "after": "单画布分析新增渠道效率表（含 RPR）与优惠券边际收益表；全局分析新增多画布人群重叠表并联动并行上限",
+        "why": "直击现网企微高被拒率与过度让利券痛点，提供可执行的调优依据"
+      },
+      {
+        "type": "rule",
+        "tag": "新增",
+        "obj": "P7–P8 · 运行时成本熔断（含短信/积分单价）与静默对照组真 ROI",
+        "pages": [
+          "marketing-canvas-create.html",
+          "marketing-canvas-list.html",
+          "marketing-canvas-analytics.html",
+          "marketing-canvas-roi.html"
+        ],
+        "before": "无单画布成本上限保护、1.0 短信/积分成本缺失、全量归因无法区分自然购买",
+        "after": "新建页增成本上限与 80%/100% 熔断 + 5%/10% 静默对照组开关；全局控制补短信/积分单价；分析与 ROI 页新增熔断进度条及 Incremental Lift / 净增 GMV / 真 ROI",
+        "why": "用极低开销的运行时护栏兜底预算风险，客观证明画布真实拉动价值"
+      },
+      {
+        "type": "ui",
+        "tag": "新增",
+        "obj": "P9 · 异常波动自动告警（悬停 + 弹窗展开，严禁下拉展开）",
+        "pages": [
+          "marketing-canvas-list.html",
+          "marketing-canvas-analytics.html",
+          "marketing-canvas-overview.html"
+        ],
+        "before": "企微被拒飙升、转化骤降或预算/库存告急只能人工翻报表发现",
+        "after": "异常自动推送「消息中心 → 经营提醒」，并在画布列表（按需汇总条 + 状态红点悬停/弹窗）、单画布分析与节点总览（顶部 Banner + 弹窗 + 红框定位节点）三处轻量体现",
+        "why": "第一时间暴露并定位运行异常，且克制嵌入不破坏晓柚表格密度"
+      }
+    ]
+  },
   {
     "ver": "2.2.1",
     "date": "2026-12-29",

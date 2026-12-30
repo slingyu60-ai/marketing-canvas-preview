@@ -1194,7 +1194,7 @@ window.CHG_MARKS = [
   </div>
   <div class="pd-bd" id="pdBd"></div>
   <div class="pd-ft">
-    <a href="docs/rules.html" target="_blank" rel="noopener">营销画布规则清单 143 条</a>
+    <a href="docs/rules.html" target="_blank" rel="noopener">营销画布规则清单 150 条</a>
     <a href="docs/changes.html" target="_blank" rel="noopener">1.0→2.0 完整变更台账</a>
   </div>
 </aside>
@@ -1207,7 +1207,7 @@ var PD = {"n":"商品编辑（商品波段配置）","r":[["222","opt","【2.0 �
   var TM = {ui:'界面', rule:'规则', fix:'修复', doc:'文档', data:'数据', add:'新增', chg:'改动'};
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   var nChg = d.c.reduce(function(a, x){ return a + x.it.length; }, 0);
-  document.getElementById('pdSub').textContent = d.n + ' · 2.0 最新定版 2026-12-28';
+  document.getElementById('pdSub').textContent = d.n + ' · 2.0 最新定版 v2.3.0 (2026-12-30)';
   document.getElementById('pdC1').textContent = d.r.length;
   document.getElementById('pdC2').textContent = nChg;
   document.getElementById('pdC3').textContent = d.m.length;
@@ -1215,7 +1215,7 @@ var PD = {"n":"商品编辑（商品波段配置）","r":[["222","opt","【2.0 �
 
   function renderRules(){
     if(!d.r.length){ return '<div class="pd-empty">本页未单独挂规则条目。<br>可切到「本页改动」查看 2.0 变动范围与最新逻辑。</div>'; }
-    var h = '<div class="pd-tip">编号与《营销画布 2.0 规则清单》一致（#210–#228 为最新深度评审定案，优先于历史条文）。</div>';
+    var h = '<div class="pd-tip">编号与《营销画布 2.0 规则清单》一致（#210–#242 为 2.0 深度评审与方案优化定案，优先于历史条文）。</div>';
     d.r.forEach(function(x){
       h += '<div class="pd-r"><span class="pd-no">' + x[0] + '</span><div class="pd-rt">'
          + '<span class="pdk pdk-' + x[1] + '">' + (KM[x[1]] || x[1]) + '</span>' + esc(x[2]) + '</div></div>';
